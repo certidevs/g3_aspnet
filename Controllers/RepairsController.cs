@@ -1,4 +1,4 @@
-using G3AspNet.Authorization;
+﻿using G3AspNet.Authorization;
 using G3AspNet.Data;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
@@ -448,7 +448,9 @@ public class RepairsController : Controller
         }
 
         // En una reparación completada o entregada las piezas ya están montadas: no vuelven al almacén.
-        if (!repair.IsClosed)
+        // En cualquier otro estado, las unidades vuelven al inventario.
+        var wasClosed = repair.IsClosed;
+        if (!wasClosed)
         {
             foreach (var part in repair.RepairParts)
             {
@@ -462,7 +464,10 @@ public class RepairsController : Controller
         context.Repairs.Remove(repair);
         await context.SaveChangesAsync();
 
-        TempData["Message"] = "Reparación eliminada correctamente.";
+        TempData["Message"] = wasClosed
+            ? "Reparación eliminada. Las piezas no se han devuelto al stock porque la reparación estaba cerrada."
+            : "Reparación eliminada correctamente.";
+
         return RedirectToAction(nameof(Index));
     }
 
