@@ -4,13 +4,15 @@
         return;
     }
 
+    // El icono y la etiqueta dicen a qué tema se cambiará.
     const updateLabel = () => {
         const isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
-        toggle.querySelector("[data-theme-label]").textContent = isDark ? "Claro" : "Oscuro";
-        toggle.querySelector("[data-theme-sr-label]").textContent = isDark
-            ? "Cambiar a tema claro"
-            : "Cambiar a tema oscuro";
-        toggle.setAttribute("aria-pressed", String(isDark));
+        const label = isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+        const icon = toggle.querySelector("[data-theme-icon]");
+        icon.classList.toggle("fa-sun", isDark);
+        icon.classList.toggle("fa-moon", !isDark);
+        toggle.setAttribute("aria-label", label);
+        toggle.setAttribute("title", label);
     };
 
     toggle.addEventListener("click", () => {
@@ -19,11 +21,24 @@
             : "dark";
         document.documentElement.setAttribute("data-bs-theme", nextTheme);
         localStorage.setItem("g3-theme", nextTheme);
+        document.dispatchEvent(new CustomEvent("g3:theme", { detail: nextTheme }));
         updateLabel();
     });
 
     updateLabel();
 })();
+
+// Filas clicables: es un atajo para el ratón. Con teclado se usa el enlace o botón de la fila.
+document.addEventListener("click", (event) => {
+    const row = event.target.closest("tr[data-href]");
+    if (!row || event.target.closest("a, button, input, select, textarea, label, form")) {
+        return;
+    }
+    if (window.getSelection().toString()) {
+        return;
+    }
+    window.location.assign(row.dataset.href);
+});
 
 // Los globos de validación propios del navegador salen en su idioma: se sustituye el texto
 // para que estén en español en cualquier equipo. Afecta a los formularios sin jQuery Validation.

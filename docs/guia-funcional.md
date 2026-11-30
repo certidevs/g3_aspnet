@@ -55,6 +55,35 @@ La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Si
 - Contraseña de al menos 8 caracteres, con un dígito y un carácter no alfanumérico.
 - Bloqueo de la cuenta durante 15 minutos tras 5 intentos de acceso fallidos.
 
+## Inicio según el perfil
+
+Sin sesión se muestra la portada pública con las cifras del taller, sus servicios y el horario. Con sesión, la página de inicio cambia según el rol. Las cifras a cero se muestran atenuadas.
+
+### Admin
+
+- **Cifras:** reparaciones abiertas, listas para entregar, con retraso y recambios con stock bajo.
+- **Pendientes de entregar:** desde cuándo esperan, **Avisar** al propietario (teléfono si la cuenta lo tiene; si no, correo) y **Marcar entregada**.
+- **Reparaciones abiertas:** señala los vehículos que tienen más de una.
+- **Resumen:** recambios por reponer, carga por mecánico y gráfico de reparaciones por estado.
+
+### Mechanic
+
+- **Cifras:** sus reparaciones pendientes, en progreso y esperando recambios, y recambios con stock bajo.
+- **Siguiente trabajo:** su reparación pendiente más antigua, con el botón **Empezar**.
+- **Cambios de estado desde la lista:** Empezar, Esperando recambios, Terminar y Reanudar. Si faltan las horas de mano de obra, en lugar de Terminar aparece **Apuntar horas**.
+- **Recambios de sus reparaciones:** las piezas ya asignadas a sus reparaciones abiertas y las existencias que quedan.
+
+### Customer y cuentas con vehículos
+
+- Aviso cuando hay una reparación lista para recoger.
+- Una tarjeta por vehículo con el seguimiento de cada reparación sin entregar: Pendiente → En progreso → (Esperando recambios) → Lista para recoger. Si no hay ninguna, muestra la última terminada.
+
+### Cuentas sin vehículos
+
+Cómo contactar con el taller (teléfono, WhatsApp y mapa, según la [configuración](configuracion.md)), los tres pasos para empezar y el horario con el día de hoy y si está abierto.
+
+Cada tabla muestra como máximo cinco reparaciones, empezando por las que llevan más tiempo. Una reparación está **con retraso** si lleva abierta más días que `Dashboard:DiasRetraso`.
+
 ## Permisos por perfil
 
 La tabla refleja lo que el código aplica hoy.
@@ -86,17 +115,17 @@ El detalle de un recambio muestra solo las reparaciones que la cuenta puede ver.
 stateDiagram-v2
     [*] --> Pendiente: Crear
     Pendiente --> EnProgreso: Iniciar
-    EnProgreso --> EsperandoRepuestos: Esperando recambios
-    EsperandoRepuestos --> EnProgreso: Retomar
-    EnProgreso --> Completada: Completar (con horas)
-    Completada --> Entregada: Entregar (solo Admin)
+    EnProgreso --> EsperandoRecambios: Esperando recambios
+    EsperandoRecambios --> EnProgreso: Retomar
+    EnProgreso --> ListaParaEntregar: Completar (con horas)
+    ListaParaEntregar --> Entregada: Entregar (solo Admin)
     Entregada --> [*]
 ```
 
 - Toda reparación nueva empieza como **Pendiente**.
 - El estado solo cambia con los botones del detalle. El formulario no permite editarlo.
 - Para completar hay que haber apuntado horas de mano de obra. Se registra la fecha de cierre.
-- **Completada** y **Entregada** son estados cerrados. No hay forma de reabrir una reparación.
+- **Lista para entregar** (el cliente lee «Lista para recoger») y **Entregada** son estados cerrados. No hay forma de reabrir una reparación.
 
 ## Reglas de negocio
 

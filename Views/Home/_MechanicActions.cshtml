@@ -1,0 +1,43 @@
+@using G3AspNet.Models.Enum
+@model Repair
+@{
+    var home = Url.Action("Index", "Home");
+    var target = $"la reparación {Model.Id} de {Model.Vehicle.LicensePlate}";
+}
+@* Cada botón es un POST propio. El controlador vuelve a comprobar el permiso y el cambio de estado. *@
+@if (Model.Status.CanMoveTo(RepairStatus.InProgress))
+{
+    var resume = Model.Status == RepairStatus.WaitingParts;
+    <form asp-controller="Repairs" asp-action="Start" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" name="returnUrl" value="@home" />
+        <button type="submit" class="btn btn-sm btn-primary" aria-label="@(resume ? "Reanudar" : "Empezar") @target">
+            @(resume ? "Reanudar" : "Empezar")
+        </button>
+    </form>
+}
+@if (Model.Status.CanMoveTo(RepairStatus.Completed))
+{
+    if (Model.LaborHours > 0)
+    {
+        <form asp-controller="Repairs" asp-action="Complete" asp-route-id="@Model.Id" method="post"
+              onsubmit="return confirm('¿Completar la reparación? Después solo un administrador podrá modificarla.');">
+            <input type="hidden" name="returnUrl" value="@home" />
+            <button type="submit" class="btn btn-sm btn-primary" aria-label="Terminar @target">Terminar</button>
+        </form>
+    }
+    else
+    {
+        @* Sin horas de mano de obra no se puede terminar: se lleva a apuntarlas. *@
+        <a class="btn btn-sm btn-outline-secondary" asp-controller="Repairs" asp-action="Edit" asp-route-id="@Model.Id"
+           aria-label="Apuntar horas en @target">Apuntar horas</a>
+    }
+}
+@if (Model.Status.CanMoveTo(RepairStatus.WaitingParts))
+{
+    <form asp-controller="Repairs" asp-action="WaitForParts" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" name="returnUrl" value="@home" />
+        <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Esperando recambios: @target">
+            Esperando recambios
+        </button>
+    </form>
+}

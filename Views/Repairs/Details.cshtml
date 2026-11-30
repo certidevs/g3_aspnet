@@ -8,10 +8,11 @@
     var canAddWork = ViewBag.CanAddWork as bool? ?? false;
     var isAdmin = User.IsInRole(RoleNames.Admin);
     var isStaff = isAdmin || User.IsInRole(RoleNames.Mechanic);
-    var canStart = canEdit && (Model.Status == RepairStatus.Pending || Model.Status == RepairStatus.WaitingParts);
-    var canComplete = canEdit && Model.Status == RepairStatus.InProgress;
-    var canDeliver = isAdmin && Model.Status == RepairStatus.Completed;
-    var hasActions = canStart || canComplete || canDeliver || canEdit || canDelete || Model.IsClosed;
+    var canStart = canEdit && Model.Status.CanMoveTo(RepairStatus.InProgress);
+    var canWait = canEdit && Model.Status.CanMoveTo(RepairStatus.WaitingParts);
+    var canComplete = canEdit && Model.Status.CanMoveTo(RepairStatus.Completed);
+    var canDeliver = isAdmin && Model.Status.CanMoveTo(RepairStatus.Delivered);
+    var hasActions = canStart || canWait || canComplete || canDeliver || canEdit || canDelete || Model.IsClosed;
 }
 
 
@@ -23,7 +24,7 @@
 
 @if (Model.Status == RepairStatus.Completed && !isStaff)
 {
-    <div class="alert alert-success">Tu vehículo está listo. Pasa a recogerlo por el taller.</div>
+    <div class="alert alert-listo" role="status">Tu vehículo está listo. Pasa a recogerlo por el taller.</div>
 }
 
 <div class="card mb-4">
@@ -43,7 +44,7 @@
             <dd class="col-sm-9">@Html.DisplayFor(m => m.RepairType)</dd>
 
             <dt class="col-sm-3">Estado</dt>
-            <dd class="col-sm-9"><span class="badge estado estado-@Model.Status">@Html.DisplayFor(m => m.Status)</span></dd>
+            <dd class="col-sm-9"><partial name="_StatusBadge" model="Model.Status" /></dd>
 
             <dt class="col-sm-3">Descripción</dt>
             <dd class="col-sm-9">@Model.Description</dd>
@@ -78,6 +79,9 @@
     {
         <form id="form-complete" asp-action="Complete" asp-route-id="@Model.Id" method="post"
               onsubmit="return confirm('¿Completar la reparación? Después solo un administrador podrá modificarla.');"></form>
+    }
+    @if (canWait)
+    {
         <form id="form-wait" asp-action="WaitForParts" asp-route-id="@Model.Id" method="post"></form>
     }
     @if (canDeliver)
@@ -97,6 +101,9 @@
             @if (canComplete)
             {
                 <button type="submit" form="form-complete" class="btn btn-primary">Completar reparación</button>
+            }
+            @if (canWait)
+            {
                 <button type="submit" form="form-wait" class="btn btn-secondary">Esperando recambios</button>
             }
             @if (canDeliver)

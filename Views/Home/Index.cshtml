@@ -19,24 +19,12 @@
                     Sigue el estado de tu reparación en línea, sin llamadas ni sorpresas.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <a class="btn btn-primary btn-lg" asp-controller="Repairs" asp-action="Index">
-                            <i class="fa-solid fa-screwdriver-wrench me-2"></i>Mis reparaciones
-                        </a>
-                        <a class="btn btn-outline-light btn-lg" asp-controller="Vehicle" asp-action="Index">
-                            <i class="fa-solid fa-car me-2"></i>Mis vehículos
-                        </a>
-                    }
-                    else
-                    {
-                        <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">
-                            <i class="fa-solid fa-right-to-bracket me-2"></i>Acceder
-                        </a>
-                        <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">
-                            <i class="fa-solid fa-user-plus me-2"></i>Crear cuenta
-                        </a>
-                    }
+                    <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Acceder
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">
+                        <i class="fa-solid fa-user-plus me-2"></i>Crear cuenta
+                    </a>
                 </div>
             </div>
             <div class="col-lg-6 taller-hero-art">
@@ -154,11 +142,7 @@
         <div class="col-md-6">
             <div class="taller-info h-100">
                 <h3><i class="fa-regular fa-clock me-2"></i>Horario</h3>
-                <ul class="list-unstyled mb-0">
-                    <li class="d-flex justify-content-between"><span>Lunes a viernes</span><strong>8:00 – 19:00</strong></li>
-                    <li class="d-flex justify-content-between"><span>Sábados</span><strong>9:00 – 14:00</strong></li>
-                    <li class="d-flex justify-content-between"><span>Domingos y festivos</span><strong>Cerrado</strong></li>
-                </ul>
+                <partial name="_Schedule" />
             </div>
         </div>
         <div class="col-md-6">

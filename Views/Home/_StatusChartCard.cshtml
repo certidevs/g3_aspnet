@@ -1,0 +1,36 @@
+@using G3AspNet.Utilities
+@using G3AspNet.ViewModels.Home
+@model IReadOnlyList<StatusCount>
+@{
+    var total = Model.Sum(item => item.Count);
+    var summary = string.Join(", ", Model.Select(item => $"{item.Status.PluralLabel()}: {item.Count}"));
+}
+<section class="card card-outline card-primary mb-4" aria-labelledby="estados-titulo">
+    <div class="card-header">
+        <h2 class="card-title h6" id="estados-titulo">Reparaciones por estado</h2>
+    </div>
+    <div class="card-body">
+        @if (total == 0)
+        {
+            <p class="text-secondary mb-0">Todavía no hay reparaciones.</p>
+        }
+        else
+        {
+            <div class="grafico-estados mb-3">
+                <canvas data-status-chart role="img" aria-label="Reparaciones por estado. @summary."></canvas>
+            </div>
+            @* La leyenda da las cifras en texto y de ella toma el gráfico sus colores. *@
+            <ul class="list-unstyled small mb-0">
+                @foreach (var item in Model)
+                {
+                    <li class="d-flex align-items-center gap-2" data-status="@item.Status"
+                        data-label="@item.Status.PluralLabel()" data-count="@item.Count">
+                        <span class="leyenda-estado @item.Status.BadgeClass()" aria-hidden="true"></span>
+                        <span class="flex-grow-1">@item.Status.PluralLabel()</span>
+                        <strong>@item.Count</strong>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

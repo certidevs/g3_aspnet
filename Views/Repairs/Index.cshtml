@@ -48,7 +48,7 @@ else
                         <td class="d-none d-md-table-cell">@(item.Mechanic.DisplayName ?? item.Mechanic.UserName)</td>
                         <td class="d-none d-lg-table-cell">@item.Description</td>
                         <td class="d-none d-lg-table-cell">@Html.DisplayFor(modelItem => item.RepairType)</td>
-                        <td><span class="badge estado estado-@item.Status">@Html.DisplayFor(modelItem => item.Status)</span></td>
+                        <td><partial name="_StatusBadge" model="item.Status" /></td>
                         <td class="d-none d-lg-table-cell">@item.OpenedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
                         <td class="text-end text-nowrap">
                             <div class="btn-group" role="group">

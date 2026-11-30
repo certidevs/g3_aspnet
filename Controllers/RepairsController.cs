@@ -77,30 +77,12 @@ public class RepairsController : Controller
         return user is not null && await userManager.IsInRoleAsync(user, RoleNames.Mechanic);
     }
 
-    // Admin ve todas; Mechanic solo sus asignadas; Customer y User solo reparaciones de sus propios vehículos.
-    private IQueryable<Repair> VisibleRepairs()
-    {
-        var query = context.Repairs.AsQueryable();
-
-        if (User.IsInRole(RoleNames.Admin))
-        {
-            return query;
-        }
-
-        var userId = User.GetRequiredUserId();
-        if (User.IsInRole(RoleNames.Mechanic))
-        {
-            return query.Where(r => r.MechanicId == userId);
-        }
-
-        return query.Where(r => r.Vehicle.OwnerId == userId);
-    }
-
     /// <summary>Lista las reparaciones accesibles para el usuario actual.</summary>
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var repairs = await VisibleRepairs()
+        var repairs = await context.Repairs
+            .VisibleTo(User)
             .Include(repair => repair.Vehicle)
             .Include(repair => repair.Mechanic)
             .OrderByDescending(repair => repair.OpenedAt)
@@ -473,7 +455,7 @@ public class RepairsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> Start(int id)
+    public async Task<IActionResult> Start(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -487,23 +469,23 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.Pending && repair.Status != RepairStatus.WaitingParts)
+        if (!repair.Status.CanMoveTo(RepairStatus.InProgress))
         {
             TempData["Error"] = "Solo se puede iniciar una reparación pendiente o retomar una que espera recambios.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.InProgress;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Reparación en progreso.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> WaitForParts(int id)
+    public async Task<IActionResult> WaitForParts(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -517,23 +499,23 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.InProgress)
+        if (!repair.Status.CanMoveTo(RepairStatus.WaitingParts))
         {
             TempData["Error"] = "Solo se puede esperar recambios en una reparación en progreso.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.WaitingParts;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Reparación en espera de recambios.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> Complete(int id)
+    public async Task<IActionResult> Complete(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs
             .Include(r => r.RepairParts)
@@ -549,16 +531,16 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.InProgress)
+        if (!repair.Status.CanMoveTo(RepairStatus.Completed))
         {
             TempData["Error"] = "Solo se puede completar una reparación en progreso.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         if (repair.LaborHours <= 0)
         {
             TempData["Error"] = "Apunta las horas de mano de obra antes de completar la reparación.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.Completed;
@@ -566,13 +548,13 @@ public class RepairsController : Controller
         await context.SaveChangesAsync();
 
         TempData["Message"] = $"Reparación completada. Coste total: {repair.TotalCost:N2} €.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.SoloAdmin)]
-    public async Task<IActionResult> Deliver(int id)
+    public async Task<IActionResult> Deliver(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -580,18 +562,25 @@ public class RepairsController : Controller
             return NotFound();
         }
 
-        if (repair.Status != RepairStatus.Completed)
+        if (!repair.Status.CanMoveTo(RepairStatus.Delivered))
         {
             TempData["Error"] = "Solo se puede entregar una reparación completada.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.Delivered;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Vehículo entregado al cliente. La reparación queda cerrada.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
+
+    /// <summary>
+    /// Vuelve a la página desde la que se pulsó el botón, solo si es de esta aplicación;
+    /// en cualquier otro caso, al detalle de la reparación.
+    /// </summary>
+    private IActionResult RedirectBack(int id, string? returnUrl) =>
+        Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction(nameof(Details), new { id });
 
     /// <summary>Añade un recambio a la reparación autorizada y descuenta la cantidad del stock disponible.</summary>
     [HttpPost]
