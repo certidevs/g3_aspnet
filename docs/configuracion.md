@@ -16,6 +16,10 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 | `FileUploads:Images:AllowedExtensions` | Extensiones permitidas para las imágenes. |
 | `Invoice:VatRate` | Porcentaje de IVA que se suma en la factura. |
 | `Invoice:IssuerName`, `Invoice:IssuerTaxId`, `Invoice:IssuerAddress` | Datos del taller que aparecen en la factura; los vacíos no se imprimen. |
+| `Dashboard:DiasRetraso` | Días que puede llevar abierta una reparación antes de marcarse con retraso. Por defecto, 5. |
+| `Taller:Telefono`, `Taller:WhatsApp`, `Taller:Direccion`, `Taller:MapaUrl` | Contacto que ve una cuenta sin vehículos. Lo vacío no se muestra; sin `MapaUrl` se busca la dirección en Google Maps. WhatsApp necesita el prefijo internacional. |
+| `Taller:Horario` | Filas del horario: `Etiqueta`, `Dias` (nombres en inglés), `Abre` y `Cierra` (`HH:mm`). Sin horas, esos días figura como cerrado. No admite horarios que pasen de medianoche. |
+| `Taller:Festivos` | Fechas de cierre (`AAAA-MM-DD`). |
 | `Logging:LogLevel` | Niveles de registro de la aplicación y de ASP.NET Core. |
 | `AllowedHosts` | Configuración estándar de hosts permitidos. |
 | `ASPNETCORE_ENVIRONMENT` | Selecciona el entorno de ejecución; los perfiles locales usan `Development`. |
@@ -24,6 +28,8 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 ASP.NET Core permite sustituir claves de configuración con variables de entorno usando `__` en lugar de `:`. Por ejemplo, la clave `SeedData:Enabled` corresponde al nombre `SeedData__Enabled`; esta guía no incluye valores de configuración ni cadenas de conexión.
 
 ## Valores fijados en el código
+
+La zona horaria del taller es `Europe/Madrid` ([`WorkshopClock`](../Services/WorkshopClock.cs)).
 
 Estas opciones no se leen de la configuración; están en [`Program.cs`](../Program.cs): reglas de contraseña, bloqueo de cuentas, cookie, intervalo de revalidación de sesión y límite de peticiones. Sus valores están en [Autenticación y roles](autenticacion-y-roles.md).
 
