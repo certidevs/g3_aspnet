@@ -14,6 +14,10 @@ Documentos relacionados: [Modelo de datos](diagrama-er.md) · [Arquitectura](arq
 
 `Repair` y `SparePart` forman una relación N:M mediante `RepairPart`. La configuración de borrado es `Restrict` para las relaciones históricas y `Cascade` entre `Repair` y sus líneas `RepairPart`. La matrícula (`Vehicle.LicensePlate`) y la referencia del recambio (`SparePart.Reference`) tienen índice único. El diagrama ER y las propiedades completas están en [Modelo de datos](diagrama-er.md).
 
+## Concurrencia
+
+`SparePart.Stock` y `Repair.Status` son tokens de concurrencia: EF Core solo actualiza la fila si conservan el valor leído. Si otra petición los cambió, `SaveChanges` falla sin guardar nada y [`DataConflictFilter`](../Filters/DataConflictFilter.cs) muestra un aviso. El filtro trata igual las colisiones de índices únicos y claves ajenas. No cambian el esquema.
+
 ## Ciclo de vida de la base
 
 Al arrancar, [`DbInitializer`](../Data/DbInitializer.cs) sigue estos pasos:

@@ -119,6 +119,8 @@ Para el esquema, consulta el [modelo de datos](docs/diagrama-er.md).
 Authorization/          Políticas y handlers de autorización por recurso
 Controllers/            Acciones MVC
 Data/                   ApplicationDbContext y DbInitializer
+Filters/                Aviso ante conflictos al guardar
+Localization/           Mensajes de Identity y de validación en español
 Models/                 Entidades y enums
 Services/               Cuentas de usuario y almacenamiento de avatares
 Utilities/              Claims del usuario, QR y confirmación de reparaciones cerradas

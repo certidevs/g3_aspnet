@@ -345,6 +345,11 @@ public class RepairPartsController : Controller
         {
             repairPart.UnitPrice = model.UnitPrice;
         }
+        else if (!sameSparePart)
+        {
+            // Otro recambio es otro precio: se toma el del catálogo en este momento.
+            repairPart.UnitPrice = newSparePart.UnitPrice;
+        }
 
         await context.SaveChangesAsync();
         TempData["Message"] = "Pieza de reparación actualizada correctamente.";

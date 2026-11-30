@@ -1,7 +1,10 @@
 <div class="alert alert-warning mb-0">
     <p class="fw-semibold mb-2">Esta reparación está cerrada. Los cambios modifican datos y costes ya cerrados.</p>
     <div class="form-check">
-        <input class="form-check-input" type="checkbox" id="confirmClosed" name="confirmClosed" value="true" required />
+        <input class="form-check-input" type="checkbox" id="confirmClosed" name="confirmClosed" value="true" required
+               data-msg-required="Marca esta casilla para continuar." />
         <label class="form-check-label" for="confirmClosed">Estoy seguro de que quiero realizar esta acción.</label>
     </div>
+    @* Sin este hueco, jQuery Validation bloquea el envío sin mostrar ningún aviso. *@
+    <span class="text-danger d-block" data-valmsg-for="confirmClosed" data-valmsg-replace="true"></span>
 </div>

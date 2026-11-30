@@ -68,10 +68,6 @@ Login, verificación 2FA y registro admiten 10 envíos por minuto e IP. Espera u
 
 No hay códigos de recuperación. En `Development`, reiniciar la aplicación recrea la base y elimina la 2FA. En otros entornos no hay forma de recuperarla desde la interfaz.
 
-### La sesión se cierra poco después de activar o desactivar la 2FA
-
-Es un error conocido (E13 en el [planning](planning.md)). Vuelve a iniciar sesión.
-
 ### Al registrarme no puedo elegir rol
 
 Es intencionado. El registro público siempre asigna `User`.
@@ -120,6 +116,14 @@ Asigna el rol desde **Administración de usuarios**.
 - Tampoco puedes eliminar tu propia cuenta ni al último administrador.
 
 Es la protección del historial. Consulta la [guía funcional](guia-funcional.md#protección-del-historial).
+
+### «Otra persona ha modificado los datos mientras guardabas»
+
+Dos peticiones han cambiado a la vez el mismo stock o la misma reparación. No se ha guardado la segunda: revisa los datos y repite la operación.
+
+### Las fechas salen con una o dos horas de menos en Docker
+
+El contenedor usa UTC. Arráncalo con `-e TZ=Europe/Madrid`.
 
 ### «No hay stock suficiente»
 

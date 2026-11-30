@@ -157,7 +157,8 @@ public sealed class ClosedRepairCostTests(AppFactory factory) : IClassFixture<Ap
 
         await admin.PostForm($"/repairs/delete/{repair.Id}", Confirmed());
         Assert.False(await RepairExistsAsync(repair.Id));
-        Assert.Equal(10, (await factory.GetSparePartAsync(part.Id)).Stock);
+        // La pieza que quedaba estaba montada: borrar la reparación cerrada no la devuelve.
+        Assert.Equal(9, (await factory.GetSparePartAsync(part.Id)).Stock);
     }
 
     [Fact]

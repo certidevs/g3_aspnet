@@ -23,7 +23,7 @@ El módulo está diseñado siguiendo principios sólidos de arquitectura y segur
 
 * **Máquina de estados controlada:** El ciclo de vida de una orden de reparación no se edita libremente desde un desplegable, sino mediante acciones `POST` específicas con validaciones de negocio.
 
-* **Integridad del inventario:** Añadir, retirar o eliminar reparaciones actualiza automáticamente el stock de los recambios (`SpareParts`).
+* **Integridad del inventario:** Añadir o retirar piezas y eliminar reparaciones abiertas actualiza automáticamente el stock de los recambios (`SpareParts`). Eliminar una reparación cerrada no lo modifica.
 
 # 2. Arquitectura y Modelo de Datos
 
@@ -167,7 +167,7 @@ El acceso a los datos está controlado tanto en consultas (`VisibleRepairs()`) c
 
 | Rol | `Read` (Ver) | `Create` (Crear) | `Update` (Editar / Estados) | `AddWork` / Modificar piezas | `Delete` (Eliminar) |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| **Admin** | Todas las reparaciones | Sí (elige mecánico y tarifa) | Todas; si está cerrada, con confirmación | Todas; si está cerrada, con confirmación | Todas (devuelve stock); si está cerrada, con confirmación |
+| **Admin** | Todas las reparaciones | Sí (elige mecánico y tarifa) | Todas; si está cerrada, con confirmación | Todas; si está cerrada, con confirmación | Todas; devuelve stock solo si está abierta. Si está cerrada, con confirmación |
 | **Mechanic** | Solo reparaciones asignadas | Sí (autoasignado y tarifa fija 45 €/h) | Solo asignadas y **no** cerradas (`Completed` / `Delivered`) | Solo asignadas y **no** cerradas | No permitido |
 | **Customer / User** | Solo reparaciones de sus propios vehículos (`OwnerId`) | No permitido | No permitido | No permitido | No permitido |
 
@@ -265,11 +265,15 @@ sequenceDiagram
 
    * En `AddPart`, delega la lógica de negocio al método de dominio `repair.AddPart(sparePart, quantity)`, capturando excepciones de dominio para mostrarlas en `TempData["Error"]`.
 
-   * En `RemovePart` y `DeleteConfirmed`, devuelve al stock del almacén (`Stock += Quantity`) las unidades que estaban reservadas en la reparación.
+   * En `RemovePart`, y en `DeleteConfirmed` si la reparación no está cerrada, devuelve al stock del almacén (`Stock += Quantity`) las unidades reservadas en la reparación.
 
 6. **Reparaciones cerradas:** `Edit`, `DeleteConfirmed`, `AddPart` y `RemovePart` rechazan los cambios sobre una orden cerrada si no llega `confirmClosed=true`.
 
-7. **Seguridad CSRF:** Todas las acciones que modifican estado (`POST`) están protegidas con `[ValidateAntiForgeryToken]`.
+7. **Fechas:** el formulario trabaja en hora local y la base guarda UTC; una fecha sin cambios conserva el instante exacto.
+
+8. **Concurrencia:** `Stock` y `Status` son tokens de concurrencia; un conflicto no guarda nada y muestra un aviso.
+
+9. **Seguridad CSRF:** Todas las acciones que modifican estado (`POST`) están protegidas con `[ValidateAntiForgeryToken]`.
 
 ### Código fuente
 
@@ -292,6 +296,8 @@ namespace G3AspNet.Controllers;
 /// <summary>Gestiona la consulta, creación, edición y eliminación de reparaciones con autorización por recurso.</summary>
 public class RepairsController : Controller
 {
+    private const string InvalidMechanic = "El mecánico seleccionado no existe o no tiene el rol de mecánico.";
+
     private readonly ApplicationDbContext context;
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IAuthorizationService authorizationService;
@@ -314,12 +320,39 @@ public class RepairsController : Controller
             .ToListAsync();
         ViewBag.Vehicles = new SelectList(vehicles, "Id", "Description", repair?.VehicleId);
 
-        var mechanics = await userManager.GetUsersInRoleAsync(RoleNames.Mechanic);
+        var mechanics = (await userManager.GetUsersInRoleAsync(RoleNames.Mechanic)).ToList();
+
+        // Al editar se conserva la cuenta ya asignada aunque haya dejado de ser mecánico.
+        if (repair is { Id: > 0 } && mechanics.All(m => m.Id != repair.MechanicId))
+        {
+            var current = await context.Repairs
+                .Where(r => r.Id == repair.Id && r.MechanicId == repair.MechanicId)
+                .Select(r => r.Mechanic)
+                .FirstOrDefaultAsync();
+            if (current is not null)
+            {
+                mechanics.Add(current);
+            }
+        }
+
         ViewBag.Mechanics = new SelectList(mechanics.OrderBy(m => m.DisplayName ?? m.UserName).Select(m => new
         {
             m.Id,
             Name = m.DisplayName ?? m.UserName
         }), "Id", "Name", repair?.MechanicId);
+    }
+
+    /// <summary>Fecha UTC de la base en hora local y con la precisión de minutos del formulario.</summary>
+    private static DateTime ToFormTime(DateTime utc)
+    {
+        var local = utc.ToLocalTime();
+        return local.AddTicks(-(local.Ticks % TimeSpan.TicksPerMinute));
+    }
+
+    private async Task<bool> IsMechanicAsync(string userId)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        return user is not null && await userManager.IsInRoleAsync(user, RoleNames.Mechanic);
     }
 
     // Admin ve todas; Mechanic solo sus asignadas; Customer y User solo reparaciones de sus propios vehículos.
@@ -412,6 +445,8 @@ public class RepairsController : Controller
         var model = new RepairFormViewModel
         {
             CompletedAt = null,
+            // El formulario trabaja en hora local; la base guarda UTC.
+            OpenedAt = DateTime.Now,
             MechanicId = User.IsInRole(RoleNames.Admin) ? string.Empty : User.GetRequiredUserId(),
             HourlyRate = 45m
         };
@@ -444,9 +479,10 @@ public class RepairsController : Controller
             ModelState.AddModelError(nameof(RepairFormViewModel.VehicleId), "El vehículo seleccionado no existe.");
         }
 
-        if (!string.IsNullOrWhiteSpace(model.MechanicId) && !await context.Users.AnyAsync(u => u.Id == model.MechanicId))
+        // El desplegable solo ofrece mecánicos, pero un POST manipulado puede enviar cualquier cuenta.
+        if (!string.IsNullOrWhiteSpace(model.MechanicId) && !await IsMechanicAsync(model.MechanicId))
         {
-            ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), "El mecánico seleccionado no existe.");
+            ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), InvalidMechanic);
         }
 
         if (!ModelState.IsValid)
@@ -462,7 +498,7 @@ public class RepairsController : Controller
             RepairType = model.RepairType,
             Status = RepairStatus.Pending,
             Description = model.Description.Trim(),
-            OpenedAt = model.OpenedAt,
+            OpenedAt = model.OpenedAt.ToUniversalTime(),
             CompletedAt = null,
             MileageAtEntry = model.MileageAtEntry,
             LaborHours = model.LaborHours,
@@ -505,7 +541,7 @@ public class RepairsController : Controller
             RepairType = repair.RepairType,
             Status = repair.Status,
             Description = repair.Description,
-            OpenedAt = repair.OpenedAt,
+            OpenedAt = ToFormTime(repair.OpenedAt),
             CompletedAt = repair.CompletedAt,
             MileageAtEntry = repair.MileageAtEntry,
             LaborHours = repair.LaborHours,
@@ -553,6 +589,10 @@ public class RepairsController : Controller
         {
             ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), "Debes seleccionar un mecánico.");
         }
+        else if (model.MechanicId != repair.MechanicId && !await IsMechanicAsync(model.MechanicId))
+        {
+            ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), InvalidMechanic);
+        }
 
         if (!await context.Vehicles.AnyAsync(v => v.Id == model.VehicleId))
         {
@@ -575,7 +615,13 @@ public class RepairsController : Controller
 
         repair.VehicleId = model.VehicleId;
         repair.RepairType = model.RepairType;
-        repair.OpenedAt = model.OpenedAt;
+        // Si la fecha no se ha tocado se conserva la guardada, con sus segundos y sin
+        // ambigüedad en la hora que se repite al terminar el horario de verano.
+        if (model.OpenedAt != ToFormTime(repair.OpenedAt))
+        {
+            repair.OpenedAt = model.OpenedAt.ToUniversalTime();
+        }
+
         repair.MileageAtEntry = model.MileageAtEntry;
         repair.LaborHours = model.LaborHours;
         repair.Description = model.Description.Trim();
@@ -618,7 +664,7 @@ public class RepairsController : Controller
         return View(repair);
     }
 
-    /// <summary>Elimina la reparación y devuelve al inventario el stock de las piezas asociadas (solo Admin).</summary>
+    /// <summary>Elimina la reparación (solo Admin). Las piezas vuelven al stock solo si no estaba cerrada.</summary>
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.SoloAdmin)]
@@ -646,11 +692,15 @@ public class RepairsController : Controller
             return RedirectToAction(nameof(Delete), new { id });
         }
 
-        foreach (var part in repair.RepairParts)
+        // En una reparación completada o entregada las piezas ya están montadas: no vuelven al almacén.
+        if (!repair.IsClosed)
         {
-            if (part.SparePart != null)
+            foreach (var part in repair.RepairParts)
             {
-                part.SparePart.Stock += part.Quantity;
+                if (part.SparePart != null)
+                {
+                    part.SparePart.Stock += part.Quantity;
+                }
             }
         }
 
