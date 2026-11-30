@@ -456,7 +456,7 @@ public class RepairsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> Start(int id)
+    public async Task<IActionResult> Start(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -470,23 +470,23 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.Pending && repair.Status != RepairStatus.WaitingParts)
+        if (!repair.Status.CanMoveTo(RepairStatus.InProgress))
         {
             TempData["Error"] = "Solo se puede iniciar una reparación pendiente o retomar una que espera recambios.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.InProgress;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Reparación en progreso.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> WaitForParts(int id)
+    public async Task<IActionResult> WaitForParts(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -500,23 +500,23 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.InProgress)
+        if (!repair.Status.CanMoveTo(RepairStatus.WaitingParts))
         {
             TempData["Error"] = "Solo se puede esperar recambios en una reparación en progreso.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.WaitingParts;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Reparación en espera de recambios.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> Complete(int id)
+    public async Task<IActionResult> Complete(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs
             .Include(r => r.RepairParts)
@@ -532,16 +532,16 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.InProgress)
+        if (!repair.Status.CanMoveTo(RepairStatus.Completed))
         {
             TempData["Error"] = "Solo se puede completar una reparación en progreso.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         if (repair.LaborHours <= 0)
         {
             TempData["Error"] = "Apunta las horas de mano de obra antes de completar la reparación.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.Completed;
@@ -549,7 +549,7 @@ public class RepairsController : Controller
         await context.SaveChangesAsync();
 
         TempData["Message"] = $"Reparación completada. Coste total: {repair.TotalCost:N2} €.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
@@ -563,7 +563,7 @@ public class RepairsController : Controller
             return NotFound();
         }
 
-        if (repair.Status != RepairStatus.Completed)
+        if (!repair.Status.CanMoveTo(RepairStatus.Delivered))
         {
             TempData["Error"] = "Solo se puede entregar una reparación completada.";
             return RedirectBack(id, returnUrl);

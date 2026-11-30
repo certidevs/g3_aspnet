@@ -95,17 +95,43 @@ public sealed class DashboardService(
     private async Task<MechanicDashboard> MechanicAsync(ClaimsPrincipal principal)
     {
         var byStatus = await CountByStatusAsync(principal);
-        var lowStock = LowStockQuery();
 
         return new MechanicDashboard
         {
             PendingCount = byStatus.GetValueOrDefault(RepairStatus.Pending),
             InProgressCount = byStatus.GetValueOrDefault(RepairStatus.InProgress),
             WaitingCount = byStatus.GetValueOrDefault(RepairStatus.WaitingParts),
-            LowStockCount = await lowStock.CountAsync(),
+            LowStockCount = await LowStockQuery().CountAsync(),
+            NextJob = await OpenQuery(principal)
+                .Where(repair => repair.Status == RepairStatus.Pending)
+                .OrderBy(repair => repair.OpenedAt)
+                .Include(repair => repair.Vehicle)
+                .FirstOrDefaultAsync(),
             Open = await OpenRepairsAsync(principal),
-            LowStock = await lowStock.Take(ListSize).ToListAsync()
+            Parts = await AssignedPartsAsync(principal)
         };
+    }
+
+    private async Task<List<AssignedPart>> AssignedPartsAsync(ClaimsPrincipal principal)
+    {
+        var openIds = OpenQuery(principal).Select(repair => repair.Id);
+        var lines = await context.RepairParts
+            .AsNoTracking()
+            .Where(line => openIds.Contains(line.RepairId))
+            .Include(line => line.SparePart)
+            .Include(line => line.Repair.Vehicle)
+            .ToListAsync();
+
+        // Primero los que están por debajo del mínimo.
+        return lines
+            .GroupBy(line => line.SparePartId)
+            .Select(group => new AssignedPart(
+                group.First().SparePart,
+                group.Sum(line => line.Quantity),
+                group.Select(line => line.Repair.Vehicle.LicensePlate).Distinct().Order().ToList()))
+            .OrderByDescending(part => part.SparePart.IsLowStock)
+            .ThenBy(part => part.SparePart.Name)
+            .ToList();
     }
 
     /// <summary>Clientes y cuentas sin rol del taller: solo ven lo que es suyo.</summary>

@@ -1,0 +1,40 @@
+@using G3AspNet.ViewModels.Home
+@model IReadOnlyList<AssignedPart>
+<section class="card card-outline card-warning mb-4" aria-labelledby="piezas-titulo">
+    <div class="card-header">
+        <h2 class="card-title h6" id="piezas-titulo">Recambios de tus reparaciones</h2>
+    </div>
+    <div class="card-body py-2">
+        <p class="small text-secondary mb-0">
+            Piezas ya asignadas a tus reparaciones abiertas y lo que queda en el almacén.
+        </p>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="card-body border-top">
+            <p class="text-secondary mb-0">Tus reparaciones abiertas todavía no tienen piezas asignadas.</p>
+        </div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush border-top">
+            @foreach (var part in Model)
+            {
+                var spare = part.SparePart;
+                var tone = spare.Stock == 0 ? "text-bg-danger" : spare.IsLowStock ? "text-bg-warning" : "text-bg-success";
+                var state = spare.Stock == 0 ? "Sin stock" : $"Stock {spare.Stock} · mín. {spare.MinStock}";
+                <a class="list-group-item list-group-item-action text-reset d-flex flex-wrap justify-content-between align-items-center gap-2"
+                   asp-controller="SpareParts" asp-action="Details" asp-route-id="@spare.Id">
+                    <span>
+                        <span class="d-block">@spare.Name</span>
+                        <span class="small text-secondary">@part.Units ud. · @string.Join(", ", part.Plates)</span>
+                    </span>
+                    <span class="badge @tone text-nowrap">@state</span>
+                </a>
+            }
+        </div>
+    }
+    <div class="card-footer text-end">
+        <a asp-controller="SpareParts" asp-action="Index">Ver el almacén</a>
+    </div>
+</section>

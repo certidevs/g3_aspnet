@@ -105,7 +105,7 @@ public sealed class HomeDashboardTests : IDisposable
         Assert.Equal(0, Counter(html, "En progreso"));
         Assert.Equal(1, Counter(html, "Esperando recambios"));
         Assert.Equal(new[] { pending.Id, waiting.Id }.Order(), LinkedRepairs(html).Order());
-        Assert.Contains("Recambios por reponer", html);
+        Assert.Contains("Recambios de tus reparaciones", html);
         Assert.DoesNotContain("href=\"/Users", html);
         Assert.DoesNotContain("Cuentas activas", html);
     }
@@ -268,5 +268,89 @@ public sealed class HomeDashboardTests : IDisposable
         var html = await HomeAsync(factory.AsMechanic());
 
         Assert.DoesNotContain("chart.umd", html);
+    }
+
+    private static bool HasForm(string html, string action, int id) =>
+        html.Contains($"action=\"/Repairs/{action}/{id}\"");
+
+    [Fact]
+    public async Task Mechanic_NextJobIsTheOldestPendingRepair()
+    {
+        await ClearRepairsAsync();
+        var newer = await factory.CreateRepairAsync("customer", "mechanic");
+        var older = await factory.CreateRepairAsync("customer2", "mechanic");
+        var started = await factory.CreateRepairAsync("customer3", "mechanic", RepairStatus.InProgress);
+        await OpenedDaysAgoAsync(older, 4);
+        await OpenedDaysAgoAsync(started, 9);
+
+        var html = await HomeAsync(factory.AsMechanic());
+
+        var card = Regex.Match(html, @"id=""siguiente-titulo"".*?</section>", RegexOptions.Singleline).Value;
+        Assert.Equal([older.Id], LinkedRepairs(card));
+        Assert.True(HasForm(card, "Start", older.Id));
+        Assert.False(HasForm(card, "Start", newer.Id));
+    }
+
+    [Theory]
+    [InlineData(RepairStatus.Pending, 0, new[] { "Start" })]
+    [InlineData(RepairStatus.InProgress, 2, new[] { "Complete", "WaitForParts" })]
+    [InlineData(RepairStatus.InProgress, 0, new[] { "WaitForParts" })]
+    [InlineData(RepairStatus.WaitingParts, 0, new[] { "Start" })]
+    public async Task Mechanic_RowsOfferOnlyTheAllowedActions(RepairStatus status, int hours, string[] expected)
+    {
+        await ClearRepairsAsync();
+        var repair = await factory.CreateRepairAsync("customer", "mechanic", status, hours);
+
+        var html = await HomeAsync(factory.AsMechanic());
+
+        var table = Regex.Match(html, @"<table.*?</table>", RegexOptions.Singleline).Value;
+        Assert.Equal(expected, new[] { "Complete", "Deliver", "Start", "WaitForParts" }
+            .Where(action => HasForm(table, action, repair.Id)));
+        // Sin horas no se puede terminar: en su lugar se ofrece apuntarlas.
+        Assert.Equal(status == RepairStatus.InProgress && hours == 0, table.Contains("Apuntar horas"));
+    }
+
+    [Fact]
+    public async Task Mechanic_ChangesTheStatusFromTheHomePageAndStaysThere()
+    {
+        await ClearRepairsAsync();
+        var repair = await factory.CreateRepairAsync("customer", "mechanic", laborHours: 1m);
+        var mechanic = await factory.AsMechanic();
+
+        foreach (var (action, status) in new[]
+                 {
+                     ("start", RepairStatus.InProgress),
+                     ("waitforparts", RepairStatus.WaitingParts),
+                     ("start", RepairStatus.InProgress),
+                     ("complete", RepairStatus.Completed)
+                 })
+        {
+            var response = await mechanic.PostForm($"/repairs/{action}/{repair.Id}", new() { ["returnUrl"] = "/" });
+
+            response.AssertRedirectTo("/");
+            Assert.Equal(status, (await factory.GetRepairAsync(repair.Id)).Status);
+        }
+    }
+
+    [Fact]
+    public async Task Mechanic_SeesTheStockOfThePartsInTheirOpenRepairs()
+    {
+        await ClearRepairsAsync();
+        var used = await factory.CreateSparePartAsync(stock: 10);
+        var foreign = await factory.CreateSparePartAsync(stock: 10);
+        var closed = await factory.CreateSparePartAsync(stock: 10);
+        var own = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.InProgress);
+        var other = await factory.CreateRepairAsync("customer", "mechanic2", RepairStatus.InProgress);
+        var done = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Completed, 1m);
+        await factory.AddPartAsync(own.Id, used.Id, 10);
+        await factory.AddPartAsync(other.Id, foreign.Id, 1);
+        await factory.AddPartAsync(done.Id, closed.Id, 1);
+
+        var html = await HomeAsync(factory.AsMechanic());
+
+        Assert.Contains($"href=\"/SpareParts/Details/{used.Id}\"", html);
+        Assert.Contains("Sin stock", html);
+        Assert.DoesNotContain($"href=\"/SpareParts/Details/{foreign.Id}\"", html);
+        Assert.DoesNotContain($"href=\"/SpareParts/Details/{closed.Id}\"", html);
     }
 }

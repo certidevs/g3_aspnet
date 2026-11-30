@@ -55,9 +55,18 @@ public sealed class MechanicDashboard
     public int InProgressCount { get; init; }
     public int WaitingCount { get; init; }
     public int LowStockCount { get; init; }
+
+    /// <summary>La reparación pendiente que lleva más tiempo esperando.</summary>
+    public Repair? NextJob { get; init; }
+
     public IReadOnlyList<Repair> Open { get; init; } = [];
-    public IReadOnlyList<SparePart> LowStock { get; init; } = [];
+
+    /// <summary>Recambios ya asignados a sus reparaciones abiertas.</summary>
+    public IReadOnlyList<AssignedPart> Parts { get; init; } = [];
 }
+
+/// <summary>Un recambio usado en reparaciones abiertas y las existencias que quedan.</summary>
+public sealed record AssignedPart(SparePart SparePart, int Units, IReadOnlyList<string> Plates);
 
 public sealed class CustomerDashboard
 {

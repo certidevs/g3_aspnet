@@ -691,6 +691,97 @@ main .table.dash-table > thead {
   }
 }
 
+/* Inicio del mecánico: acciones de al menos 44 × 44 px */
+.acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: .35rem;
+}
+
+.acciones-fila form {
+  display: flex;
+}
+
+.acciones-fila .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.acciones-fila .btn.dash-icon-btn {
+  width: 2.75rem;
+  height: auto;
+}
+
+/* En escritorio estrecho, los botones se apilan para que la tabla quepa */
+@media (min-width: 768px) and (max-width: 1399.98px) {
+  .acciones-fila {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .acciones-fila form,
+  .acciones-fila > .btn:not(.dash-icon-btn),
+  .acciones-fila form .btn {
+    width: 11.5rem;
+  }
+}
+
+/* Bajo md, cada fila es una tarjeta */
+@media (max-width: 767.98px) {
+  .tabla-tarjetas,
+  .tabla-tarjetas tbody,
+  .tabla-tarjetas tr,
+  .tabla-tarjetas td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla-tarjetas thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabla-tarjetas tr {
+    padding: .75rem;
+    border-bottom: 1px solid var(--bs-border-color);
+  }
+
+  main .table.tabla-tarjetas > tbody > tr > td {
+    padding: .2rem 0;
+    border: 0;
+  }
+
+  .acciones-fila {
+    justify-content: stretch;
+    margin-top: .35rem;
+  }
+
+  .acciones-fila form,
+  .acciones-fila > .btn:not(.dash-icon-btn) {
+    flex: 1 1 8rem;
+  }
+
+  .acciones-fila form .btn {
+    width: 100%;
+  }
+}
+
+.siguiente-trabajo .btn-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  min-width: 11rem;
+}
+
 /* Barras de carga: el azul de las reparaciones abiertas, no el de AdminLTE */
 .progress.carga-mecanico {
   --bs-progress-bar-bg: #0a58ca;
