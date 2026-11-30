@@ -13,7 +13,10 @@ namespace G3AspNet.Services;
 /// Consultas de la página de inicio. Todo lo relativo a reparaciones pasa por
 /// <see cref="RepairQueryExtensions.VisibleTo"/>: cada perfil ve solo lo que puede consultar.
 /// </summary>
-public sealed class DashboardService(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+public sealed class DashboardService(
+    ApplicationDbContext context,
+    UserManager<ApplicationUser> userManager,
+    WorkshopClock clock)
 {
     public const int ListSize = 5;
 
@@ -46,16 +49,47 @@ public sealed class DashboardService(ApplicationDbContext context, UserManager<A
         var byStatus = await CountByStatusAsync(principal);
         var lowStock = LowStockQuery();
 
+        var delayedBefore = clock.DelayCutoffUtc();
+
         return new AdminDashboard
         {
             OpenCount = OpenCount(byStatus),
             ReadyCount = byStatus.GetValueOrDefault(RepairStatus.Completed),
             LowStockCount = await lowStock.CountAsync(),
-            ActiveAccounts = await context.Users.CountAsync(account => account.IsActive),
-            Ready = await ReadyRepairsAsync(principal),
+            DelayedCount = await OpenQuery(principal).CountAsync(repair => repair.OpenedAt < delayedBefore),
+            // Con el propietario: la tabla de entregas ofrece avisarle.
+            Ready = await FirstRepairsAsync(ReadyQuery(principal).Include(repair => repair.Vehicle.Owner)),
             Open = await OpenRepairsAsync(principal),
-            LowStock = await lowStock.Take(ListSize).ToListAsync()
+            LowStock = await lowStock.Take(ListSize).ToListAsync(),
+            RepeatedVehicles = await OpenQuery(principal)
+                .GroupBy(repair => repair.VehicleId)
+                .Where(group => group.Count() > 1)
+                .Select(group => new { VehicleId = group.Key, Count = group.Count() })
+                .ToDictionaryAsync(item => item.VehicleId, item => item.Count),
+            Workload = await WorkloadAsync(principal),
+            ByStatus = System.Enum.GetValues<RepairStatus>()
+                .Select(status => new StatusCount(status, byStatus.GetValueOrDefault(status)))
+                .ToList()
         };
+    }
+
+    /// <summary>Todos los mecánicos activos, también los libres, y cualquiera que tenga trabajo abierto.</summary>
+    private async Task<List<MechanicLoad>> WorkloadAsync(ClaimsPrincipal principal)
+    {
+        var open = await OpenQuery(principal)
+            .GroupBy(repair => repair.MechanicId)
+            .Select(group => new { MechanicId = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(item => item.MechanicId, item => item.Count);
+
+        var mechanics = await userManager.GetUsersInRoleAsync(RoleNames.Mechanic);
+
+        return mechanics
+            .Where(mechanic => mechanic.IsActive || open.ContainsKey(mechanic.Id))
+            .Select(mechanic => new MechanicLoad(
+                mechanic.DisplayName ?? mechanic.UserName ?? "", open.GetValueOrDefault(mechanic.Id)))
+            .OrderByDescending(load => load.OpenRepairs)
+            .ThenBy(load => load.Name)
+            .ToList();
     }
 
     private async Task<MechanicDashboard> MechanicAsync(ClaimsPrincipal principal)
@@ -121,16 +155,19 @@ public sealed class DashboardService(ApplicationDbContext context, UserManager<A
         byStatus.GetValueOrDefault(RepairStatus.InProgress) +
         byStatus.GetValueOrDefault(RepairStatus.WaitingParts);
 
-    // Primero lo que lleva más tiempo esperando.
-    private Task<List<Repair>> OpenRepairsAsync(ClaimsPrincipal principal) => FirstRepairsAsync(
-        VisibleRepairs(principal)
-            .Where(repair => repair.Status != RepairStatus.Completed && repair.Status != RepairStatus.Delivered)
-            .OrderBy(repair => repair.OpenedAt));
+    private IQueryable<Repair> OpenQuery(ClaimsPrincipal principal) => VisibleRepairs(principal)
+        .Where(repair => repair.Status != RepairStatus.Completed && repair.Status != RepairStatus.Delivered);
 
-    private Task<List<Repair>> ReadyRepairsAsync(ClaimsPrincipal principal) => FirstRepairsAsync(
-        VisibleRepairs(principal)
-            .Where(repair => repair.Status == RepairStatus.Completed)
-            .OrderBy(repair => repair.CompletedAt));
+    // Primero lo que lleva más tiempo esperando.
+    private IQueryable<Repair> ReadyQuery(ClaimsPrincipal principal) => VisibleRepairs(principal)
+        .Where(repair => repair.Status == RepairStatus.Completed)
+        .OrderBy(repair => repair.CompletedAt);
+
+    private Task<List<Repair>> OpenRepairsAsync(ClaimsPrincipal principal) =>
+        FirstRepairsAsync(OpenQuery(principal).OrderBy(repair => repair.OpenedAt));
+
+    private Task<List<Repair>> ReadyRepairsAsync(ClaimsPrincipal principal) =>
+        FirstRepairsAsync(ReadyQuery(principal));
 
     private static Task<List<Repair>> FirstRepairsAsync(IQueryable<Repair> repairs) => repairs
         .Include(repair => repair.Vehicle)

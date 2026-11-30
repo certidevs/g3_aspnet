@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -83,7 +84,7 @@ public sealed class HomeDashboardTests : IDisposable
         Assert.Contains("Hola, Administrador", html);
         Assert.Equal(2, Counter(html, "Reparaciones abiertas"));
         Assert.Equal(1, Counter(html, "Listas para entregar"));
-        Assert.Equal(8, Counter(html, "Cuentas activas"));
+        Assert.Equal(0, Counter(html, "Con retraso"));
         Assert.Equal(new[] { first.Id, second.Id, ready.Id }.Order(), LinkedRepairs(html).Order());
         Assert.Contains("href=\"/Users/Create\"", html);
         Assert.Contains("Recambios por reponer", html);
@@ -184,5 +185,88 @@ public sealed class HomeDashboardTests : IDisposable
 
         Assert.Equal(7, Counter(html, "Pendientes"));
         Assert.Equal(ids.Take(5), LinkedRepairs(html));
+    }
+
+    private Task OpenedDaysAgoAsync(Repair repair, int days) => factory.WithDbAsync(async db =>
+    {
+        db.Repairs.Single(item => item.Id == repair.Id).OpenedAt = DateTime.UtcNow.AddDays(-days);
+        await db.SaveChangesAsync();
+    });
+
+    [Fact]
+    public async Task Admin_CountsOpenRepairsOlderThanTheThreshold()
+    {
+        await ClearRepairsAsync();
+        var recent = await factory.CreateRepairAsync("customer", "mechanic");
+        var late = await factory.CreateRepairAsync("customer2", "mechanic", RepairStatus.InProgress);
+        var closed = await factory.CreateRepairAsync("customer3", "mechanic", RepairStatus.Completed, 1m);
+        await OpenedDaysAgoAsync(recent, 5); // justo en el umbral: todavía no es un retraso
+        await OpenedDaysAgoAsync(late, 6);
+        await OpenedDaysAgoAsync(closed, 30);
+
+        var html = await HomeAsync(factory.AsAdmin());
+
+        Assert.Equal(1, Counter(html, "Con retraso"));
+        // Solo la atrasada y abierta: una vez para escritorio y otra para móvil.
+        Assert.Equal(2, Regex.Matches(html, @"\(con retraso\)").Count);
+        Assert.Contains("hace 6 d", html);
+    }
+
+    [Fact]
+    public async Task Admin_MarksVehiclesWithSeveralOpenRepairs_AndShowsEveryMechanicsLoad()
+    {
+        await ClearRepairsAsync();
+        var first = await factory.CreateRepairAsync("customer", "mechanic");
+        var second = await factory.CreateRepairAsync("customer", "mechanic");
+        await factory.WithDbAsync(db => db.Repairs.Where(item => item.Id == second.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(item => item.VehicleId, first.VehicleId)));
+
+        var html = await HomeAsync(factory.AsAdmin());
+
+        Assert.Contains("2 abiertas", html);
+        Assert.Contains("Reparaciones abiertas de Mecánico Demo", html);
+        // Los mecánicos sin trabajo también aparecen.
+        Assert.Contains("Reparaciones abiertas de Elena Navarro", html);
+        Assert.Matches(@"aria-label=""Reparaciones por estado\. Pendientes: 2,", html);
+        Assert.Contains("lib/chart.js/dist/chart.umd.min.js", html);
+    }
+
+    [Fact]
+    public async Task Admin_CanContactTheOwnerAndDeliverFromTheHomePage()
+    {
+        await ClearRepairsAsync();
+        var repair = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Completed, 1m);
+        var admin = await factory.AsAdmin();
+        var html = await HomeAsync(factory.AsAdmin());
+
+        Assert.Contains("href=\"mailto:customer@g3.local?subject=", html);
+        Assert.Contains($"action=\"/Repairs/Deliver/{repair.Id}\"", html);
+
+        var response = await admin.PostForm($"/repairs/deliver/{repair.Id}", new() { ["returnUrl"] = "/" });
+
+        response.AssertRedirectTo("/");
+        Assert.Equal(RepairStatus.Delivered, (await factory.GetRepairAsync(repair.Id)).Status);
+    }
+
+    [Theory]
+    [InlineData("https://example.com/")]
+    [InlineData("//example.com/")]
+    [InlineData("/\\example.com/")]
+    public async Task Deliver_IgnoresReturnUrlsOutsideTheApplication(string returnUrl)
+    {
+        var repair = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Completed, 1m);
+
+        var response = await (await factory.AsAdmin())
+            .PostForm($"/repairs/deliver/{repair.Id}", new() { ["returnUrl"] = returnUrl });
+
+        response.AssertRedirectTo($"/Repairs/Details/{repair.Id}");
+    }
+
+    [Fact]
+    public async Task OnlyTheAdminSeesTheChartScripts()
+    {
+        var html = await HomeAsync(factory.AsMechanic());
+
+        Assert.DoesNotContain("chart.umd", html);
     }
 }

@@ -1,4 +1,5 @@
 using G3AspNet.Models;
+using G3AspNet.Models.Enum;
 
 namespace G3AspNet.ViewModels.Home;
 
@@ -28,11 +29,25 @@ public sealed class AdminDashboard
     public int OpenCount { get; init; }
     public int ReadyCount { get; init; }
     public int LowStockCount { get; init; }
-    public int ActiveAccounts { get; init; }
+
+    /// <summary>Reparaciones abiertas desde hace más días que el umbral configurado.</summary>
+    public int DelayedCount { get; init; }
+
     public IReadOnlyList<Repair> Ready { get; init; } = [];
     public IReadOnlyList<Repair> Open { get; init; } = [];
     public IReadOnlyList<SparePart> LowStock { get; init; } = [];
+
+    /// <summary>Vehículos con más de una reparación abierta: id del vehículo y cuántas tiene.</summary>
+    public IReadOnlyDictionary<int, int> RepeatedVehicles { get; init; } = new Dictionary<int, int>();
+
+    public IReadOnlyList<MechanicLoad> Workload { get; init; } = [];
+    public IReadOnlyList<StatusCount> ByStatus { get; init; } = [];
 }
+
+/// <summary>Reparaciones abiertas que tiene asignadas un mecánico.</summary>
+public sealed record MechanicLoad(string Name, int OpenRepairs);
+
+public sealed record StatusCount(RepairStatus Status, int Count);
 
 public sealed class MechanicDashboard
 {
@@ -64,4 +79,5 @@ public sealed record RepairTable(
     string EmptyMessage,
     IReadOnlyList<Repair> Repairs,
     bool ShowMechanic = true,
-    bool ShowStatus = true);
+    bool ShowStatus = true,
+    IReadOnlyDictionary<int, int>? RepeatedVehicles = null);

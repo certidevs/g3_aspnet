@@ -1,0 +1,34 @@
+@using G3AspNet.ViewModels.Home
+@model IReadOnlyList<MechanicLoad>
+@{
+    var max = Math.Max(1, Model.Count == 0 ? 0 : Model.Max(load => load.OpenRepairs));
+}
+<section class="card card-outline card-primary mb-4" aria-labelledby="carga-titulo">
+    <div class="card-header">
+        <h2 class="card-title h6" id="carga-titulo">Carga por mecánico</h2>
+    </div>
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <p class="text-secondary mb-0">No hay mecánicos dados de alta.</p>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-0">
+                @foreach (var load in Model)
+                {
+                    <li class="mb-3">
+                        <div class="d-flex justify-content-between gap-2 small mb-1">
+                            <span>@load.Name</span>
+                            <strong class="text-nowrap">@load.OpenRepairs @(load.OpenRepairs == 1 ? "abierta" : "abiertas")</strong>
+                        </div>
+                        <div class="progress carga-mecanico" role="progressbar" aria-label="Reparaciones abiertas de @load.Name"
+                             aria-valuenow="@load.OpenRepairs" aria-valuemin="0" aria-valuemax="@max">
+                            <div class="progress-bar" style="width: @(load.OpenRepairs * 100 / max)%"></div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

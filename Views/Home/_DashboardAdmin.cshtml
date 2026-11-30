@@ -4,22 +4,25 @@
 @model AdminDashboard
 @{
     const string readyId = "listas-terminadas";
+    const string openId = "reparaciones-abiertas";
     var ready = RepairStatus.Completed.PluralLabel();
 }
 
 <section class="row g-3 mb-3" aria-label="Resumen">
     <partial name="_SmallBox" model='new SmallBox("Reparaciones abiertas", Model.OpenCount, "fa-gears", "abierta", Url.Action("Index", "Repairs"))' />
     <partial name="_SmallBox" model='new SmallBox(ready, Model.ReadyCount, "fa-circle-check", "lista", "#" + readyId)' />
+    <partial name="_SmallBox" model='new SmallBox("Con retraso", Model.DelayedCount, "fa-clock", "espera", "#" + openId)' />
     <partial name="_SmallBox" model='new SmallBox("Recambios con stock bajo", Model.LowStockCount, "fa-triangle-exclamation", "alerta", Url.Action("Index", "SpareParts", new { lowStock = true }))' />
-    <partial name="_SmallBox" model='new SmallBox("Cuentas activas", Model.ActiveAccounts, "fa-users", "neutro", Url.Action("Index", "Users"))' />
 </section>
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <partial name="_RepairTable" model='new RepairTable(readyId, "Pendientes de entregar al cliente", "No hay vehículos esperando entrega.", Model.Ready)' />
-        <partial name="_RepairTable" model='new RepairTable("reparaciones-abiertas", "Reparaciones abiertas", "No hay reparaciones abiertas.", Model.Open)' />
+        <partial name="_ReadyTable" model='new RepairTable(readyId, "Pendientes de entregar al cliente", "No hay vehículos esperando entrega.", Model.Ready, RepeatedVehicles: Model.RepeatedVehicles)' />
+        <partial name="_RepairTable" model='new RepairTable(openId, "Reparaciones abiertas", "No hay reparaciones abiertas.", Model.Open, RepeatedVehicles: Model.RepeatedVehicles)' />
     </div>
     <div class="col-lg-4">
         <partial name="_LowStockCard" model="Model.LowStock" />
+        <partial name="_WorkloadCard" model="Model.Workload" />
+        <partial name="_StatusChartCard" model="Model.ByStatus" />
     </div>
 </div>

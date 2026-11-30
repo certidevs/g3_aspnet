@@ -690,3 +690,30 @@ main .table.dash-table > thead {
     font-size: 1rem;
   }
 }
+
+/* Barras de carga: el azul de las reparaciones abiertas, no el de AdminLTE */
+.progress.carga-mecanico {
+  --bs-progress-bar-bg: #0a58ca;
+}
+
+/* Gráfico de reparaciones por estado */
+.grafico-estados {
+  position: relative;
+  height: 12rem;
+}
+
+.leyenda-estado {
+  display: inline-block;
+  width: .9rem;
+  height: .9rem;
+  padding: 0;
+  border-radius: .2rem;
+}
+
+/* Acciones con texto en pantallas anchas */
+@media (min-width: 1400px) {
+  .btn.dash-action-btn {
+    --bs-btn-padding-x: .6rem;
+    width: auto;
+  }
+}

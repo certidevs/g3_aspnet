@@ -555,7 +555,7 @@ public class RepairsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.SoloAdmin)]
-    public async Task<IActionResult> Deliver(int id)
+    public async Task<IActionResult> Deliver(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -566,15 +566,22 @@ public class RepairsController : Controller
         if (repair.Status != RepairStatus.Completed)
         {
             TempData["Error"] = "Solo se puede entregar una reparación completada.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.Delivered;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Vehículo entregado al cliente. La reparación queda cerrada.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
+
+    /// <summary>
+    /// Vuelve a la página desde la que se pulsó el botón, solo si es de esta aplicación;
+    /// en cualquier otro caso, al detalle de la reparación.
+    /// </summary>
+    private IActionResult RedirectBack(int id, string? returnUrl) =>
+        Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction(nameof(Details), new { id });
 
     /// <summary>Añade un recambio a la reparación autorizada y descuenta la cantidad del stock disponible.</summary>
     [HttpPost]

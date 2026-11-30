@@ -39,6 +39,10 @@
                     <tr data-href="@url">
                         <td>
                             <partial name="_VehicleTag" model="repair.Vehicle" />
+                            @if (Model.RepeatedVehicles?.TryGetValue(repair.VehicleId, out var open) == true)
+                            {
+                                <span class="badge text-bg-warning mt-1">@open abiertas</span>
+                            }
                             <div class="d-md-none small mt-1">
                                 <span class="d-block">@repair.WorkSummary()</span>
                                 <partial name="_OpenedAt" model="repair" />

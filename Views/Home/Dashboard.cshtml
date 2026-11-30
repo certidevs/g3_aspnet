@@ -44,3 +44,11 @@
         <partial name="_DashboardNewAccount" />
         break;
 }
+
+@section Scripts {
+    @if (Model.Audience == DashboardAudience.Admin)
+    {
+        <script src="~/lib/chart.js/dist/chart.umd.min.js" asp-append-version="true"></script>
+        <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    }
+}

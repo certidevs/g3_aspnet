@@ -1,0 +1,102 @@
+@using G3AspNet.Services
+@using G3AspNet.Utilities
+@using G3AspNet.ViewModels.Home
+@inject WorkshopClock Clock
+@model RepairTable
+@* Reparaciones terminadas pendientes de entrega: todas están en el mismo estado, así que
+   en su lugar se muestra desde cuándo esperan y las dos acciones posibles. *@
+<section class="card card-outline card-primary mb-4" id="@Model.Id" aria-labelledby="@(Model.Id)-titulo">
+    <div class="card-header">
+        <h2 class="card-title h6" id="@(Model.Id)-titulo">@Model.Title</h2>
+    </div>
+    @if (Model.Repairs.Count == 0)
+    {
+        <div class="card-body">
+            <p class="text-secondary mb-0">@Model.EmptyMessage</p>
+        </div>
+    }
+    else
+    {
+        <table class="table table-hover align-middle mb-0 dash-table">
+            <caption class="visually-hidden">@Model.Title</caption>
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Vehículo</th>
+                    <th class="d-none d-md-table-cell" scope="col">Trabajo</th>
+                    <th class="d-none d-md-table-cell" scope="col">Esperando desde</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var repair in Model.Repairs)
+                {
+                    var url = Url.Action("Details", "Repairs", new { id = repair.Id });
+                    var plate = repair.Vehicle.LicensePlate;
+                    var owner = repair.Vehicle.Owner;
+                    // El teléfono manda; si la cuenta no lo tiene, se escribe un correo.
+                    var phone = owner.PhoneNumber?.Replace(" ", "");
+                    var contact = !string.IsNullOrWhiteSpace(phone)
+                        ? $"tel:{phone}"
+                        : string.IsNullOrWhiteSpace(owner.Email)
+                            ? null
+                            : $"mailto:{owner.Email}?subject={Uri.EscapeDataString($"Tu vehículo {plate} está listo")}" +
+                              $"&body={Uri.EscapeDataString($"Hola, {owner.DisplayName ?? owner.UserName}:\n\nLa reparación de tu vehículo {plate} ha terminado. Puedes pasar a recogerlo por el taller.")}";
+
+                    <tr data-href="@url">
+                        <td>
+                            <partial name="_VehicleTag" model="repair.Vehicle" />
+                            @if (Model.RepeatedVehicles?.TryGetValue(repair.VehicleId, out var open) == true)
+                            {
+                                <span class="badge text-bg-warning mt-1">@open abiertas</span>
+                            }
+                            <div class="d-md-none small mt-1">
+                                <span class="d-block">@repair.WorkSummary()</span>
+                                <span class="text-secondary">Esperando @(repair.CompletedAt is { } done ? Clock.Ago(done) : "—")</span>
+                            </div>
+                        </td>
+                        <td class="d-none d-md-table-cell">@repair.WorkSummary()</td>
+                        <td class="d-none d-md-table-cell text-nowrap">
+                            @if (repair.CompletedAt is { } completed)
+                            {
+                                <span class="d-block">@Clock.Ago(completed)</span>
+                                <span class="small text-secondary">@Clock.ToLocal(completed).ToString("dd/MM/yyyy")</span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">—</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex justify-content-end gap-1">
+                                @if (contact is not null)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary dash-icon-btn dash-action-btn" href="@contact"
+                                       aria-label="Avisar al cliente del vehículo @plate" title="Avisar al cliente">
+                                        <i class="fa-solid @(contact.StartsWith("tel:") ? "fa-phone" : "fa-envelope")" aria-hidden="true"></i>
+                                        <span class="d-none d-xxl-inline ms-1">Avisar</span>
+                                    </a>
+                                }
+                                <form asp-controller="Repairs" asp-action="Deliver" asp-route-id="@repair.Id" method="post"
+                                      onsubmit="return confirm('¿Marcar como entregada la reparación del vehículo @plate? Quedará cerrada.');">
+                                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success dash-icon-btn dash-action-btn"
+                                            aria-label="Marcar entregada la reparación @repair.Id de @plate" title="Marcar entregada">
+                                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                        <span class="d-none d-xxl-inline ms-1">Entregada</span>
+                                    </button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-secondary dash-icon-btn" href="@url"
+                                   aria-label="Ver reparación @repair.Id de @plate" title="Ver reparación">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <div class="card-footer text-end">
+        <a asp-controller="Repairs" asp-action="Index">Ver todas las reparaciones</a>
+    </div>
+</section>
