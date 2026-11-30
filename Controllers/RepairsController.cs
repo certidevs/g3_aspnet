@@ -77,30 +77,12 @@ public class RepairsController : Controller
         return user is not null && await userManager.IsInRoleAsync(user, RoleNames.Mechanic);
     }
 
-    // Admin ve todas; Mechanic solo sus asignadas; Customer y User solo reparaciones de sus propios vehículos.
-    private IQueryable<Repair> VisibleRepairs()
-    {
-        var query = context.Repairs.AsQueryable();
-
-        if (User.IsInRole(RoleNames.Admin))
-        {
-            return query;
-        }
-
-        var userId = User.GetRequiredUserId();
-        if (User.IsInRole(RoleNames.Mechanic))
-        {
-            return query.Where(r => r.MechanicId == userId);
-        }
-
-        return query.Where(r => r.Vehicle.OwnerId == userId);
-    }
-
     /// <summary>Lista las reparaciones accesibles para el usuario actual.</summary>
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var repairs = await VisibleRepairs()
+        var repairs = await context.Repairs
+            .VisibleTo(User)
             .Include(repair => repair.Vehicle)
             .Include(repair => repair.Mechanic)
             .OrderByDescending(repair => repair.OpenedAt)

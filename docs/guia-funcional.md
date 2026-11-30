@@ -55,6 +55,19 @@ La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Si
 - Contraseña de al menos 8 caracteres, con un dígito y un carácter no alfanumérico.
 - Bloqueo de la cuenta durante 15 minutos tras 5 intentos de acceso fallidos.
 
+## Inicio según el perfil
+
+Sin sesión se muestra la portada pública con las cifras del taller y sus servicios. Con sesión, la página de inicio cambia según el rol:
+
+| Perfil | Cifras | Listas | Accesos directos |
+|---|---|---|---|
+| `Admin` | Reparaciones abiertas, listas para entregar, recambios con stock bajo y cuentas activas | Pendientes de entrega, reparaciones abiertas y recambios por reponer | Nueva reparación, vehículo y usuario |
+| `Mechanic` | Sus reparaciones pendientes, en progreso y esperando recambios; stock bajo | Sus reparaciones abiertas y recambios por reponer | Nueva reparación y vehículo |
+| `Customer` | Sus vehículos y sus reparaciones en el taller, listas para recoger y entregadas | Sus reparaciones listas y en curso, y sus vehículos. Avisa si tiene algo que recoger | — |
+| `User` sin vehículos | — | Cómo activar la cuenta como cliente y el horario | Perfil y recambios |
+
+Cada lista muestra como máximo cinco elementos; las de reparaciones empiezan por las que llevan más tiempo. Un `User` que tenga vehículos ve la misma portada que un cliente.
+
 ## Permisos por perfil
 
 La tabla refleja lo que el código aplica hoy.

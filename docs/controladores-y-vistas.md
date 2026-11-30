@@ -8,7 +8,7 @@ Documentos relacionados: [Arquitectura](arquitectura.md) · [Autenticación y ro
 
 | Controlador | Acciones principales | Función |
 |---|---|---|
-| `HomeController` | `Index`, `Error`, `ErrorStatus` | Portada pública con cifras del taller y páginas de error. |
+| `HomeController` | `Index`, `Error`, `ErrorStatus` | Portada pública con cifras del taller, resumen por rol (`Dashboard`) con sesión iniciada y páginas de error. |
 | `AccountController` | `Login`, `LoginWith2fa`, `Register`, `Logout`, `AccessDenied` | Sesión, 2FA, registro y acceso denegado. |
 | `ProfileController` | `Index`, `Edit`, `ChangePassword`, `TwoFactor`, `EnableTwoFactor`, `DisableTwoFactor` | Perfil propio y 2FA. |
 | `UsersController` | `Index`, `Create`, `Details`, `Edit`, `Delete` | Administración de cuentas y roles. |

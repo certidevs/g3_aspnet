@@ -533,3 +533,97 @@ main .table > :not(caption) > * > * {
   --bs-table-hover-color: #fff;
   --bs-table-hover-bg: #4a2024;
 }
+
+/* ==========================================================================
+   Inicio con sesión: cajas de cifras y tarjetas al estilo de un panel de gestión
+   ========================================================================== */
+.dash-box {
+  --dash-bg: #495057;
+  --dash-color: #fff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: .5rem;
+  background-color: var(--dash-bg);
+  color: var(--dash-color);
+  box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .15);
+  text-decoration: none;
+}
+
+.dash-primary { --dash-bg: #0a58ca; }
+.dash-success { --dash-bg: #146c43; }
+.dash-danger { --dash-bg: #b02a37; }
+.dash-warning { --dash-bg: #ffc107; --dash-color: #212529; }
+.dash-dark { --dash-bg: #151515; }
+
+.dash-box-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding: 1rem;
+}
+
+.dash-box-body strong {
+  display: block;
+  font-family: var(--g3-font-title);
+  font-size: 2.75rem;
+  line-height: 1.1;
+}
+
+.dash-box-body span {
+  display: block;
+  font-weight: 500;
+}
+
+/* Icono grande y tenue detrás de la cifra */
+.dash-box-icon {
+  position: absolute;
+  top: .9rem;
+  right: .9rem;
+  font-size: 3.5rem;
+  opacity: .22;
+  transition: transform .2s ease;
+}
+
+a.dash-box:hover .dash-box-icon,
+a.dash-box:focus-visible .dash-box-icon {
+  transform: scale(1.12);
+}
+
+.dash-box-footer {
+  position: relative;
+  z-index: 1;
+  padding: .35rem;
+  background-color: rgba(0, 0, 0, .12);
+  font-size: .85rem;
+  text-align: center;
+}
+
+/* Los enlaces de la página tienen color propio en los dos temas: aquí manda el de la caja */
+main a.dash-box,
+main a.dash-box:hover,
+[data-bs-theme="dark"] main a.dash-box {
+  color: var(--dash-color);
+}
+
+/* Tarjetas del inicio: franja de color arriba en lugar del borde lateral */
+main .card.dash-card {
+  overflow: hidden;
+  border-left: var(--bs-card-border-width) solid var(--bs-card-border-color);
+  border-top: 3px solid #ea271c;
+}
+
+main .card.dash-card-danger {
+  border-top-color: #b02a37;
+}
+
+.dash-card .card-header h2 {
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.dash-card .card-footer {
+  font-size: .9rem;
+}
