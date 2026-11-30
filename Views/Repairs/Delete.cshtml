@@ -11,9 +11,9 @@
                     <p>
                         Vas a eliminar la reparación del vehículo
                         <strong>@(Model.Vehicle != null ? $"{Model.Vehicle.LicensePlate} - {Model.Vehicle.Brand} {Model.Vehicle.Model}" : "Sin vehículo asignado")</strong>.
-                        @if (Model.Status == RepairStatus.Delivered)
+                        @if (Model.IsClosed)
                         {
-                            <text>Esta reparación ya fue entregada: las piezas <strong>no</strong> se devolverán al stock. Esta acción no se puede deshacer.</text>
+                            <text>Esta reparación está cerrada (completada o entregada): las piezas <strong>no</strong> se devolverán al stock. Esta acción no se puede deshacer.</text>
                         }
                         else
                         {

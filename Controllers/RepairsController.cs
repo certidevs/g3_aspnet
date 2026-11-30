@@ -405,10 +405,8 @@ public class RepairsController : Controller
             return RedirectToAction(nameof(Delete), new { id });
         }
 
-        // Las piezas de una reparación entregada ya salieron del taller (están montadas en el vehículo del cliente):
-        // no se devuelven al stock. En cualquier otro estado, las unidades vuelven al inventario.
-        var wasDelivered = repair.Status == RepairStatus.Delivered;
-        if (!wasDelivered)
+        var wasClosed = repair.IsClosed;
+        if (!wasClosed)
         {
             foreach (var part in repair.RepairParts)
             {
@@ -422,10 +420,10 @@ public class RepairsController : Controller
         context.Repairs.Remove(repair);
         await context.SaveChangesAsync();
 
-        TempData["Message"] = wasDelivered
-            ? "Reparación eliminada. Las piezas no se han devuelto al stock porque el vehículo ya estaba entregado."
+        TempData["Message"] = wasClosed
+            ? "Reparación eliminada. Las piezas no se han devuelto al stock porque la reparación estaba cerrada."
             : "Reparación eliminada correctamente.";
-            
+
         return RedirectToAction(nameof(Index));
     }
 
