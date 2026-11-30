@@ -2,6 +2,8 @@ using System.Text.RegularExpressions;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -116,7 +118,7 @@ public sealed class HomeDashboardTests : IDisposable
         await ClearRepairsAsync();
         var open = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.InProgress);
         var ready = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Completed, 1m);
-        await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Delivered, 1m);
+        var delivered = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Delivered, 1m);
         var foreign = await factory.CreateRepairAsync("customer2", "mechanic", RepairStatus.Completed, 1m);
         var foreignPlate = await factory.WithDbAsync(db =>
             Task.FromResult(db.Vehicles.Single(vehicle => vehicle.Id == foreign.VehicleId).LicensePlate));
@@ -127,7 +129,8 @@ public sealed class HomeDashboardTests : IDisposable
         Assert.Equal(1, Counter(html, "En el taller"));
         Assert.Equal(1, Counter(html, "Listas para recoger"));
         Assert.Equal(1, Counter(html, "Entregadas"));
-        Assert.Equal(new[] { open.Id, ready.Id }.Order(), LinkedRepairs(html).Order());
+        // El vehículo de la entregada no tiene nada en curso: se enlaza como su última reparación.
+        Assert.Equal(new[] { open.Id, ready.Id, delivered.Id }.Order(), LinkedRepairs(html).Order());
         Assert.Contains("1234ABC", html);
         Assert.DoesNotContain(foreignPlate, html);
         Assert.DoesNotContain("Recambios por reponer", html);
@@ -142,7 +145,7 @@ public sealed class HomeDashboardTests : IDisposable
         var html = await HomeAsync(factory.AsCustomer());
 
         Assert.DoesNotContain("Pasa a recoger", html);
-        Assert.Contains("No tienes ningún vehículo en reparación.", html);
+        Assert.Contains("Sin reparaciones en curso.", html);
     }
 
     [Fact]
@@ -157,12 +160,63 @@ public sealed class HomeDashboardTests : IDisposable
     }
 
     [Fact]
-    public async Task CustomerWithoutVehicles_SeesTheCustomerPage()
+    public async Task CustomerWithoutVehicles_IsToldHowToStart()
     {
         var html = await HomeAsync(LoginNewAccountAsync("sincoche", RoleNames.Customer));
 
-        Assert.Equal(0, Counter(html, "Mis vehículos"));
-        Assert.DoesNotContain("Todavía no tienes vehículos en el taller", html);
+        Assert.Contains("Todavía no tienes vehículos en el taller", html);
+        Assert.Contains("Te asociamos el vehículo.", html);
+    }
+
+    [Fact]
+    public async Task NewAccount_WithoutContactData_ShowsNoEmptyContactButtons()
+    {
+        var html = await HomeAsync(factory.AsUser());
+
+        Assert.DoesNotContain("href=\"tel:", html);
+        Assert.DoesNotContain("wa.me", html);
+        Assert.DoesNotContain("google.com/maps", html);
+        Assert.Contains("href=\"/SpareParts\"", html);
+        Assert.Contains("Lunes a viernes", html);
+    }
+
+    [Fact]
+    public async Task NewAccount_ContactsTheWorkshopWithTheConfiguredData()
+    {
+        using var configured = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Taller:Telefono", "+34 910 00 00 00");
+            builder.UseSetting("Taller:WhatsApp", "+34 600 00 00 00");
+            builder.UseSetting("Taller:Direccion", "Calle del Taller 1, Madrid");
+        });
+        var client = configured.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var login = await client.PostFormAsync("/account/login", "/account/login",
+            new() { ["Username"] = "user", ["Password"] = AppFactory.UserPassword });
+        login.AssertRedirectTo("/");
+
+        var html = await (await client.GetAsync("/")).HtmlAsync();
+
+        Assert.Matches(@"class=""btn btn-lg btn-primary"" href=""tel:\+34910000000""", html);
+        Assert.Contains("href=\"https://wa.me/34600000000\"", html);
+        Assert.Contains("https://www.google.com/maps/search/?api=1&query=Calle%20del%20Taller%201%2C%20Madrid", html);
+    }
+
+    [Theory]
+    [InlineData(RepairStatus.Pending, "Pendiente", 3)]
+    [InlineData(RepairStatus.InProgress, "En progreso", 3)]
+    [InlineData(RepairStatus.WaitingParts, "Esperando recambios", 4)]
+    [InlineData(RepairStatus.Completed, "Lista para recoger", 3)]
+    public async Task Customer_FollowsEachRepairStepByStep(RepairStatus status, string current, int steps)
+    {
+        await ClearRepairsAsync();
+        await factory.CreateRepairAsync("customer", "mechanic", status, 1m);
+
+        var html = await HomeAsync(factory.AsCustomer());
+
+        var bar = Assert.Single(Regex.Matches(html, @"<ol class=""pasos"".*?</ol>", RegexOptions.Singleline)).Value;
+        Assert.Equal(steps, Regex.Matches(bar, "<li ").Count);
+        var marked = Assert.Single(Regex.Matches(bar, @"aria-current=""step"".*?</li>", RegexOptions.Singleline));
+        Assert.Contains($"<span class=\"paso-texto\">{current}</span>", marked.Value);
     }
 
     [Fact]

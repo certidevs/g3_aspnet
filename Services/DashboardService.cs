@@ -144,12 +144,14 @@ public sealed class DashboardService(
             .OrderBy(vehicle => vehicle.LicensePlate)
             .ToListAsync();
 
-        if (vehicles.Count == 0 && !principal.IsInRole(RoleNames.Customer))
+        // Sin vehículos no hay nada que seguir, tenga o no el rol de cliente.
+        if (vehicles.Count == 0)
         {
             return new() { Audience = DashboardAudience.NewAccount, DisplayName = name };
         }
 
-        var byStatus = await CountByStatusAsync(principal);
+        var repairs = await VisibleRepairs(principal).ToListAsync();
+        var byVehicle = repairs.ToLookup(repair => repair.VehicleId);
 
         return new()
         {
@@ -157,14 +159,30 @@ public sealed class DashboardService(
             DisplayName = name,
             Customer = new CustomerDashboard
             {
-                OpenCount = OpenCount(byStatus),
-                ReadyCount = byStatus.GetValueOrDefault(RepairStatus.Completed),
-                DeliveredCount = byStatus.GetValueOrDefault(RepairStatus.Delivered),
-                Ready = await ReadyRepairsAsync(principal),
-                Open = await OpenRepairsAsync(principal),
-                Vehicles = vehicles
+                OpenCount = repairs.Count(repair => !repair.IsClosed),
+                ReadyCount = repairs.Count(repair => repair.Status == RepairStatus.Completed),
+                DeliveredCount = repairs.Count(repair => repair.Status == RepairStatus.Delivered),
+                Vehicles = vehicles.Select(vehicle => ToCustomerVehicle(vehicle, byVehicle[vehicle.Id])).ToList()
             }
         };
+    }
+
+    private static CustomerVehicle ToCustomerVehicle(Vehicle vehicle, IEnumerable<Repair> repairs)
+    {
+        var all = repairs.ToList();
+
+        // Primero lo que ya se puede recoger y después lo más antiguo.
+        var active = all
+            .Where(repair => repair.Status != RepairStatus.Delivered)
+            .OrderByDescending(repair => repair.Status == RepairStatus.Completed)
+            .ThenBy(repair => repair.OpenedAt)
+            .ToList();
+
+        var lastFinished = active.Count > 0
+            ? null
+            : all.OrderByDescending(repair => repair.CompletedAt ?? repair.OpenedAt).FirstOrDefault();
+
+        return new CustomerVehicle(vehicle, active, lastFinished);
     }
 
     private IQueryable<Repair> VisibleRepairs(ClaimsPrincipal principal) =>
@@ -191,9 +209,6 @@ public sealed class DashboardService(
 
     private Task<List<Repair>> OpenRepairsAsync(ClaimsPrincipal principal) =>
         FirstRepairsAsync(OpenQuery(principal).OrderBy(repair => repair.OpenedAt));
-
-    private Task<List<Repair>> ReadyRepairsAsync(ClaimsPrincipal principal) =>
-        FirstRepairsAsync(ReadyQuery(principal));
 
     private static Task<List<Repair>> FirstRepairsAsync(IQueryable<Repair> repairs) => repairs
         .Include(repair => repair.Vehicle)

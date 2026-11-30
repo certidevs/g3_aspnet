@@ -136,6 +136,8 @@ builder.Services.AddScoped<UserService>();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.Configure<DashboardOptions>(builder.Configuration.GetSection("Dashboard"));
 builder.Services.AddSingleton<WorkshopClock>();
+builder.Services.Configure<WorkshopOptions>(builder.Configuration.GetSection("Taller"));
+builder.Services.AddSingleton<WorkshopSchedule>();
 builder.Services.AddScoped<DashboardService>();
 
 // Facturas en PDF. La licencia Community de QuestPDF solo vale si se cumplen sus condiciones:

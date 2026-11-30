@@ -1,0 +1,53 @@
+@using G3AspNet.Services
+@using G3AspNet.Utilities
+@using G3AspNet.ViewModels.Home
+@inject WorkshopClock Clock
+@model CustomerVehicle
+@{
+    var vehicle = Model.Vehicle;
+}
+<section class="card card-outline card-primary h-100" id="vehiculo-@vehicle.Id" aria-labelledby="vehiculo-@(vehicle.Id)-titulo">
+    <div class="card-header">
+        <h3 class="h6 mb-0" id="vehiculo-@(vehicle.Id)-titulo">
+            <partial name="_VehicleTag" model="vehicle" />
+        </h3>
+    </div>
+    <div class="card-body">
+        @if (Model.Active.Count > 0)
+        {
+            @foreach (var repair in Model.Active)
+            {
+                <article class="reparacion-activa">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <p class="fw-semibold mb-0">@repair.WorkSummary()</p>
+                            <p class="small text-secondary mb-0">
+                                Abierta el @Clock.ToLocal(repair.OpenedAt).ToString("dd/MM/yyyy") (@Clock.Ago(repair.OpenedAt))
+                            </p>
+                        </div>
+                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Repairs" asp-action="Details"
+                           asp-route-id="@repair.Id" aria-label="Ver la reparación @repair.Id de @vehicle.LicensePlate">Ver reparación</a>
+                    </div>
+                    <partial name="_RepairSteps" model="repair.Status" />
+                </article>
+            }
+        }
+        else if (Model.LastFinished is { } last)
+        {
+            <p class="text-secondary mb-2">Sin reparaciones en curso.</p>
+            <p class="mb-0">
+                Última:
+                <a asp-controller="Repairs" asp-action="Details" asp-route-id="@last.Id">@last.WorkSummary()</a>@if (last.CompletedAt is { } finished)
+                {<text>, terminada el @Clock.ToLocal(finished).ToString("dd/MM/yyyy")</text>}.
+            </p>
+        }
+        else
+        {
+            <p class="text-secondary mb-0">Sin reparaciones en curso.</p>
+        }
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center gap-2">
+        <span class="small">@vehicle.Mileage.ToString("N0") km</span>
+        <a asp-controller="Vehicle" asp-action="Details" asp-route-id="@vehicle.Id">Ver vehículo</a>
+    </div>
+</section>

@@ -73,10 +73,14 @@ public sealed class CustomerDashboard
     public int OpenCount { get; init; }
     public int ReadyCount { get; init; }
     public int DeliveredCount { get; init; }
-    public IReadOnlyList<Repair> Ready { get; init; } = [];
-    public IReadOnlyList<Repair> Open { get; init; } = [];
-    public IReadOnlyList<Vehicle> Vehicles { get; init; } = [];
+    public IReadOnlyList<CustomerVehicle> Vehicles { get; init; } = [];
 }
+
+/// <summary>
+/// Un vehículo del cliente con las reparaciones que aún no ha recogido o, si no tiene
+/// ninguna, la última terminada.
+/// </summary>
+public sealed record CustomerVehicle(Vehicle Vehicle, IReadOnlyList<Repair> Active, Repair? LastFinished);
 
 /// <summary>Cifra destacada. <paramref name="Tone"/> es el sufijo de una clase <c>tono-*</c>.</summary>
 public sealed record SmallBox(string Label, int Value, string Icon, string Tone, string? Url = null);
