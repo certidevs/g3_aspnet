@@ -41,7 +41,9 @@ no mediante `dotnet ef migrations add` ni `dotnet ef database update`.
 
 | Librería | Versión | Propósito | Notas |
 |---|---|---|---|
-| Bootstrap | 5.3.3 | Estilos y componentes | |
+| AdminLTE | 4.10.4 | Estilos y componentes del panel | MIT. Solo `adminlte.min.css`, que **ya incluye Bootstrap**; no se carga `adminlte.js` porque no hay barra lateral |
+| Bootstrap | 5.3.8 | JavaScript de componentes | Versión que exige AdminLTE; su CSS no se enlaza |
+| Chart.js | 4.6.2 | Gráfico de reparaciones por estado | MIT. Solo se carga en el inicio |
 | jQuery | 3.7.1 | Dependencia de la validación en el cliente | |
 | jQuery Validation | 1.21.0 | Validación en el cliente | |
 | jQuery Validation Unobtrusive | 4.0.0 | Enlace con las anotaciones de los view models | |
@@ -66,6 +68,9 @@ La factura en PDF incrusta copias estáticas de esas dos familias, guardadas con
 | 2026-10-19 | Todos | - | - | Alta inicial del registro | |
 | 2026-11-26 | `QRCoder` | - | 1.9.0 | QR para configurar el 2FA | |
 | 2026-11-27 | `QuestPDF` | - | 2026.9.2 | Facturas en PDF | |
+| 2026-11-30 | AdminLTE | - | 4.10.4 | Componentes de los dashboards | |
+| 2026-11-30 | Chart.js | - | 4.6.2 | Gráfico del inicio de administración | |
+| 2026-11-30 | Bootstrap | 5.3.3 | 5.3.8 | Requisito de AdminLTE | |
 
 ---
 

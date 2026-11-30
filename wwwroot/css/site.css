@@ -73,6 +73,7 @@ a{
 }
 
 .navbar {
+  --bs-navbar-nav-link-padding-x: .5rem; /* AdminLTE lo ensancha a 1rem */
   --bs-navbar-color: #000000;          
   --bs-navbar-hover-color: #ea271c;    
   --bs-navbar-active-color: #000000;   

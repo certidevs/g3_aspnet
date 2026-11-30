@@ -6,7 +6,7 @@
 [![EF Core](https://img.shields.io/badge/EF%20Core-10.0.11-512BD4?logo=dotnet&logoColor=white)](G3AspNet.csproj)
 [![SQLite](https://img.shields.io/badge/Base%20de%20datos-SQLite-003B57?logo=sqlite&logoColor=white)](appsettings.json)
 [![Identity](https://img.shields.io/badge/Auth-ASP.NET%20Core%20Identity-512BD4)](Program.cs)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?logo=bootstrap&logoColor=white)](wwwroot/lib/bootstrap)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3.8-7952B3?logo=bootstrap&logoColor=white)](wwwroot/lib/bootstrap)
 [![Tests](https://img.shields.io/badge/Tests-xUnit-5C2D91)](tests/G3AspNet.Tests/G3AspNet.Tests.csproj)
 [![Docker](https://img.shields.io/badge/Docker-disponible-2496ED?logo=docker&logoColor=white)](Dockerfile)
 [![Estado](https://img.shields.io/badge/Estado-en%20desarrollo-orange)](#base-de-datos-y-datos-de-ejemplo)
@@ -49,7 +49,7 @@ La tabla de permisos está en la [guía funcional](docs/guia-funcional.md#permis
 | Plataforma | .NET 10 (`net10.0`), ASP.NET Core MVC con vistas Razor |
 | Acceso a datos | Entity Framework Core 10.0.11 con SQLite |
 | Autenticación | ASP.NET Core Identity, con cookies y 2FA TOTP (QR generado con QRCoder 1.9.0) |
-| Interfaz | Bootstrap 5.3.3, jQuery 3.7.1 y Font Awesome 6.7.2, servidos desde `wwwroot/lib`; tipografías de Google Fonts |
+| Interfaz | AdminLTE 4.10.4 sobre Bootstrap 5.3.8, Chart.js 4.6.2, jQuery 3.7.1 y Font Awesome 6.7.2, servidos desde `wwwroot/lib`; tipografías de Google Fonts |
 | Pruebas | xUnit 2.9.3, unitarias y de integración |
 | Entrega | Docker y GitHub Actions |
 
