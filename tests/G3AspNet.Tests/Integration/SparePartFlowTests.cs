@@ -97,6 +97,17 @@ public sealed class SparePartFlowTests : IClassFixture<AppFactory>
         Assert.Contains("Ya existe un recambio con esa referencia", await response.HtmlAsync());
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Save_BlankReference_ReturnsFormWithError(string reference)
+    {
+        var response = await (await factory.AsAdmin()).PostForm("/spareparts/save", Form(reference));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("La referencia es obligatoria", await response.HtmlAsync());
+    }
+
     [Fact]
     public async Task Save_InvalidValues_ReturnsFormWithoutSaving()
     {

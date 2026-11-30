@@ -30,7 +30,7 @@ La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Si
 - Consulta todos los vehículos del taller y puede crearlos, editarlos y eliminarlos.
 - Gestiona el catálogo de recambios.
 - Ve solo las reparaciones que tiene asignadas.
-- Abre reparaciones, que quedan asignadas a su cuenta con una tarifa de 45 €/h.
+- Abre reparaciones, que quedan asignadas a su cuenta con una tarifa de 45 €/h. Solo se puede asignar una reparación a una cuenta con rol `Mechanic`.
 - Edita, cambia de estado y añade o quita piezas en sus reparaciones mientras no estén cerradas.
 
 ### Customer
@@ -105,8 +105,10 @@ stateDiagram-v2
 - Al añadir una pieza a una reparación, el stock del recambio baja en la cantidad indicada.
 - Si no hay stock suficiente, la aplicación muestra un aviso y no guarda la pieza.
 - Al editar la cantidad o cambiar el recambio de una línea, el stock se recalcula.
-- Al eliminar una línea o una reparación, las unidades vuelven al almacén, también si la reparación estaba cerrada.
+- Al eliminar una línea, las unidades vuelven al almacén, también si la reparación estaba cerrada.
+- Al eliminar una reparación abierta, sus piezas vuelven al almacén. Si estaba completada o entregada, no vuelven.
 - La cantidad por línea debe estar entre 1 y 1000.
+- Si dos personas modifican a la vez el mismo recambio o el estado de la misma reparación, el segundo guardado se rechaza con un aviso y hay que repetirlo.
 - El listado de recambios resalta con **Stock bajo** los que tienen un stock igual o inferior al mínimo.
 
 ### Reparaciones cerradas
@@ -119,6 +121,7 @@ stateDiagram-v2
 - Cada línea de reparación guarda el precio unitario del momento en que se añade la pieza.
 - Un cambio posterior del precio en el catálogo no modifica las reparaciones ya registradas.
 - Solo un administrador puede cambiar a mano el precio de una línea.
+- Si un mecánico cambia el recambio de una línea, la línea toma el precio actual del nuevo recambio.
 
 ### Coste de la reparación
 
@@ -160,7 +163,8 @@ Los valores están en [Modelo de datos](diagrama-er.md#valores-de-los-enums).
 
 - El estado **Entregada** no guarda la fecha de entrega.
 - Abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
+- El formulario de un recambio sobrescribe el stock con el valor que se ve en pantalla, aunque haya cambiado mientras se editaba.
 - El filtro `/SpareParts?lowStock=true` funciona, pero ninguna pantalla enlaza a él.
 - La portada menciona presupuesto y registro de reparaciones con prioridad por parte del cliente; la aplicación no ofrece ninguna de las dos cosas.
 
-La lista completa de errores abiertos está en el [planning](planning.md).
+La lista de errores abiertos está en la [planificación](planning.md).

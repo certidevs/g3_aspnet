@@ -57,6 +57,12 @@ public class Repair
             throw new ArgumentOutOfRangeException(nameof(quantity), "La cantidad debe ser mayor que cero.");
         }
 
+        if (quantity > RepairPart.MaxQuantity)
+        {
+            throw new ArgumentOutOfRangeException(nameof(quantity),
+                $"La cantidad no puede superar las {RepairPart.MaxQuantity} unidades por línea.");
+        }
+
         if (sparePart.Stock < quantity)
         {
             throw new InvalidOperationException("No hay stock suficiente para el recambio seleccionado.");

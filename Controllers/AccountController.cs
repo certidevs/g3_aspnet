@@ -44,8 +44,11 @@ public sealed class AccountController : Controller
         }
 
         var identifier = model.Username.Trim();
-        var user = await userManager.FindByNameAsync(identifier)
-            ?? await userManager.FindByEmailAsync(identifier);
+        // Con "@" manda el email, que es único y de su dueño: así nadie desvía el acceso
+        // registrando como nombre de usuario el correo de otra persona.
+        var user = identifier.Contains('@')
+            ? await userManager.FindByEmailAsync(identifier) ?? await userManager.FindByNameAsync(identifier)
+            : await userManager.FindByNameAsync(identifier);
         if (user is null || !user.IsActive)
         {
             logger.LogWarning("Intento de inicio de sesión fallido para identificador {Identifier}.", identifier);

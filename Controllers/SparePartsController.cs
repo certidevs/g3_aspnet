@@ -106,7 +106,8 @@ public class SparePartsController : Controller
     [Authorize(Policy = PolicyNames.GestionTaller)]
     public async Task<IActionResult> Save(SparePartFormViewModel model)
     {
-        var normalizedReference = model.Reference.Trim();
+        // Un campo vacío llega como null: se normaliza antes de validar.
+        var normalizedReference = model.Reference?.Trim() ?? string.Empty;
         var referenceInUse = await context.SpareParts
             .AnyAsync(other => other.Reference == normalizedReference && other.Id != model.Id);
         if (referenceInUse)
@@ -126,7 +127,7 @@ public class SparePartsController : Controller
             {
                 Reference = normalizedReference,
                 Name = model.Name.Trim(),
-                Brand = model.Brand.Trim(),
+                Brand = model.Brand?.Trim() ?? string.Empty,
                 UnitPrice = model.UnitPrice,
                 Stock = model.Stock,
                 MinStock = model.MinStock
@@ -145,7 +146,7 @@ public class SparePartsController : Controller
 
             existing.Reference = normalizedReference;
             existing.Name = model.Name.Trim();
-            existing.Brand = model.Brand.Trim();
+            existing.Brand = model.Brand?.Trim() ?? string.Empty;
             existing.UnitPrice = model.UnitPrice;
             existing.Stock = model.Stock;
             existing.MinStock = model.MinStock;

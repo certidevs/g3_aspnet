@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using G3AspNet.Authorization;
 using G3AspNet.Data;
+using G3AspNet.Filters;
 using G3AspNet.Models;
 using G3AspNet.Services;
 using G3AspNet.Services.Invoices;
@@ -97,6 +98,8 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Protege automáticamente los formularios POST contra peticiones falsificadas.
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    // Dos peticiones simultáneas sobre los mismos datos acaban en un aviso, no en un error 500.
+    options.Filters.Add<DataConflictFilter>();
 });
 
 builder.Services.AddRateLimiter(options =>

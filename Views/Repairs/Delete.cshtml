@@ -10,7 +10,10 @@
                 <p>
                     Vas a eliminar la reparación del vehículo 
                     <strong>@(Model.Vehicle != null ? $"{Model.Vehicle.LicensePlate} - {Model.Vehicle.Brand} {Model.Vehicle.Model}" : "Sin vehículo asignado")</strong>.
-                    Esta acción devolverá las piezas al stock y no se puede deshacer.
+                    @(Model.IsClosed
+                        ? "Las piezas ya montadas no volverán al stock."
+                        : "Las piezas volverán al stock.")
+                    Esta acción no se puede deshacer.
                 </p>
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-column gap-3">
                     @if (Model.IsClosed)

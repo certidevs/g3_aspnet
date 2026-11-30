@@ -13,6 +13,7 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Base de datos](
 | `Models/` | Entidades de Identity y del dominio, enums y nombres de roles. |
 | `ViewModels/` | Datos de formularios y páginas, agrupados por funcionalidad. |
 | `Services/` | Operaciones de usuario y almacenamiento/validación de avatares. |
+| `Filters/` | Conversión de los conflictos al guardar en avisos. |
 | `Data/` | `ApplicationDbContext` e inicialización de la base y datos demo. |
 | `Utilities/` | Datos del usuario autenticado, generación del QR de 2FA y mensaje de confirmación de reparaciones cerradas. |
 | `Views/` | Vistas Razor organizadas por controlador y recursos compartidos. |
