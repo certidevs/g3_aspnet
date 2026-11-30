@@ -1,0 +1,22 @@
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5">Todavía no tienes vehículos en el taller</h2>
+        <p>
+            Para seguir tus reparaciones desde aquí, pide en el taller que activen tu cuenta
+            como cliente y asocien tu vehículo.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-controller="Profile" asp-action="Index">Mi perfil</a>
+            <a class="btn btn-outline-secondary" asp-controller="SpareParts" asp-action="Index">Ver recambios</a>
+        </div>
+    </div>
+</div>
+
+<div class="taller-info">
+    <h2 class="h5"><i class="fa-regular fa-clock me-2"></i>Horario del taller</h2>
+    <ul class="list-unstyled mb-0">
+        <li class="d-flex justify-content-between"><span>Lunes a viernes</span><strong>8:00 – 19:00</strong></li>
+        <li class="d-flex justify-content-between"><span>Sábados</span><strong>9:00 – 14:00</strong></li>
+        <li class="d-flex justify-content-between"><span>Domingos y festivos</span><strong>Cerrado</strong></li>
+    </ul>
+</div>

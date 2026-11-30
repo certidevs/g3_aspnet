@@ -8,10 +8,10 @@ public enum RepairStatus
     Pending,
     [Display(Name = "En progreso")] 
     InProgress,
-    [Display(Name = "Esperando repuestos")]
+    [Display(Name = "Esperando recambios")]
     WaitingParts,
-    [Display(Name = "Completado")] 
+    [Display(Name = "Lista para entregar")] 
     Completed,
-    [Display(Name = "Entregado")] 
+    [Display(Name = "Entregada")] 
     Delivered
 }

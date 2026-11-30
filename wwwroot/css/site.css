@@ -16,8 +16,14 @@ h1, h2, h3, h4, h5, h6,
    como componente nativo y será común a todos los proyectos de grupo. */
 /* Modifico el color de texto de bootstrap según nuestros colores corporativos*/ 
    :root{
-    --bs-primary:#ea271c;
-    --bs-primary-rgb: 234, 39, 28;
+    /* Rojo de marca: #DC2318 da 4,9:1 con texto blanco. Como texto sobre fondo oscuro no
+       llega a 4,5:1, así que en ese tema el texto usa --g3-red-on-dark. */
+    --g3-red: #dc2318;
+    --g3-red-rgb: 220, 35, 24;
+    --g3-red-hover: #b81d14;
+    --g3-red-on-dark: #ff7a72;
+    --bs-primary: var(--g3-red);
+    --bs-primary-rgb: var(--g3-red-rgb);
 }
 .avatar {
   width: 2rem;
@@ -52,11 +58,11 @@ a{
   text-align: center;
 }
 .btn-primary {
-  --bs-btn-bg: #ea271c;
+  --bs-btn-bg: var(--g3-red);
   --bs-btn-border-color: #000000;
   --bs-btn-color: #ffffff;
-  --bs-btn-hover-bg: #a51c15;
-  --bs-btn-hover-border-color: #a51c15;
+  --bs-btn-hover-bg: var(--g3-red-hover);
+  --bs-btn-hover-border-color: var(--g3-red-hover);
   --bs-btn-hover-color: #ffffff;
   --bs-btn-active-bg: #7a1510;
   --bs-btn-active-border-color: #7a1510;
@@ -64,10 +70,10 @@ a{
 .btn-secondary {
   --bs-btn-bg: #ffffff;
   --bs-btn-border-color: #000000;
-  --bs-btn-color: #ea271c;
+  --bs-btn-color: var(--g3-red);
   --bs-btn-hover-bg: #eeeeee;
   --bs-btn-hover-border-color: #000000;
-  --bs-btn-hover-color: #a51c15;
+  --bs-btn-hover-color: var(--g3-red-hover);
   --bs-btn-active-bg: #dddddd;
   --bs-btn-active-border-color: #000000;
 }
@@ -75,9 +81,9 @@ a{
 .navbar {
   --bs-navbar-nav-link-padding-x: .5rem; /* AdminLTE lo ensancha a 1rem */
   --bs-navbar-color: #000000;          
-  --bs-navbar-hover-color: #ea271c;    
+  --bs-navbar-hover-color: var(--g3-red);    
   --bs-navbar-active-color: #000000;   
-  --bs-navbar-active-hover-color: #ea271c;
+  --bs-navbar-active-hover-color: var(--g3-red);
 }
 .navbar-nav .nav-link.active:hover,
 .navbar-nav .nav-link.active:focus {
@@ -91,13 +97,13 @@ a{
 
   /* Hover: rojo del proyecto */
   --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: #ea271c;
-  --bs-btn-hover-border-color: #ea271c;
+  --bs-btn-hover-bg: var(--g3-red);
+  --bs-btn-hover-border-color: var(--g3-red);
 
   /* Pulsado (clic) */
   --bs-btn-active-color: #ffffff;
-  --bs-btn-active-bg: #a51c15;
-  --bs-btn-active-border-color: #a51c15;
+  --bs-btn-active-bg: var(--g3-red-hover);
+  --bs-btn-active-border-color: var(--g3-red-hover);
   
   /* Tamaño del botón */
   min-width: 0;
@@ -111,11 +117,11 @@ a{
 
 /* Mientras la contraseña está visible (aria-pressed="true") */
 .btn-toggle-password[aria-pressed="true"] {
-  color: #ea271c;
-  border-color: #ea271c;
+  color: var(--g3-red);
+  border-color: var(--g3-red);
 }
 .alert-info{
-    background-color: #ea261c;
+    background-color: var(--g3-red);
     border-color: #ffffff;
     color: #ffffff;
 }
@@ -150,14 +156,14 @@ a{
 .taller-hero {
   position: relative;
   background:
-    radial-gradient(circle at 80% 30%, rgba(234, 39, 28, .35), transparent 50%),
+    radial-gradient(circle at 80% 30%, rgba(var(--g3-red-rgb), .35), transparent 50%),
     linear-gradient(135deg, #0E0E0E, #232323);
 }
 
 .taller-tag {
   display: inline-block;
   padding: .35rem .9rem;
-  border-left: 4px solid #ea271c;
+  border-left: 4px solid var(--g3-red);
   background-color: rgba(255, 255, 255, .08);
   font-size: .85rem;
   font-weight: 600;
@@ -187,7 +193,7 @@ a{
 /* Franja de seguridad inferior */
 .taller-stripe {
   height: .75rem;
-  background: repeating-linear-gradient(-45deg, #ea271c 0 16px, #111 16px 32px);
+  background: repeating-linear-gradient(-45deg, var(--g3-red) 0 16px, #111 16px 32px);
 }
 
 .taller-hero .btn-outline-light {
@@ -202,13 +208,13 @@ a{
   height: 100%;
   padding: 1.25rem;
   border-radius: .5rem;
-  border-left: 5px solid #ea271c;
+  border-left: 5px solid var(--g3-red);
   background-color: var(--bs-tertiary-bg);
   box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .08);
 }
 
 .taller-counter i {
-  color: #ea271c;
+  color: var(--g3-red);
   font-size: 1.5rem;
 }
 
@@ -233,7 +239,7 @@ a{
 
 .taller-rule {
   height: 4px;
-  background: linear-gradient(90deg, #ea271c, transparent);
+  background: linear-gradient(90deg, var(--g3-red), transparent);
 }
 
 /* Servicios */
@@ -272,8 +278,8 @@ a{
 
 .taller-service:hover {
   transform: translateY(-4px);
-  border-color: #ea271c;
-  box-shadow: 0 .75rem 1.5rem rgba(234, 39, 28, .18);
+  border-color: var(--g3-red);
+  box-shadow: 0 .75rem 1.5rem rgba(var(--g3-red-rgb), .18);
 }
 
 /* Proceso */
@@ -284,7 +290,7 @@ a{
 
 .taller-step span {
   display: block;
-  color: #ea271c;
+  color: var(--g3-red);
   font-size: 3rem;
   font-weight: 900;
   line-height: 1;
@@ -307,7 +313,7 @@ a{
 .taller-info {
   padding: 1.5rem;
   border-radius: .5rem;
-  border-top: 4px solid #ea271c;
+  border-top: 4px solid var(--g3-red);
   background-color: var(--bs-tertiary-bg);
 }
 
@@ -356,12 +362,12 @@ main h2.h4.mb-3::after {
   max-width: 8rem;
   height: 4px;
   margin-top: .35rem;
-  background: linear-gradient(90deg, #ea271c, transparent);
+  background: linear-gradient(90deg, var(--g3-red), transparent);
 }
 
 /* Tarjetas de detalle y formularios: borde rojo, como los contadores */
 main .card {
-  border-left: 5px solid #ea271c;
+  border-left: 5px solid var(--g3-red);
   box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .08);
 }
 
@@ -424,20 +430,20 @@ main .table > :not(caption) > * > * {
   --bs-btn-active-border-color: #000;
   --bs-btn-disabled-color: #6c757d;
   --bs-btn-disabled-border-color: #6c757d;
-  --bs-btn-focus-shadow-rgb: 234, 39, 28;
+  --bs-btn-focus-shadow-rgb: var(--g3-red-rgb);
 }
 
 /* Foco y casillas en rojo en lugar del azul de Bootstrap */
 .form-control:focus,
 .form-select:focus,
 .form-check-input:focus {
-  border-color: #ea271c;
-  box-shadow: 0 0 0 .25rem rgba(234, 39, 28, .25);
+  border-color: var(--g3-red);
+  box-shadow: 0 0 0 .25rem rgba(var(--g3-red-rgb), .25);
 }
 
 .form-check-input:checked {
-  background-color: #ea271c;
-  border-color: #ea271c;
+  background-color: var(--g3-red);
+  border-color: var(--g3-red);
 }
 
 /* En pantallas estrechas las acciones de una tarjeta saltan de línea en lugar de salirse */
@@ -536,95 +542,151 @@ main .table > :not(caption) > * > * {
 }
 
 /* ==========================================================================
-   Inicio con sesión: cajas de cifras y tarjetas al estilo de un panel de gestión
+   Inicio con sesión: componentes de AdminLTE con la marca del taller
    ========================================================================== */
-.dash-box {
-  --dash-bg: #495057;
-  --dash-color: #fff;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+
+/* Cifras. AdminLTE aporta la forma; los colores son los de los estados. */
+.small-box {
+  margin-bottom: 0;
   overflow: hidden;
-  border-radius: .5rem;
-  background-color: var(--dash-bg);
-  color: var(--dash-color);
-  box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .15);
-  text-decoration: none;
+  background-color: var(--tono-fondo);
+  color: var(--tono-texto);
+  --tono-fondo: #495057;
+  --tono-texto: #fff;
 }
 
-.dash-primary { --dash-bg: #0a58ca; }
-.dash-success { --dash-bg: #146c43; }
-.dash-danger { --dash-bg: #b02a37; }
-.dash-warning { --dash-bg: #ffc107; --dash-color: #212529; }
-.dash-dark { --dash-bg: #151515; }
-
-.dash-box-body {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  padding: 1rem;
-}
-
-.dash-box-body strong {
-  display: block;
-  font-family: var(--g3-font-title);
-  font-size: 2.75rem;
-  line-height: 1.1;
-}
-
-.dash-box-body span {
-  display: block;
+.small-box p {
+  margin-bottom: 0;
   font-weight: 500;
 }
 
-/* Icono grande y tenue detrás de la cifra */
-.dash-box-icon {
-  position: absolute;
-  top: .9rem;
-  right: .9rem;
-  font-size: 3.5rem;
-  opacity: .22;
-  transition: transform .2s ease;
+.tono-abierta { --tono-fondo: #0a58ca; }
+.tono-lista { --tono-fondo: #146c43; }
+.tono-alerta { --tono-fondo: #b02a37; }
+.tono-espera { --tono-fondo: #ffc107; --tono-texto: #212529; }
+.tono-oscuro { --tono-fondo: #151515; }
+
+/* A cero: sin color, para que solo destaquen las que piden acción */
+.small-box.tono-cero {
+  --tono-fondo: var(--bs-tertiary-bg);
+  --tono-texto: var(--bs-secondary-color);
+  border: 1px solid var(--bs-border-color);
+  box-shadow: none;
 }
 
-a.dash-box:hover .dash-box-icon,
-a.dash-box:focus-visible .dash-box-icon {
-  transform: scale(1.12);
-}
-
-.dash-box-footer {
-  position: relative;
-  z-index: 1;
-  padding: .35rem;
-  background-color: rgba(0, 0, 0, .12);
+main .small-box > a.small-box-footer,
+[data-bs-theme="dark"] main .small-box > a.small-box-footer {
+  color: var(--tono-texto);
   font-size: .85rem;
-  text-align: center;
+  text-decoration: none;
 }
 
-/* Los enlaces de la página tienen color propio en los dos temas: aquí manda el de la caja */
-main a.dash-box,
-main a.dash-box:hover,
-[data-bs-theme="dark"] main a.dash-box {
-  color: var(--dash-color);
-}
-
-/* Tarjetas del inicio: franja de color arriba en lugar del borde lateral */
-main .card.dash-card {
+/* Tarjetas: franja de color arriba en lugar del borde lateral de las demás tarjetas */
+main .card.card-outline {
   overflow: hidden;
   border-left: var(--bs-card-border-width) solid var(--bs-card-border-color);
-  border-top: 3px solid #ea271c;
 }
 
-main .card.dash-card-danger {
-  border-top-color: #b02a37;
-}
+main .card.card-primary { --lte-card-variant-bg: var(--g3-red); }
+main .card.card-warning { --lte-card-variant-bg: #b02a37; }
 
-.dash-card .card-header h2 {
+.card-outline .card-title {
+  float: none;
+  margin: 0;
+  font-weight: 600;
   letter-spacing: .02em;
   text-transform: uppercase;
 }
 
-.dash-card .card-footer {
+.card-outline .card-footer {
   font-size: .9rem;
+}
+
+/* Tablas del inicio: cabecera clara (en oscuro, el tono suave del tema) */
+main .table.dash-table > thead {
+  --bs-table-bg: var(--bs-tertiary-bg);
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-border-color: var(--bs-border-color);
+}
+
+.dash-table .badge {
+  white-space: normal;
+}
+
+.dash-table tr[data-href] {
+  cursor: pointer;
+}
+
+/* Botón de icono: pequeño en escritorio y con 44 px de lado en pantallas táctiles */
+.btn.dash-icon-btn {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .btn.dash-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Matrícula con aspecto de placa */
+.placa {
+  display: inline-block;
+  padding: .05rem .4rem;
+  border: 1px solid var(--bs-secondary-color);
+  border-radius: .25rem;
+  font-family: var(--bs-font-monospace);
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+/* Selector de tema de la barra superior */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: transparent;
+  color: var(--bs-body-color);
+}
+
+.theme-toggle:hover {
+  border-color: var(--g3-red);
+}
+
+/* En oscuro, el rojo usado como texto o icono pequeño pasa al coral */
+[data-bs-theme="dark"] .btn-toggle-password[aria-pressed="true"],
+[data-bs-theme="dark"] .password-requirements li.is-met,
+[data-bs-theme="dark"] .taller-counter i {
+  color: var(--g3-red-on-dark);
+}
+
+/* Móviles: logotipo más pequeño para que quepan en una línea el tema y el menú */
+@media (max-width: 419.98px) {
+  .taller-logo {
+    max-width: 100px !important;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .taller-logo {
+    max-width: 78px !important;
+  }
+
+  .navbar-brand {
+    margin-right: .25rem;
+    font-size: 1rem;
+  }
 }

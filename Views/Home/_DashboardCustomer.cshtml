@@ -1,0 +1,65 @@
+@using G3AspNet.Models.Enum
+@using G3AspNet.Utilities
+@using G3AspNet.ViewModels.Home
+@model CustomerDashboard
+@{
+    const string readyId = "listas-terminadas";
+    const string openId = "reparaciones-abiertas";
+    var ready = RepairStatus.Completed.PluralLabel(forCustomer: true);
+    var delivered = RepairStatus.Delivered.PluralLabel(forCustomer: true);
+}
+
+@if (Model.ReadyCount > 0)
+{
+    <div class="alert alert-success" role="status">
+        @(Model.ReadyCount == 1
+            ? "Tienes una reparación terminada. Pasa a recoger tu vehículo por el taller."
+            : $"Tienes {Model.ReadyCount} reparaciones terminadas. Pasa a recogerlas por el taller.")
+    </div>
+}
+
+<section class="row g-3 mb-3" aria-label="Resumen">
+    <partial name="_SmallBox" model='new SmallBox("Mis vehículos", Model.Vehicles.Count, "fa-car-side", "neutro", Url.Action("Index", "Vehicle"))' />
+    <partial name="_SmallBox" model='new SmallBox("En el taller", Model.OpenCount, "fa-gears", "abierta", "#" + openId)' />
+    <partial name="_SmallBox" model='new SmallBox(ready, Model.ReadyCount, "fa-circle-check", "lista", Model.ReadyCount > 0 ? "#" + readyId : null)' />
+    <partial name="_SmallBox" model='new SmallBox(delivered, Model.DeliveredCount, "fa-clipboard-check", "oscuro", Url.Action("Index", "Repairs"))' />
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        @if (Model.ReadyCount > 0)
+        {
+            <partial name="_RepairTable" model='new RepairTable(readyId, ready, "", Model.Ready)' />
+        }
+        <partial name="_RepairTable" model='new RepairTable(openId, "En el taller", "No tienes ningún vehículo en reparación.", Model.Open)' />
+    </div>
+    <div class="col-lg-4">
+        <section class="card card-outline card-primary mb-4" aria-labelledby="vehiculos-titulo">
+            <div class="card-header">
+                <h2 class="card-title h6" id="vehiculos-titulo">Mis vehículos</h2>
+            </div>
+            @if (Model.Vehicles.Count == 0)
+            {
+                <div class="card-body">
+                    <p class="text-secondary mb-0">Todavía no tienes vehículos registrados.</p>
+                </div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var vehicle in Model.Vehicles)
+                    {
+                        <a class="list-group-item list-group-item-action text-reset"
+                           asp-controller="Vehicle" asp-action="Details" asp-route-id="@vehicle.Id">
+                            <partial name="_VehicleTag" model="vehicle" />
+                            <span class="small">@vehicle.Mileage.ToString("N0") km</span>
+                        </a>
+                    }
+                </div>
+            }
+            <div class="card-footer text-end">
+                <a asp-controller="Vehicle" asp-action="Index">Ver todos</a>
+            </div>
+        </section>
+    </div>
+</div>

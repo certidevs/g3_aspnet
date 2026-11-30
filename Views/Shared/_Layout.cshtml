@@ -53,11 +53,15 @@
                      class="taller-logo taller-logo-dark img-fluid me-2"
                      style="max-width: 150px;" />
                 <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index"> TALLER .NET</a>
+                <button class="theme-toggle order-lg-1 ms-auto ms-lg-2 me-2 me-lg-0" type="button" data-theme-toggle
+                        aria-label="Cambiar el tema visual" title="Cambiar el tema visual">
+                    <i class="fa-solid fa-moon" aria-hidden="true" data-theme-icon></i>
+                </button>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Mostrar navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="mainNav">
+                <div class="collapse navbar-collapse order-lg-0" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class='@NavClass("Home")' asp-controller="Home" asp-action="Index">Inicio</a></li>
                         @if (User.Identity?.IsAuthenticated == true)
@@ -81,12 +85,6 @@
                         }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center gap-lg-2">
-                        <li class="nav-item">
-                            <button class="btn btn-outline-secondary btn-sm" type="button" data-theme-toggle aria-pressed="false">
-                                <span data-theme-label>Tema</span>
-                                <span class="visually-hidden" data-theme-sr-label>Cambiar el tema visual</span>
-                            </button>
-                        </li>
                         @if (currentUser is not null)
                         {
                             <li class="nav-item dropdown">

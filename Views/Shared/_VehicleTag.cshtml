@@ -1,0 +1,9 @@
+@model Vehicle
+@{
+    var name = $"{Model.Brand} {Model.Model}".Trim();
+}
+<span class="placa">@Model.LicensePlate</span>
+@if (name.Length > 0)
+{
+    <span class="d-block small text-secondary">@name</span>
+}

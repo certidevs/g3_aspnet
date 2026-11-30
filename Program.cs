@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using G3AspNet.Authorization;
 using G3AspNet.Data;
 using G3AspNet.Filters;
@@ -130,6 +131,12 @@ builder.Services.Configure<FormOptions>(options =>
 });
 builder.Services.AddSingleton<ImageStorage>();
 builder.Services.AddScoped<UserService>();
+
+// Página de inicio. TimeProvider permite fijar la hora en las pruebas.
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.Configure<DashboardOptions>(builder.Configuration.GetSection("Dashboard"));
+builder.Services.AddSingleton<WorkshopClock>();
+builder.Services.AddScoped<DashboardService>();
 
 // Facturas en PDF. La licencia Community de QuestPDF solo vale si se cumplen sus condiciones:
 // https://www.questpdf.com/license/

@@ -1,0 +1,15 @@
+@using G3AspNet.Services
+@inject WorkshopClock Clock
+@model Repair
+@{
+    var delayed = !Model.IsClosed && Clock.IsDelayed(Model.OpenedAt);
+    var opened = Clock.ToLocal(Model.OpenedAt);
+}
+<time datetime="@opened.ToString("yyyy-MM-dd")">@opened.ToString("dd/MM/yyyy")</time>
+<span class="d-block small @(delayed ? "text-danger fw-semibold" : "text-secondary")">
+    @Clock.Ago(Model.OpenedAt)
+    @if (delayed)
+    {
+        <span class="visually-hidden">(con retraso)</span>
+    }
+</span>

@@ -25,7 +25,7 @@ public sealed class HomeDashboardTests : IDisposable
 
     private static int Counter(string html, string label)
     {
-        var match = Regex.Match(html, $@"<strong>(\d+)</strong>\s*<span>{Regex.Escape(label)}</span>");
+        var match = Regex.Match(html, $@"<h3>(\d+)</h3>\s*<p>{Regex.Escape(label)}</p>");
         Assert.True(match.Success, $"No aparece la cifra «{label}».");
         return int.Parse(match.Groups[1].Value);
     }
@@ -100,7 +100,7 @@ public sealed class HomeDashboardTests : IDisposable
 
         var html = await HomeAsync(factory.AsMechanic());
 
-        Assert.Equal(1, Counter(html, "Pendientes de empezar"));
+        Assert.Equal(1, Counter(html, "Pendientes"));
         Assert.Equal(0, Counter(html, "En progreso"));
         Assert.Equal(1, Counter(html, "Esperando recambios"));
         Assert.Equal(new[] { pending.Id, waiting.Id }.Order(), LinkedRepairs(html).Order());
@@ -124,7 +124,7 @@ public sealed class HomeDashboardTests : IDisposable
 
         Assert.Contains("Pasa a recoger tu vehículo", html);
         Assert.Equal(1, Counter(html, "En el taller"));
-        Assert.Equal(1, Counter(html, "Listos para recoger"));
+        Assert.Equal(1, Counter(html, "Listas para recoger"));
         Assert.Equal(1, Counter(html, "Entregadas"));
         Assert.Equal(new[] { open.Id, ready.Id }.Order(), LinkedRepairs(html).Order());
         Assert.Contains("1234ABC", html);
@@ -182,7 +182,7 @@ public sealed class HomeDashboardTests : IDisposable
 
         var html = await HomeAsync(factory.AsMechanic());
 
-        Assert.Equal(7, Counter(html, "Pendientes de empezar"));
+        Assert.Equal(7, Counter(html, "Pendientes"));
         Assert.Equal(ids.Take(5), LinkedRepairs(html));
     }
 }

@@ -13,41 +13,55 @@ public enum DashboardAudience
     NewAccount
 }
 
-/// <summary>Color de una caja de cifra; cada uno corresponde a una clase <c>dash-*</c> del CSS.</summary>
-public enum DashboardTone
-{
-    Primary,
-    Success,
-    Warning,
-    Danger,
-    Secondary,
-    Dark
-}
-
-/// <summary>Cifra destacada. <paramref name="Url"/> es opcional.</summary>
-public sealed record DashboardCounter(
-    string Label, int Value, string Icon, DashboardTone Tone, string? Url = null);
-
-/// <summary>Tabla de reparaciones con las primeras filas de un grupo.</summary>
-public sealed record DashboardRepairList(
-    string Id, string Title, string EmptyMessage, IReadOnlyList<Repair> Repairs);
-
-/// <summary>Portada de una cuenta con sesión iniciada.</summary>
+/// <summary>Portada de una cuenta con sesión iniciada. Solo se rellena la parte de su perfil.</summary>
 public sealed class DashboardViewModel
 {
     public required DashboardAudience Audience { get; init; }
     public required string DisplayName { get; init; }
-    public IReadOnlyList<DashboardCounter> Counters { get; init; } = [];
-    public IReadOnlyList<DashboardRepairList> RepairLists { get; init; } = [];
-
-    /// <summary>Recambios con stock bajo; solo se rellena para el personal del taller.</summary>
-    public IReadOnlyList<SparePart> LowStock { get; init; } = [];
-
-    /// <summary>Vehículos propios; solo se rellena para clientes.</summary>
-    public IReadOnlyList<Vehicle> Vehicles { get; init; } = [];
-
-    /// <summary>Reparaciones terminadas que el cliente todavía no ha recogido.</summary>
-    public int ReadyForPickup { get; init; }
-
-    public bool IsStaff => Audience is DashboardAudience.Admin or DashboardAudience.Mechanic;
+    public AdminDashboard? Admin { get; init; }
+    public MechanicDashboard? Mechanic { get; init; }
+    public CustomerDashboard? Customer { get; init; }
 }
+
+public sealed class AdminDashboard
+{
+    public int OpenCount { get; init; }
+    public int ReadyCount { get; init; }
+    public int LowStockCount { get; init; }
+    public int ActiveAccounts { get; init; }
+    public IReadOnlyList<Repair> Ready { get; init; } = [];
+    public IReadOnlyList<Repair> Open { get; init; } = [];
+    public IReadOnlyList<SparePart> LowStock { get; init; } = [];
+}
+
+public sealed class MechanicDashboard
+{
+    public int PendingCount { get; init; }
+    public int InProgressCount { get; init; }
+    public int WaitingCount { get; init; }
+    public int LowStockCount { get; init; }
+    public IReadOnlyList<Repair> Open { get; init; } = [];
+    public IReadOnlyList<SparePart> LowStock { get; init; } = [];
+}
+
+public sealed class CustomerDashboard
+{
+    public int OpenCount { get; init; }
+    public int ReadyCount { get; init; }
+    public int DeliveredCount { get; init; }
+    public IReadOnlyList<Repair> Ready { get; init; } = [];
+    public IReadOnlyList<Repair> Open { get; init; } = [];
+    public IReadOnlyList<Vehicle> Vehicles { get; init; } = [];
+}
+
+/// <summary>Cifra destacada. <paramref name="Tone"/> es el sufijo de una clase <c>tono-*</c>.</summary>
+public sealed record SmallBox(string Label, int Value, string Icon, string Tone, string? Url = null);
+
+/// <summary>Tarjeta con una tabla corta de reparaciones.</summary>
+public sealed record RepairTable(
+    string Id,
+    string Title,
+    string EmptyMessage,
+    IReadOnlyList<Repair> Repairs,
+    bool ShowMechanic = true,
+    bool ShowStatus = true);

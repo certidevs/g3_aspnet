@@ -1,0 +1,146 @@
+using System.Security.Claims;
+using G3AspNet.Data;
+using G3AspNet.Models;
+using G3AspNet.Models.Enum;
+using G3AspNet.Utilities;
+using G3AspNet.ViewModels.Home;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace G3AspNet.Services;
+
+/// <summary>
+/// Consultas de la página de inicio. Todo lo relativo a reparaciones pasa por
+/// <see cref="RepairQueryExtensions.VisibleTo"/>: cada perfil ve solo lo que puede consultar.
+/// </summary>
+public sealed class DashboardService(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+{
+    public const int ListSize = 5;
+
+    public async Task<DashboardViewModel> BuildAsync(ClaimsPrincipal principal)
+    {
+        var user = await userManager.GetUserAsync(principal);
+        var name = user?.DisplayName ?? user?.UserName ?? "";
+
+        // Misma precedencia que la visibilidad de las reparaciones: Admin, Mechanic y el resto.
+        if (principal.IsInRole(RoleNames.Admin))
+        {
+            return new() { Audience = DashboardAudience.Admin, DisplayName = name, Admin = await AdminAsync(principal) };
+        }
+
+        if (principal.IsInRole(RoleNames.Mechanic))
+        {
+            return new()
+            {
+                Audience = DashboardAudience.Mechanic,
+                DisplayName = name,
+                Mechanic = await MechanicAsync(principal)
+            };
+        }
+
+        return await OwnerAsync(principal, name);
+    }
+
+    private async Task<AdminDashboard> AdminAsync(ClaimsPrincipal principal)
+    {
+        var byStatus = await CountByStatusAsync(principal);
+        var lowStock = LowStockQuery();
+
+        return new AdminDashboard
+        {
+            OpenCount = OpenCount(byStatus),
+            ReadyCount = byStatus.GetValueOrDefault(RepairStatus.Completed),
+            LowStockCount = await lowStock.CountAsync(),
+            ActiveAccounts = await context.Users.CountAsync(account => account.IsActive),
+            Ready = await ReadyRepairsAsync(principal),
+            Open = await OpenRepairsAsync(principal),
+            LowStock = await lowStock.Take(ListSize).ToListAsync()
+        };
+    }
+
+    private async Task<MechanicDashboard> MechanicAsync(ClaimsPrincipal principal)
+    {
+        var byStatus = await CountByStatusAsync(principal);
+        var lowStock = LowStockQuery();
+
+        return new MechanicDashboard
+        {
+            PendingCount = byStatus.GetValueOrDefault(RepairStatus.Pending),
+            InProgressCount = byStatus.GetValueOrDefault(RepairStatus.InProgress),
+            WaitingCount = byStatus.GetValueOrDefault(RepairStatus.WaitingParts),
+            LowStockCount = await lowStock.CountAsync(),
+            Open = await OpenRepairsAsync(principal),
+            LowStock = await lowStock.Take(ListSize).ToListAsync()
+        };
+    }
+
+    /// <summary>Clientes y cuentas sin rol del taller: solo ven lo que es suyo.</summary>
+    private async Task<DashboardViewModel> OwnerAsync(ClaimsPrincipal principal, string name)
+    {
+        var userId = principal.GetRequiredUserId();
+        var vehicles = await context.Vehicles
+            .AsNoTracking()
+            .Where(vehicle => vehicle.OwnerId == userId)
+            .OrderBy(vehicle => vehicle.LicensePlate)
+            .ToListAsync();
+
+        if (vehicles.Count == 0 && !principal.IsInRole(RoleNames.Customer))
+        {
+            return new() { Audience = DashboardAudience.NewAccount, DisplayName = name };
+        }
+
+        var byStatus = await CountByStatusAsync(principal);
+
+        return new()
+        {
+            Audience = DashboardAudience.Customer,
+            DisplayName = name,
+            Customer = new CustomerDashboard
+            {
+                OpenCount = OpenCount(byStatus),
+                ReadyCount = byStatus.GetValueOrDefault(RepairStatus.Completed),
+                DeliveredCount = byStatus.GetValueOrDefault(RepairStatus.Delivered),
+                Ready = await ReadyRepairsAsync(principal),
+                Open = await OpenRepairsAsync(principal),
+                Vehicles = vehicles
+            }
+        };
+    }
+
+    private IQueryable<Repair> VisibleRepairs(ClaimsPrincipal principal) =>
+        context.Repairs.AsNoTracking().VisibleTo(principal);
+
+    private Task<Dictionary<RepairStatus, int>> CountByStatusAsync(ClaimsPrincipal principal) =>
+        VisibleRepairs(principal)
+            .GroupBy(repair => repair.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(item => item.Status, item => item.Count);
+
+    private static int OpenCount(Dictionary<RepairStatus, int> byStatus) =>
+        byStatus.GetValueOrDefault(RepairStatus.Pending) +
+        byStatus.GetValueOrDefault(RepairStatus.InProgress) +
+        byStatus.GetValueOrDefault(RepairStatus.WaitingParts);
+
+    // Primero lo que lleva más tiempo esperando.
+    private Task<List<Repair>> OpenRepairsAsync(ClaimsPrincipal principal) => FirstRepairsAsync(
+        VisibleRepairs(principal)
+            .Where(repair => repair.Status != RepairStatus.Completed && repair.Status != RepairStatus.Delivered)
+            .OrderBy(repair => repair.OpenedAt));
+
+    private Task<List<Repair>> ReadyRepairsAsync(ClaimsPrincipal principal) => FirstRepairsAsync(
+        VisibleRepairs(principal)
+            .Where(repair => repair.Status == RepairStatus.Completed)
+            .OrderBy(repair => repair.CompletedAt));
+
+    private static Task<List<Repair>> FirstRepairsAsync(IQueryable<Repair> repairs) => repairs
+        .Include(repair => repair.Vehicle)
+        .Include(repair => repair.Mechanic)
+        .Take(ListSize)
+        .ToListAsync();
+
+    private IQueryable<SparePart> LowStockQuery() => context.SpareParts
+        .AsNoTracking()
+        .Where(part => part.Stock <= part.MinStock)
+        .OrderBy(part => part.Stock - part.MinStock)
+        .ThenBy(part => part.Name);
+}

@@ -79,7 +79,7 @@ else
                         <td>@repair.OpenedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
                         <td class="d-none d-md-table-cell">@repair.Description</td>
                         <td class="d-none d-md-table-cell">@Html.DisplayFor(m => repair.RepairType)</td>
-                        <td><span class="badge estado estado-@repair.Status">@Html.DisplayFor(m => repair.Status)</span></td>
+                        <td><partial name="_StatusBadge" model="repair.Status" /></td>
                         <td class="d-none d-md-table-cell">@(repair.Mechanic.DisplayName ?? repair.Mechanic.UserName)</td>
                     </tr>
                 }

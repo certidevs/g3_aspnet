@@ -1,0 +1,71 @@
+@using G3AspNet.Utilities
+@using G3AspNet.ViewModels.Home
+@model RepairTable
+<section class="card card-outline card-primary mb-4" id="@Model.Id" aria-labelledby="@(Model.Id)-titulo">
+    <div class="card-header">
+        <h2 class="card-title h6" id="@(Model.Id)-titulo">@Model.Title</h2>
+    </div>
+    @if (Model.Repairs.Count == 0)
+    {
+        <div class="card-body">
+            <p class="text-secondary mb-0">@Model.EmptyMessage</p>
+        </div>
+    }
+    else
+    {
+        @* Sin .table-responsive: las columnas secundarias se ocultan para que no haya scroll interno. *@
+        <table class="table table-hover align-middle mb-0 dash-table">
+            <caption class="visually-hidden">@Model.Title</caption>
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Vehículo</th>
+                    <th class="d-none d-md-table-cell" scope="col">Trabajo</th>
+                    @if (Model.ShowMechanic)
+                    {
+                        <th class="d-none d-xl-table-cell" scope="col">Mecánico</th>
+                    }
+                    <th class="d-none d-md-table-cell" scope="col">Apertura</th>
+                    @if (Model.ShowStatus)
+                    {
+                        <th scope="col">Estado</th>
+                    }
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var repair in Model.Repairs)
+                {
+                    var url = Url.Action("Details", "Repairs", new { id = repair.Id });
+                    <tr data-href="@url">
+                        <td>
+                            <partial name="_VehicleTag" model="repair.Vehicle" />
+                            <div class="d-md-none small mt-1">
+                                <span class="d-block">@repair.WorkSummary()</span>
+                                <partial name="_OpenedAt" model="repair" />
+                            </div>
+                        </td>
+                        <td class="d-none d-md-table-cell">@repair.WorkSummary()</td>
+                        @if (Model.ShowMechanic)
+                        {
+                            <td class="d-none d-xl-table-cell">@(repair.Mechanic.DisplayName ?? repair.Mechanic.UserName)</td>
+                        }
+                        <td class="d-none d-md-table-cell text-nowrap"><partial name="_OpenedAt" model="repair" /></td>
+                        @if (Model.ShowStatus)
+                        {
+                            <td><partial name="_StatusBadge" model="repair.Status" /></td>
+                        }
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary dash-icon-btn" href="@url"
+                               aria-label="Ver reparación @repair.Id de @repair.Vehicle.LicensePlate">
+                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <div class="card-footer text-end">
+        <a asp-controller="Repairs" asp-action="Index">Ver todas las reparaciones</a>
+    </div>
+</section>
