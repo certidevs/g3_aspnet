@@ -1,4 +1,4 @@
-using G3AspNet.Authorization;
+﻿using G3AspNet.Authorization;
 using G3AspNet.Data;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
@@ -405,18 +405,27 @@ public class RepairsController : Controller
             return RedirectToAction(nameof(Delete), new { id });
         }
 
-        foreach (var part in repair.RepairParts)
+        // Las piezas de una reparación entregada ya salieron del taller (están montadas en el vehículo del cliente):
+        // no se devuelven al stock. En cualquier otro estado, las unidades vuelven al inventario.
+        var wasDelivered = repair.Status == RepairStatus.Delivered;
+        if (!wasDelivered)
         {
-            if (part.SparePart != null)
+            foreach (var part in repair.RepairParts)
             {
-                part.SparePart.Stock += part.Quantity;
+                if (part.SparePart != null)
+                {
+                    part.SparePart.Stock += part.Quantity;
+                }
             }
         }
 
         context.Repairs.Remove(repair);
         await context.SaveChangesAsync();
 
-        TempData["Message"] = "Reparación eliminada correctamente.";
+        TempData["Message"] = wasDelivered
+            ? "Reparación eliminada. Las piezas no se han devuelto al stock porque el vehículo ya estaba entregado."
+            : "Reparación eliminada correctamente.";
+            
         return RedirectToAction(nameof(Index));
     }
 
