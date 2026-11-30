@@ -385,6 +385,31 @@ main .table > :not(caption) > * > * {
   min-width: 0;
 }
 
+/* En móvil solo queda «Ver» dentro de cada grupo de acciones: recupera sus cuatro esquinas */
+@media (max-width: 767.98px) {
+  .table .btn-group > .btn:first-child {
+    border-radius: var(--bs-btn-border-radius);
+  }
+}
+
+/* Teléfonos: menos margen en las tarjetas y cabeceras más pequeñas para que quepan las tablas */
+@media (max-width: 575.98px) {
+  main .card-body.p-4 {
+    padding: 1rem !important;
+  }
+
+  main .table > thead {
+    font-size: .72rem;
+  }
+}
+
+/* Pantallas de menos de 360 px: el estado de la cuenta se consulta en su detalle */
+@media (max-width: 359.98px) {
+  .columna-estado {
+    display: none;
+  }
+}
+
 /* Acción secundaria («Ver», «Descargar factura»): negra; el rojo queda para lo principal
    y para eliminar */
 .btn-outline-primary {

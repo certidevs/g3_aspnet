@@ -134,8 +134,8 @@
                         <tr>
                             <th scope="col">Recambio</th>
                             <th scope="col">Cantidad</th>
-                            <th scope="col">Precio unitario</th>
-                            <th scope="col">Subtotal</th>
+                            <th class="d-none d-md-table-cell" scope="col">Precio unitario</th>
+                            <th class="d-none d-sm-table-cell" scope="col">Subtotal</th>
                             <th scope="col" class="text-end">Acciones</th>
                         </tr>
                     </thead>
@@ -149,15 +149,15 @@
                                     <span class="text-secondary small">(@part.SparePart.Brand)</span>
                                 </td>
                                 <td>@part.Quantity</td>
-                                <td>@part.UnitPrice.ToString("N2")&nbsp;€</td>
-                                <td>@((part.Quantity * part.UnitPrice).ToString("N2"))&nbsp;€</td>
+                                <td class="d-none d-md-table-cell">@part.UnitPrice.ToString("N2")&nbsp;€</td>
+                                <td class="d-none d-sm-table-cell">@((part.Quantity * part.UnitPrice).ToString("N2"))&nbsp;€</td>
                                 <td class="text-end text-nowrap">
-                                    <div class="d-inline-flex gap-1">
+                                    <div class="d-inline-flex flex-column flex-sm-row align-items-end align-items-sm-center gap-1">
                                         <a class="btn btn-sm btn-outline-primary" asp-controller="RepairParts"
                                            asp-action="Details" asp-route-id="@part.Id">Ver</a>
                                         @if (canAddWork)
                                         {
-                                            <form asp-action="RemovePart" asp-route-id="@Model.Id" method="post" class="d-inline"
+                                            <form asp-action="RemovePart" asp-route-id="@Model.Id" method="post" class="d-flex flex-column flex-sm-row align-items-end align-items-sm-center gap-1"
                                                   onsubmit="return confirm('¿Quitar esta pieza de la reparación y devolver las unidades al stock?');">
                                                 <input type="hidden" name="repairPartId" value="@part.Id" />
                                                 @if (Model.IsClosed)
