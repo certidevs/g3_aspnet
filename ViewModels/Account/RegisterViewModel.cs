@@ -21,6 +21,7 @@ public sealed class RegisterViewModel
     [Required(ErrorMessage = "La contraseña es obligatoria.")]
     [StringLength(100, MinimumLength = 8)]
     [DataType(DataType.Password)]
+    [Display(Name = "Contraseña")]
     public string Password { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Confirma la contraseña.")]

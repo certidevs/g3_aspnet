@@ -2,7 +2,7 @@
 
 > Estado revisado el 26/11/2026 sobre la rama `main` (commit `b61dc49`). El proyecto de pruebas queda fuera de este planning.
 > Actualizado el 26/11/2026: E6 y E8 corregidos.
-> Actualizado el 27/11/2026: E1, E2, E3, E4, E5, E9, E10, E11, E12, E13, E15 y E16 corregidos; la base se conserva fuera de desarrollo; QR de 2FA y registro sin desplegable de rol, hechos.
+> Actualizado el 27/11/2026: E1, E2, E3, E4, E5, E7, E9, E10, E11, E12, E13, E15 y E16 corregidos; la base se conserva fuera de desarrollo; QR de 2FA y registro sin desplegable de rol, hechos.
 > Las funcionalidades del apartado 4 y el reparto del apartado 6 son una **propuesta** pendiente de acordar en el equipo.
 
 ## 1. Resumen
@@ -76,7 +76,7 @@ No hay errores al compilar ni al arrancar. E1 a E7 se han reproducido ejecutando
 | E4 | ✅ Corregido | ~~Se puede asignar una reparación a una cuenta que no es mecánico (por ejemplo, un cliente) manipulando la petición.~~ Solo se asignan cuentas con rol Mechanic. | `RepairsController` (`Create`, `Edit`) |
 | E5 | ✅ Corregido | ~~Editar una reparación con un mecánico inexistente (petición manipulada) da error 500.~~ Una cuenta inexistente se rechaza con un aviso. | `RepairsController` (`Edit`) |
 | E6 | ✅ Corregido | ~~Un vehículo admite un VIN de un solo carácter y un propietario que no es cliente (esto último, manipulando la petición).~~ El VIN exige 17 caracteres válidos y el propietario debe ser un cliente. | `VehicleController` (`Save`), `VehicleFormViewModel` |
-| E7 | Baja | Algunos mensajes de validación y de Identity salen en inglés. | Registro, usuarios, perfil |
+| E7 | ✅ Corregido | ~~Algunos mensajes de validación y de Identity salen en inglés.~~ Los avisos de formularios, de Identity y del navegador salen en español. | Registro, usuarios, perfil |
 | E8 | ✅ Corregido | ~~Un `Admin` puede editar horas y tarifa de una reparación completada o entregada, y cambia el coste ya cerrado.~~ Ahora solo puede hacerlo confirmando la acción. | `RepairsController`, `RepairPartsController`, `Views/Shared/_ClosedRepairConfirmation.cshtml` |
 | E9 | ✅ Corregido | ~~La imagen Docker usa `Production` pero carga las cuentas de demostración.~~ El seed y la recreación de la base solo están activos en desarrollo; los roles y el administrador inicial no dependen del seed. | `appsettings*.json`, `DbInitializer`, `Dockerfile` |
 | E10 | ✅ Corregido | ~~La documentación no coincide con el código: dice puerto `10000` (el Dockerfile usa `8080`), bloqueo de 10 minutos (son 15) y una matriz de permisos antigua.~~ Documentación actualizada. | `README.md`, `docs/` |
@@ -168,7 +168,7 @@ Cada persona corrige primero sus errores y después desarrolla su funcionalidad.
 ### Iván — usuarios, seguridad y citas
 
 1. ~~E1: eliminar usuarios con datos asociados.~~ ✅ Hecho.
-2. E7: mensajes en español. (E9 ✅ hecho.)
+2. ~~E7: mensajes en español.~~ ✅ Hecho. (E9 ✅ hecho.)
 3. Funcionalidad 4.1, solicitud de cita.
 4. ~~E10: documentación y README.~~ ✅ Hecho.
 
