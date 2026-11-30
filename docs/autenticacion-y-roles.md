@@ -7,7 +7,7 @@ Documentos relacionados: [Guía funcional](guia-funcional.md) · [Configuración
 ## Registro e inicio de sesión
 
 - El registro público no pide rol: toda cuenta nueva recibe `User` y entra con la sesión iniciada.
-- El inicio de sesión admite nombre de usuario o email. Las cuentas desactivadas se rechazan con el mismo mensaje que una contraseña errónea.
+- El inicio de sesión admite nombre de usuario o email; si el texto contiene `@`, se busca primero por email. Las cuentas desactivadas se rechazan con el mismo mensaje que una contraseña errónea.
 - Identity requiere correo único y confirmado. No se envía ningún correo: las cuentas se crean con `EmailConfirmed = true`.
 - La contraseña debe tener al menos 8 caracteres, un dígito y un carácter no alfanumérico. No se exige mayúscula ni minúscula.
 - Tras 5 intentos fallidos, la cuenta se bloquea durante 15 minutos.
@@ -21,6 +21,7 @@ Documentos relacionados: [Guía funcional](guia-funcional.md) · [Configuración
 - La página muestra un código QR, generado en el servidor, y la clave para introducirla a mano. Se activa al validar un código de 6 dígitos.
 - Con 2FA activa, tras la contraseña se pide el código en `/account/loginwith2fa`. Se puede recordar el dispositivo.
 - Al desactivarla se genera una clave nueva.
+- Activarla o desactivarla cierra las demás sesiones de la cuenta y conserva la actual.
 - El perfil recomienda activarla a las cuentas `Admin`.
 - No hay códigos de recuperación. Tampoco hay recuperación pública de contraseña: un administrador puede asignar una nueva.
 
@@ -34,7 +35,7 @@ Documentos relacionados: [Guía funcional](guia-funcional.md) · [Configuración
 | `SameSite` | `Lax` |
 | `Secure` | Siempre fuera de `Development`; según la petición en `Development` |
 
-La cookie se revalida contra el sello de seguridad cada 2 minutos. Cambiar el rol, el estado activo o la contraseña de una cuenta desde la administración invalida sus sesiones. Si la cuenta no existe o está inactiva, la sesión se rechaza.
+La cookie se revalida contra el sello de seguridad cada 2 minutos. Cambiar el rol, el estado activo o la contraseña de una cuenta desde la administración invalida sus sesiones. La edición es todo o nada: si falla la contraseña o el rol, no se guarda ningún cambio. Si la cuenta no existe o está inactiva, la sesión se rechaza.
 
 ## Roles
 

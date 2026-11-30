@@ -62,9 +62,14 @@ public class VehicleController : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
+        // Un mecánico solo ve en el historial las reparaciones que tiene asignadas.
+        var onlyAssigned = !User.IsInRole(RoleNames.Admin) && User.IsInRole(RoleNames.Mechanic);
+        var currentUserId = User.GetRequiredUserId();
+
         var vehicle = await context.Vehicles
             .Include(vehicle => vehicle.Owner)
-            .Include(vehicle => vehicle.Repairs)
+            .Include(vehicle => vehicle.Repairs
+                .Where(repair => !onlyAssigned || repair.MechanicId == currentUserId))
             .ThenInclude(repair => repair.Mechanic)
             .FirstOrDefaultAsync(vehicle => vehicle.Id == id);
 

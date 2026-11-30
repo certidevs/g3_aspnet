@@ -32,9 +32,10 @@ public sealed class HomeController(ApplicationDbContext context) : Controller
     });
 
     /// <summary>Página para las respuestas de error sin contenido; conserva el código de estado.</summary>
+    /// <remarks>El código se toma solo de la ruta: la petición fallida puede traer un campo "Id".</remarks>
     [IgnoreAntiforgeryToken]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult ErrorStatus(int id)
+    public IActionResult ErrorStatus([FromRoute] int id)
     {
         var code = id is >= 400 and <= 599 ? id : StatusCodes.Status404NotFound;
         Response.StatusCode = code;

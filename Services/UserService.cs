@@ -200,6 +200,10 @@ public sealed class UserService
             }
         }
 
+        // Todo o nada: si falla la contraseña o el rol, tampoco se guardan los demás cambios.
+        // Al salir sin Commit, la transacción se deshace.
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
         user.DisplayName = model.DisplayName.Trim();
         user.Email = model.Email.Trim();
         user.IsActive = model.IsActive;
@@ -257,6 +261,7 @@ public sealed class UserService
             }
         }
 
+        await transaction.CommitAsync();
         return IdentityResult.Success;
     }
 

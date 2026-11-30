@@ -35,6 +35,7 @@ docker run -d --name g3-aspnet --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \
   -e AdminAccount__UserName -e AdminAccount__Email -e AdminAccount__Password \
   -e ASPNETCORE_FORWARDEDHEADERS_ENABLED=true \
+  -e TZ=Europe/Madrid \
   --read-only --tmpfs /tmp \
   --cap-drop=ALL --security-opt=no-new-privileges \
   -v g3-data:/app/App_Data \
@@ -53,6 +54,7 @@ Las variables de un contenedor se pueden leer con `docker inspect`. Cuando hayas
 |---|---|
 | Imágenes base | .NET 10 sobre Ubuntu 24.04 (`10.0-noble`) |
 | Puerto HTTP | `8080` (`ASPNETCORE_HTTP_PORTS`) |
+| Zona horaria | UTC salvo que se defina `TZ`; las fechas se muestran en esa zona |
 | Entorno | `Production` (`ASPNETCORE_ENVIRONMENT`) |
 | Base de datos | Se conserva (`Database__RecreateOnStartup=false`) |
 | Datos de ejemplo | Desactivados (`SeedData__Enabled=false`) |

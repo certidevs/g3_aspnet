@@ -144,6 +144,8 @@ public sealed class ProfileController : Controller
         }
 
         await userManager.SetTwoFactorEnabledAsync(user, true);
+        // El cambio renueva el sello de seguridad: se cierran las demás sesiones y se conserva esta.
+        await signInManager.RefreshSignInAsync(user);
         logger.LogInformation("2FA TOTP activado para usuario {UserId}.", user.Id);
         TempData["Message"] = "Autenticación en dos pasos (2FA) activada correctamente.";
         return RedirectToAction(nameof(TwoFactor));
@@ -160,6 +162,7 @@ public sealed class ProfileController : Controller
 
         await userManager.SetTwoFactorEnabledAsync(user, false);
         await userManager.ResetAuthenticatorKeyAsync(user);
+        await signInManager.RefreshSignInAsync(user);
         logger.LogWarning("2FA TOTP desactivado para usuario {UserId}.", user.Id);
         TempData["Message"] = "Autenticación en dos pasos desactivada.";
         return RedirectToAction(nameof(TwoFactor));
@@ -172,6 +175,8 @@ public sealed class ProfileController : Controller
         {
             await userManager.ResetAuthenticatorKeyAsync(user);
             key = await userManager.GetAuthenticatorKeyAsync(user) ?? string.Empty;
+            // Generar la primera clave también renueva el sello de seguridad.
+            await signInManager.RefreshSignInAsync(user);
         }
 
         var email = await userManager.GetEmailAsync(user) ?? user.UserName ?? "usuario";

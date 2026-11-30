@@ -28,10 +28,10 @@ else
                 <tr>
                     <th scope="col">Matrícula</th>
                     <th scope="col">Vehículo</th>
-                    <th scope="col">Año</th>
-                    <th scope="col">Combustible</th>
-                    <th scope="col">Kilometraje</th>
-                    <th scope="col">Propietario</th>
+                    <th class="d-none d-md-table-cell" scope="col">Año</th>
+                    <th class="d-none d-lg-table-cell" scope="col">Combustible</th>
+                    <th class="d-none d-md-table-cell" scope="col">Kilometraje</th>
+                    <th class="d-none d-md-table-cell" scope="col">Propietario</th>
                     <th scope="col" class="text-end">Acciones</th>
                 </tr>
             </thead>
@@ -41,18 +41,18 @@ else
                     <tr>
                         <td class="fw-semibold">@item.LicensePlate</td>
                         <td>@item.Brand @item.Model</td>
-                        <td>@item.Year</td>
-                        <td>@Html.DisplayFor(modelItem => item.FuelType)</td>
-                        <td>@item.Mileage.ToString("N0") km</td>
-                        <td>@(item.Owner.DisplayName ?? item.Owner.UserName)</td>
+                        <td class="d-none d-md-table-cell">@item.Year</td>
+                        <td class="d-none d-lg-table-cell">@Html.DisplayFor(modelItem => item.FuelType)</td>
+                        <td class="d-none d-md-table-cell">@item.Mileage.ToString("N0") km</td>
+                        <td class="d-none d-md-table-cell">@(item.Owner.DisplayName ?? item.Owner.UserName)</td>
                         <td class="text-end text-nowrap">
                             <div class="btn-group" role="group" aria-label="Acciones">
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
                                    aria-label="Ver vehículo @item.LicensePlate">Ver</a>
                                 @if (canManage)
                                 {
-                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar vehículo @item.LicensePlate">Editar</a>
-                                    <a class="btn btn-sm btn-outline-danger" asp-action="ConfirmDelete" asp-route-id="@item.Id" aria-label="Eliminar vehículo @item.LicensePlate">Eliminar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar vehículo @item.LicensePlate">Editar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="ConfirmDelete" asp-route-id="@item.Id" aria-label="Eliminar vehículo @item.LicensePlate">Eliminar</a>
                                 }
                             </div>
                         </td>

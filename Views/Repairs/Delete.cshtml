@@ -1,5 +1,4 @@
 ﻿@model Repair
-@using G3AspNet.Models.Enum
 
 <a class="btn btn-outline-secondary mb-3" asp-action="Details" asp-route-id="@Model.Id">Volver a la reparación</a>
 
@@ -8,18 +7,18 @@
         <div class="card border-danger shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h3 text-danger">Eliminar reparación #@Model.Id</h1>
-                    <p>
-                        Vas a eliminar la reparación del vehículo
-                        <strong>@(Model.Vehicle != null ? $"{Model.Vehicle.LicensePlate} - {Model.Vehicle.Brand} {Model.Vehicle.Model}" : "Sin vehículo asignado")</strong>.
-                        @if (Model.Status == RepairStatus.Delivered)
-                        {
-                            <text>Esta reparación ya fue entregada: las piezas <strong>no</strong> se devolverán al stock. Esta acción no se puede deshacer.</text>
-                        }
-                        else
-                        {
-                            <text>Esta acción devolverá las piezas al stock y no se puede deshacer.</text>
-                        }
-                    </p>
+                <p>
+                    Vas a eliminar la reparación del vehículo
+                    <strong>@(Model.Vehicle != null ? $"{Model.Vehicle.LicensePlate} - {Model.Vehicle.Brand} {Model.Vehicle.Model}" : "Sin vehículo asignado")</strong>.
+                    @if (Model.IsClosed)
+                    {
+                        <text>Esta reparación está cerrada: las piezas <strong>no</strong> se devolverán al stock. Esta acción no se puede deshacer.</text>
+                    }
+                    else
+                    {
+                        <text>Esta acción devolverá las piezas al stock y no se puede deshacer.</text>
+                    }
+                </p>
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-column gap-3">
                     @if (Model.IsClosed)
                     {

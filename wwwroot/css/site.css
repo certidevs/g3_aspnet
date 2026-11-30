@@ -385,6 +385,31 @@ main .table > :not(caption) > * > * {
   min-width: 0;
 }
 
+/* En móvil solo queda «Ver» dentro de cada grupo de acciones: recupera sus cuatro esquinas */
+@media (max-width: 767.98px) {
+  .table .btn-group > .btn:first-child {
+    border-radius: var(--bs-btn-border-radius);
+  }
+}
+
+/* Teléfonos: menos margen en las tarjetas y cabeceras más pequeñas para que quepan las tablas */
+@media (max-width: 575.98px) {
+  main .card-body.p-4 {
+    padding: 1rem !important;
+  }
+
+  main .table > thead {
+    font-size: .72rem;
+  }
+}
+
+/* Pantallas de menos de 360 px: el estado de la cuenta se consulta en su detalle */
+@media (max-width: 359.98px) {
+  .columna-estado {
+    display: none;
+  }
+}
+
 /* Acción secundaria («Ver», «Descargar factura»): negra; el rojo queda para lo principal
    y para eliminar */
 .btn-outline-primary {
@@ -434,10 +459,10 @@ main .table > :not(caption) > * > * {
    ========================================================================== */
 [data-bs-theme="dark"] .navbar {
   --bs-navbar-color: #f1f1f1;
-  --bs-navbar-hover-color: #ff5a4f;
+  --bs-navbar-hover-color: #ff7a72;
   --bs-navbar-active-color: #fff;
   --bs-navbar-brand-color: #fff;
-  --bs-navbar-brand-hover-color: #ff5a4f;
+  --bs-navbar-brand-hover-color: #ff7a72;
 }
 
 /* El logotipo tiene una versión para cada tema: en oscuro, las partes negras son claras */
@@ -465,4 +490,46 @@ main .table > :not(caption) > * > * {
   --bs-btn-color: #adb5bd;
   --bs-btn-bg: var(--bs-body-bg);
   --bs-btn-border-color: var(--bs-border-color);
+}
+
+/* Los grises y rojos de Bootstrap para estas clases no cambian con el tema y no contrastan sobre fondo oscuro */
+[data-bs-theme="dark"] .text-secondary {
+  color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] .text-danger {
+  color: #ff8a85 !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: #ced4da;
+  --bs-btn-border-color: #adb5bd;
+  --bs-btn-hover-color: #111;
+  --bs-btn-hover-bg: #dee2e6;
+  --bs-btn-hover-border-color: #dee2e6;
+  --bs-btn-active-color: #111;
+  --bs-btn-active-bg: #ced4da;
+  --bs-btn-active-border-color: #ced4da;
+  --bs-btn-disabled-color: #adb5bd;
+  --bs-btn-disabled-border-color: #6c757d;
+}
+
+[data-bs-theme="dark"] .btn-outline-danger {
+  --bs-btn-color: #ff8a85;
+  --bs-btn-border-color: #ff8a85;
+  --bs-btn-hover-color: #111;
+  --bs-btn-hover-bg: #ff8a85;
+  --bs-btn-hover-border-color: #ff8a85;
+  --bs-btn-active-color: #111;
+  --bs-btn-active-bg: #ff6f66;
+  --bs-btn-active-border-color: #ff6f66;
+}
+
+/* Filas con stock bajo: el rosa claro dejaba ilegibles los botones pensados para fondo oscuro */
+[data-bs-theme="dark"] .table-danger {
+  --bs-table-color: #fff;
+  --bs-table-bg: #3d1a1d;
+  --bs-table-border-color: #6b2b31;
+  --bs-table-hover-color: #fff;
+  --bs-table-hover-bg: #4a2024;
 }

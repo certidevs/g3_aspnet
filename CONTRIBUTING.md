@@ -98,6 +98,8 @@ dotnet test G3AspNet.sln --configuration Release --no-build
 - Restringe por rol con las políticas de `PolicyNames` y comprueba el acceso a cada registro con `IAuthorizationService` y `WorkshopOperations`.
 - Aplica en los listados el mismo filtro de visibilidad que en el detalle.
 - Exige `confirmClosed` en cualquier acción que modifique una reparación cerrada.
+- Si un valor se lee, se calcula y se vuelve a escribir (como el stock), márcalo como token de concurrencia.
+- Guarda las fechas en UTC y muéstralas en hora local.
 - Si cambias una entidad, avisa a quien la mantiene. No modifiques entidades, controladores ni vistas de otra persona sin comentarlo.
 
 ## Cambios en el modelo de datos

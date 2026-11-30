@@ -24,6 +24,7 @@ public sealed class CreateUserViewModel
     [Required]
     [StringLength(100, MinimumLength = 8)]
     [DataType(DataType.Password)]
+    [Display(Name = "Contraseña")]
     public string Password { get; set; } = string.Empty;
 
     [Required]
@@ -33,6 +34,7 @@ public sealed class CreateUserViewModel
     public string ConfirmPassword { get; set; } = string.Empty;
 
     [Required]
+    [Display(Name = "Rol")]
     public string Role { get; set; } = RoleNames.User;
 
     [Display(Name = "Cuenta activa")]

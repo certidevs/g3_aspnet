@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using G3AspNet.Authorization;
 using G3AspNet.Data;
+using G3AspNet.Filters;
+using G3AspNet.Localization;
 using G3AspNet.Models;
 using G3AspNet.Services;
 using G3AspNet.Services.Invoices;
@@ -36,7 +38,8 @@ builder.Services
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<SpanishIdentityErrorDescriber>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -97,6 +100,9 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Protege automáticamente los formularios POST contra peticiones falsificadas.
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    // Dos peticiones simultáneas sobre los mismos datos acaban en un aviso, no en un error 500.
+    options.Filters.Add<DataConflictFilter>();
+    SpanishValidationMessages.Configure(options);
 });
 
 builder.Services.AddRateLimiter(options =>
