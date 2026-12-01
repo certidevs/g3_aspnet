@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
@@ -479,7 +479,10 @@ public static class DbInitializer
         await context.SaveChangesAsync();
     }
 
-    /// <summary>Crea una reparación demo con fechas relativas a hoy. Sin cierre (null) = todavía abierta.</summary>
+    /// <summary>
+    /// Crea una reparación demo con fechas relativas a hoy. Sin cierre (null) = todavía abierta.
+    /// Las entregadas reciben fecha de entrega el día siguiente al cierre.
+    /// </summary>
     private static Repair NewRepair(
         Vehicle vehicle,
         ApplicationUser mechanic,
@@ -493,6 +496,16 @@ public static class DbInitializer
         decimal hourlyRate)
     {
         var now = DateTime.UtcNow;
+        var completedAt = completedDaysAgo is null ? (DateTime?)null : now.AddDays(-completedDaysAgo.Value);
+
+        // Solo las reparaciones entregadas tienen fecha de entrega: siempre posterior al cierre y nunca futura.
+        DateTime? deliveredAt = null;
+        if (status == RepairStatus.Delivered && completedAt is { } completed)
+        {
+            var nextDay = completed.AddDays(1);
+            deliveredAt = nextDay > now ? now : nextDay;
+        }
+
         return new Repair
         {
             VehicleId = vehicle.Id,
@@ -501,7 +514,8 @@ public static class DbInitializer
             Status = status,
             Description = description,
             OpenedAt = now.AddDays(-openedDaysAgo),
-            CompletedAt = completedDaysAgo is null ? null : now.AddDays(-completedDaysAgo.Value),
+            CompletedAt = completedAt,
+            DeliveredAt = deliveredAt,
             MileageAtEntry = mileageAtEntry,
             LaborHours = laborHours,
             HourlyRate = hourlyRate

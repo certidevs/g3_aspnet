@@ -56,6 +56,18 @@
             <dd class="col-sm-9">@(Model.CompletedAt is null ? "Todavía abierta" :
                 Model.CompletedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))</dd>
 
+            <dt class="col-sm-3">Fecha de entrega</dt>
+            <dd class="col-sm-9">
+                @if (Model.DeliveredAt is { } deliveredAt)
+                {
+                    @deliveredAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                }
+                else
+                {
+                    <span class="text-secondary">—</span>
+                }
+            </dd>
+
             <dt class="col-sm-3">Kilometraje a la entrada</dt>
             <dd class="col-sm-9">@Model.MileageAtEntry.ToString("N0") km</dd>
 

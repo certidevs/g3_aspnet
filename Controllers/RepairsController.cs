@@ -569,6 +569,7 @@ public class RepairsController : Controller
         }
 
         repair.Status = RepairStatus.Delivered;
+        repair.DeliveredAt = DateTime.UtcNow;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Vehículo entregado al cliente. La reparación queda cerrada.";

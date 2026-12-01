@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using G3AspNet.Models.Enum;
 
@@ -17,6 +17,8 @@ public class Repair
 
     public DateTime OpenedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
+
+    public DateTime? DeliveredAt { get; set; }
 
     [Range(0, 2000000)]
     public int MileageAtEntry { get; set; }
