@@ -89,6 +89,25 @@ chmod +x scripts/gcp-setup.sh
 
 El script es idempotente: habilita las APIs necesarias, crea Artifact Registry, el bucket de avatares, la instancia de Cloud SQL PostgreSQL 16 (`db-f1-micro`), la base de datos `g3_aspnet`, el usuario `g3_app`, guarda la cadena de conexión en Secret Manager y asigna los permisos mínimos a la Service Account y a Cloud Build.
 
+### Actualizar una base existente: columna `DeliveredAt`
+
+Las bases creadas antes de incorporar la fecha de entrega no tienen la columna `Repairs.DeliveredAt`, y la aplicación no la añade al arrancar. Si se despliega sin ella, las pantallas que consultan reparaciones responden con un error 500. Hazlo **antes** de desplegar; la versión anterior de la aplicación sigue funcionando con la columna añadida.
+
+1. Crea una copia de seguridad:
+
+   ```bash
+   gcloud sql backups create --instance=g3-aspnet-pg --project=<PROJECT_ID>
+   ```
+
+2. En la consola de Google Cloud, abre **Cloud SQL Studio** sobre `g3-aspnet-pg` y entra en la base `g3_aspnet` con el usuario `g3_app`, que es quien crea las tablas. Su contraseña está en el secreto `g3-aspnet-db-connection`.
+3. Ejecuta:
+
+   ```sql
+   ALTER TABLE "Repairs" ADD COLUMN IF NOT EXISTS "DeliveredAt" timestamp with time zone NULL;
+   ```
+
+Las reparaciones entregadas antes del cambio quedan sin fecha de entrega.
+
 ### 2. Construir y desplegar con Cloud Build
 
 Desde la raíz del repositorio:
@@ -137,7 +156,7 @@ gcloud run services update g3-aspnet \
 
 **Antes de un uso en producción, revisa estos puntos.**
 
-- **Esquema.** No hay migraciones de EF Core (`EnsureCreatedAsync`). Una versión que cambie las entidades no actualiza automáticamente tablas ya creadas; consulta [Base de datos](base-de-datos-y-migraciones.md#migraciones).
+- **Esquema.** La aplicación no aplica migraciones de EF Core al arrancar (usa `EnsureCreatedAsync`). Una versión que cambie las entidades no actualiza automáticamente tablas ya creadas; consulta [Base de datos](base-de-datos-y-migraciones.md#migraciones).
 - **Límite de peticiones (Rate Limiter).** El limitador de `/account/login` es en memoria por instancia. Con `max-instances > 1`, cada instancia mantiene su propio contador.
 - **SQLite en local.** En despliegues locales con SQLite (sin Cloud SQL), el contenedor sigue siendo de una sola instancia y requiere volúmenes persistentes y proxy HTTPS.
 
