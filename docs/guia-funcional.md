@@ -140,7 +140,8 @@ stateDiagram-v2
 - Al eliminar una reparación abierta, sus piezas vuelven al almacén. Si estaba completada o entregada, no vuelven.
 - La cantidad por línea debe estar entre 1 y 1000.
 - Si dos personas modifican a la vez el mismo recambio o el estado de la misma reparación, el segundo guardado se rechaza con un aviso y hay que repetirlo.
-- El listado de recambios resalta con **Stock bajo** los que tienen un stock igual o inferior al mínimo.
+- El listado de recambios resalta con **Stock bajo** los que tienen un stock igual o inferior al mínimo, y el botón del mismo nombre muestra solo esos.
+- `Admin` y `Mechanic` pueden sumar unidades a un recambio desde el listado con **Reponer**.
 
 ### Reparaciones cerradas
 
@@ -195,7 +196,7 @@ Los valores están en [Modelo de datos](diagrama-er.md#valores-de-los-enums).
 - El historial de reparaciones del vehículo no muestra la fecha de entrega.
 - Abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
 - El formulario de un recambio sobrescribe el stock con el valor que se ve en pantalla, aunque haya cambiado mientras se editaba.
-- Al filtro de stock bajo (`/SpareParts?lowStock=true`) solo se llega desde la página de inicio; el listado de recambios no ofrece el botón.
+- Reponer stock no guarda un historial de entradas.
 - La portada menciona presupuesto y registro de reparaciones con prioridad por parte del cliente; la aplicación no ofrece ninguna de las dos cosas.
 
 La lista de errores abiertos está en la [planificación](planning.md).

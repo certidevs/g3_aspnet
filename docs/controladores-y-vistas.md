@@ -15,7 +15,7 @@ Documentos relacionados: [Arquitectura](arquitectura.md) · [Autenticación y ro
 | `VehicleController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `ConfirmDelete`, `Delete` | Gestión de vehículos. |
 | `RepairsController` | `Index`, `Details`, `Create`, `Edit`, `Delete`, `Start`, `WaitForParts`, `Complete`, `Deliver`, `AddPart`, `RemovePart`, `Invoice` | Reparaciones, cambios de estado y piezas. Los cambios de estado admiten un `returnUrl` local para volver al inicio. `Index` admite los filtros `open=true` (abiertas) y `status` (por estado), siempre dentro de lo que puede ver la cuenta. `Deliver` registra `DeliveredAt`. |
 | `RepairPartsController` | `Index`, `Details`, `Create`, `Edit`, `Delete` | Líneas de piezas usadas. |
-| `SparePartsController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `Delete` | Catálogo de recambios. |
+| `SparePartsController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `Delete`, `Restock` | Catálogo de recambios. `Index` admite `lowStock=true` y `Restock` suma unidades al stock. |
 
 Las políticas y la autorización por recurso se detallan en [Autenticación y roles](autenticacion-y-roles.md). El módulo de reparaciones tiene su propia [documentación técnica](documentacion-tecnica-reparaciones.md).
 
