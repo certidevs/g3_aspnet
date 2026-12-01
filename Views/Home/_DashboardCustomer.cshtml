@@ -1,0 +1,39 @@
+@using G3AspNet.Models.Enum
+@using G3AspNet.Utilities
+@using G3AspNet.ViewModels.Home
+@model CustomerDashboard
+@{
+    var ready = RepairStatus.Completed.PluralLabel(forCustomer: true);
+    var delivered = RepairStatus.Delivered.PluralLabel(forCustomer: true);
+    var readyVehicle = Model.Vehicles.FirstOrDefault(item =>
+        item.Active.Any(repair => repair.Status == RepairStatus.Completed));
+}
+
+@if (Model.ReadyCount > 0)
+{
+    <div class="alert alert-listo" role="status">
+        <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>
+        @(Model.ReadyCount == 1
+            ? "Tienes una reparación terminada. Pasa a recoger tu vehículo por el taller."
+            : $"Tienes {Model.ReadyCount} reparaciones terminadas. Pasa a recogerlas por el taller.")
+    </div>
+}
+
+<section class="row g-3 mb-4" aria-label="Resumen">
+    <partial name="_SmallBox" model='new SmallBox("Mis vehículos", Model.Vehicles.Count, "fa-car-side", "neutro", Url.Action("Index", "Vehicle"))' />
+    <partial name="_SmallBox" model='new SmallBox("En el taller", Model.OpenCount, "fa-gears", "abierta", "#mis-vehiculos")' />
+    <partial name="_SmallBox" model='new SmallBox(ready, Model.ReadyCount, "fa-circle-check", "lista", readyVehicle is null ? null : $"#vehiculo-{readyVehicle.Vehicle.Id}")' />
+    <partial name="_SmallBox" model='new SmallBox(delivered, Model.DeliveredCount, "fa-clipboard-check", "oscuro", Url.Action("Index", "Repairs"))' />
+</section>
+
+<section class="mb-4" id="mis-vehiculos" aria-labelledby="mis-vehiculos-titulo">
+    <h2 class="h4 mb-3" id="mis-vehiculos-titulo">Tus vehículos</h2>
+    <div class="row g-4">
+        @foreach (var item in Model.Vehicles)
+        {
+            <div class="col-xl-6">
+                <partial name="_VehicleCard" model="item" />
+            </div>
+        }
+    </div>
+</section>

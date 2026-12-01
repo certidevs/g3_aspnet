@@ -26,11 +26,11 @@ else
             <thead class="table-light">
             <tr>
                 <th scope="col">Reparación</th>
-                <th scope="col">Vehículo</th>
+                <th class="d-none d-md-table-cell" scope="col">Vehículo</th>
                 <th scope="col">Recambio</th>
                 <th scope="col">Cantidad</th>
-                <th scope="col">Precio unitario</th>
-                <th scope="col">Subtotal</th>
+                <th class="d-none d-md-table-cell" scope="col">Precio unitario</th>
+                <th class="d-none d-md-table-cell" scope="col">Subtotal</th>
                 <th scope="col" class="text-end">Acciones</th>
             </tr>
             </thead>
@@ -40,18 +40,18 @@ else
                 var canModify = isAdmin || (isStaff && !item.Repair.IsClosed);
                 <tr>
                     <td><a asp-controller="Repairs" asp-action="Details" asp-route-id="@item.RepairId">#@item.RepairId</a></td>
-                    <td>@item.Repair.Vehicle?.LicensePlate</td>
+                    <td class="d-none d-md-table-cell">@item.Repair.Vehicle?.LicensePlate</td>
                     <td>@item.SparePart.Name</td>
                     <td>@item.Quantity</td>
-                    <td>@item.UnitPrice.ToString("N2")&nbsp;€</td>
-                    <td>@((item.Quantity * item.UnitPrice).ToString("N2"))&nbsp;€</td>
+                    <td class="d-none d-md-table-cell">@item.UnitPrice.ToString("N2")&nbsp;€</td>
+                    <td class="d-none d-md-table-cell">@((item.Quantity * item.UnitPrice).ToString("N2"))&nbsp;€</td>
                     <td class="text-end text-nowrap">
                         <div class="btn-group" role="group">
                             <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Ver</a>
                             @if (canModify)
                             {
-                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Editar</a>
-                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+                                <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Editar</a>
+                                <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
                             }
                         </div>
                     </td>

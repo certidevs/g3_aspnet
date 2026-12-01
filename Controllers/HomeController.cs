@@ -1,6 +1,7 @@
 using G3AspNet.Data;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
+using G3AspNet.Services;
 using G3AspNet.ViewModels.Errors;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
@@ -9,12 +10,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace G3AspNet.Controllers;
 
-/// <summary>Página de inicio pública y vista de error.</summary>
+/// <summary>Página de inicio, distinta para cada perfil, y vistas de error.</summary>
 [AllowAnonymous]
-public sealed class HomeController(ApplicationDbContext context) : Controller
+public sealed class HomeController(ApplicationDbContext context, DashboardService dashboard) : Controller
 {
+    /// <summary>Sin sesión muestra la portada pública; con sesión, el resumen del perfil.</summary>
     public async Task<IActionResult> Index()
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return View("Dashboard", await dashboard.BuildAsync(User));
+        }
+
         // Cifras agregadas: no exponen datos personales, por eso la portada puede ser pública.
         ViewData["Vehicles"] = await context.Vehicles.CountAsync();
         ViewData["Repairs"] = await context.Repairs.CountAsync(r => r.Status == RepairStatus.Completed || r.Status == RepairStatus.Delivered);
@@ -32,9 +39,10 @@ public sealed class HomeController(ApplicationDbContext context) : Controller
     });
 
     /// <summary>Página para las respuestas de error sin contenido; conserva el código de estado.</summary>
+    /// <remarks>El código se toma solo de la ruta: la petición fallida puede traer un campo "Id".</remarks>
     [IgnoreAntiforgeryToken]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult ErrorStatus(int id)
+    public IActionResult ErrorStatus([FromRoute] int id)
     {
         var code = id is >= 400 and <= 599 ? id : StatusCodes.Status404NotFound;
         Response.StatusCode = code;

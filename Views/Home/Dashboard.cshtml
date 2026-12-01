@@ -1,0 +1,54 @@
+@using G3AspNet.ViewModels.Home
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    var subtitle = Model.Audience switch
+    {
+        DashboardAudience.Admin => "Así está el taller ahora.",
+        DashboardAudience.Mechanic => "Este es tu trabajo en el taller.",
+        DashboardAudience.Customer => "Sigue el estado de tus vehículos.",
+        _ => "Tu cuenta ya está creada."
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Hola, @Model.DisplayName</h1>
+        <p class="text-secondary mb-0">@subtitle</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.Audience is DashboardAudience.Admin or DashboardAudience.Mechanic)
+        {
+            <a class="btn btn-primary" asp-controller="Repairs" asp-action="Create">Nueva reparación</a>
+            <a class="btn btn-outline-secondary" asp-controller="Vehicle" asp-action="Create">Nuevo vehículo</a>
+        }
+        @if (Model.Audience == DashboardAudience.Admin)
+        {
+            <a class="btn btn-outline-secondary" asp-controller="Users" asp-action="Create">Nuevo usuario</a>
+        }
+    </div>
+</div>
+
+@switch (Model.Audience)
+{
+    case DashboardAudience.Admin:
+        <partial name="_DashboardAdmin" model="Model.Admin!" />
+        break;
+    case DashboardAudience.Mechanic:
+        <partial name="_DashboardMechanic" model="Model.Mechanic!" />
+        break;
+    case DashboardAudience.Customer:
+        <partial name="_DashboardCustomer" model="Model.Customer!" />
+        break;
+    default:
+        <partial name="_DashboardNewAccount" />
+        break;
+}
+
+@section Scripts {
+    @if (Model.Audience == DashboardAudience.Admin)
+    {
+        <script src="~/lib/chart.js/dist/chart.umd.min.js" asp-append-version="true"></script>
+        <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    }
+}

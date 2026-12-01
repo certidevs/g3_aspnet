@@ -8,9 +8,16 @@
             <div class="card-body p-4">
                 <h1 class="h3 text-danger">Eliminar reparación #@Model.Id</h1>
                 <p>
-                    Vas a eliminar la reparación del vehículo 
+                    Vas a eliminar la reparación del vehículo
                     <strong>@(Model.Vehicle != null ? $"{Model.Vehicle.LicensePlate} - {Model.Vehicle.Brand} {Model.Vehicle.Model}" : "Sin vehículo asignado")</strong>.
-                    Esta acción devolverá las piezas al stock y no se puede deshacer.
+                    @if (Model.IsClosed)
+                    {
+                        <text>Esta reparación está cerrada: las piezas <strong>no</strong> se devolverán al stock. Esta acción no se puede deshacer.</text>
+                    }
+                    else
+                    {
+                        <text>Esta acción devolverá las piezas al stock y no se puede deshacer.</text>
+                    }
                 </p>
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-column gap-3">
                     @if (Model.IsClosed)

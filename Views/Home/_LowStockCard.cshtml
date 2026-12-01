@@ -1,0 +1,28 @@
+@model IReadOnlyList<SparePart>
+<section class="card card-outline card-warning mb-4" aria-labelledby="stock-titulo">
+    <div class="card-header">
+        <h2 class="card-title h6" id="stock-titulo">Recambios por reponer</h2>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="card-body">
+            <p class="text-secondary mb-0">Todos los recambios están por encima de su stock mínimo.</p>
+        </div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var part in Model)
+            {
+                <a class="list-group-item list-group-item-action text-reset d-flex flex-wrap justify-content-between align-items-center gap-2"
+                   asp-controller="SpareParts" asp-action="Details" asp-route-id="@part.Id">
+                    <span>@part.Name</span>
+                    <span class="badge text-bg-danger text-nowrap">Stock @part.Stock · mín. @part.MinStock</span>
+                </a>
+            }
+        </div>
+    }
+    <div class="card-footer text-end">
+        <a asp-controller="SpareParts" asp-action="Index" asp-route-lowStock="true">Ver todas</a>
+    </div>
+</section>

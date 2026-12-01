@@ -1,0 +1,19 @@
+@using G3AspNet.Models.Enum
+@using G3AspNet.Utilities
+@model RepairStatus
+<ol class="pasos" aria-label="Seguimiento de la reparación">
+    @foreach (var (status, state) in RepairProgress.Steps(Model))
+    {
+        <li class="paso paso-@state.ToString().ToLowerInvariant()"
+            aria-current="@(state == StepState.Current ? "step" : null)">
+            <span class="paso-marca" aria-hidden="true">
+                <i class="fa-solid @(state == StepState.Done ? "fa-check" : state == StepState.Current ? "fa-circle" : "fa-minus")"></i>
+            </span>
+            <span class="paso-texto">@status.Label(forCustomer: true)</span>
+            @if (state == StepState.Done)
+            {
+                <span class="visually-hidden">(hecho)</span>
+            }
+        </li>
+    }
+</ol>

@@ -1,0 +1,3 @@
+@using G3AspNet.Utilities
+@model G3AspNet.Models.Enum.RepairStatus
+<span class="badge @Model.BadgeClass()">@Model.Label(forCustomer: !User.IsWorkshopStaff())</span>

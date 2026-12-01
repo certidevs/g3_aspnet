@@ -1,0 +1,23 @@
+@using G3AspNet.Services
+@inject WorkshopSchedule Schedule
+@{
+    var status = Schedule.Current();
+}
+@if (status.Rows.Count > 0)
+{
+    <p class="mb-2">
+        <span class="badge @(status.IsOpen ? "estado-abierto" : "estado-cerrado")">
+            @(status.IsOpen ? "Abierto ahora" : "Cerrado")
+        </span>
+    </p>
+    <ul class="list-unstyled mb-0 horario">
+        @foreach (var row in status.Rows)
+        {
+            <li class="d-flex justify-content-between gap-3 @(row.IsToday ? "horario-hoy" : null)"
+                aria-current="@(row.IsToday ? "date" : null)">
+                <span>@row.Label@(row.IsToday ? " (hoy)" : "")</span>
+                <strong class="text-nowrap">@row.Hours</strong>
+            </li>
+        }
+    </ul>
+}

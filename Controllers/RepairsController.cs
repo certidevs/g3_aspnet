@@ -1,4 +1,4 @@
-using G3AspNet.Authorization;
+﻿using G3AspNet.Authorization;
 using G3AspNet.Data;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
@@ -16,6 +16,8 @@ namespace G3AspNet.Controllers;
 /// <summary>Gestiona la consulta, creación, edición y eliminación de reparaciones con autorización por recurso.</summary>
 public class RepairsController : Controller
 {
+    private const string InvalidMechanic = "El mecánico seleccionado no existe o no tiene el rol de mecánico.";
+
     private readonly ApplicationDbContext context;
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IAuthorizationService authorizationService;
@@ -38,7 +40,21 @@ public class RepairsController : Controller
             .ToListAsync();
         ViewBag.Vehicles = new SelectList(vehicles, "Id", "Description", repair?.VehicleId);
 
-        var mechanics = await userManager.GetUsersInRoleAsync(RoleNames.Mechanic);
+        var mechanics = (await userManager.GetUsersInRoleAsync(RoleNames.Mechanic)).ToList();
+
+        // Al editar se conserva la cuenta ya asignada aunque haya dejado de ser mecánico.
+        if (repair is { Id: > 0 } && mechanics.All(m => m.Id != repair.MechanicId))
+        {
+            var current = await context.Repairs
+                .Where(r => r.Id == repair.Id && r.MechanicId == repair.MechanicId)
+                .Select(r => r.Mechanic)
+                .FirstOrDefaultAsync();
+            if (current is not null)
+            {
+                mechanics.Add(current);
+            }
+        }
+
         ViewBag.Mechanics = new SelectList(mechanics.OrderBy(m => m.DisplayName ?? m.UserName).Select(m => new
         {
             m.Id,
@@ -46,30 +62,25 @@ public class RepairsController : Controller
         }), "Id", "Name", repair?.MechanicId);
     }
 
-    // Admin ve todas; Mechanic solo sus asignadas; Customer y User solo reparaciones de sus propios vehículos.
-    private IQueryable<Repair> VisibleRepairs()
+    /// <summary>Fecha UTC de la base en hora local y con la precisión de minutos del formulario.</summary>
+    private static DateTime ToFormTime(DateTime utc)
     {
-        var query = context.Repairs.AsQueryable();
+        var local = utc.ToLocalTime();
+        return local.AddTicks(-(local.Ticks % TimeSpan.TicksPerMinute));
+    }
 
-        if (User.IsInRole(RoleNames.Admin))
-        {
-            return query;
-        }
-
-        var userId = User.GetRequiredUserId();
-        if (User.IsInRole(RoleNames.Mechanic))
-        {
-            return query.Where(r => r.MechanicId == userId);
-        }
-
-        return query.Where(r => r.Vehicle.OwnerId == userId);
+    private async Task<bool> IsMechanicAsync(string userId)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        return user is not null && await userManager.IsInRoleAsync(user, RoleNames.Mechanic);
     }
 
     /// <summary>Lista las reparaciones accesibles para el usuario actual.</summary>
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var repairs = await VisibleRepairs()
+        var repairs = await context.Repairs
+            .VisibleTo(User)
             .Include(repair => repair.Vehicle)
             .Include(repair => repair.Mechanic)
             .OrderByDescending(repair => repair.OpenedAt)
@@ -136,6 +147,8 @@ public class RepairsController : Controller
         var model = new RepairFormViewModel
         {
             CompletedAt = null,
+            // El formulario trabaja en hora local; la base guarda UTC.
+            OpenedAt = DateTime.Now,
             MechanicId = User.IsInRole(RoleNames.Admin) ? string.Empty : User.GetRequiredUserId(),
             HourlyRate = 45m
         };
@@ -168,9 +181,10 @@ public class RepairsController : Controller
             ModelState.AddModelError(nameof(RepairFormViewModel.VehicleId), "El vehículo seleccionado no existe.");
         }
 
-        if (!string.IsNullOrWhiteSpace(model.MechanicId) && !await context.Users.AnyAsync(u => u.Id == model.MechanicId))
+        // El desplegable solo ofrece mecánicos, pero un POST manipulado puede enviar cualquier cuenta.
+        if (!string.IsNullOrWhiteSpace(model.MechanicId) && !await IsMechanicAsync(model.MechanicId))
         {
-            ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), "El mecánico seleccionado no existe.");
+            ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), InvalidMechanic);
         }
 
         if (!ModelState.IsValid)
@@ -186,7 +200,7 @@ public class RepairsController : Controller
             RepairType = model.RepairType,
             Status = RepairStatus.Pending,
             Description = model.Description.Trim(),
-            OpenedAt = model.OpenedAt,
+            OpenedAt = model.OpenedAt.ToUniversalTime(),
             CompletedAt = null,
             MileageAtEntry = model.MileageAtEntry,
             LaborHours = model.LaborHours,
@@ -229,7 +243,7 @@ public class RepairsController : Controller
             RepairType = repair.RepairType,
             Status = repair.Status,
             Description = repair.Description,
-            OpenedAt = repair.OpenedAt,
+            OpenedAt = ToFormTime(repair.OpenedAt),
             CompletedAt = repair.CompletedAt,
             MileageAtEntry = repair.MileageAtEntry,
             LaborHours = repair.LaborHours,
@@ -277,6 +291,10 @@ public class RepairsController : Controller
         {
             ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), "Debes seleccionar un mecánico.");
         }
+        else if (model.MechanicId != repair.MechanicId && !await IsMechanicAsync(model.MechanicId))
+        {
+            ModelState.AddModelError(nameof(RepairFormViewModel.MechanicId), InvalidMechanic);
+        }
 
         if (!await context.Vehicles.AnyAsync(v => v.Id == model.VehicleId))
         {
@@ -299,7 +317,13 @@ public class RepairsController : Controller
 
         repair.VehicleId = model.VehicleId;
         repair.RepairType = model.RepairType;
-        repair.OpenedAt = model.OpenedAt;
+        // Si la fecha no se ha tocado se conserva la guardada, con sus segundos y sin
+        // ambigüedad en la hora que se repite al terminar el horario de verano.
+        if (model.OpenedAt != ToFormTime(repair.OpenedAt))
+        {
+            repair.OpenedAt = model.OpenedAt.ToUniversalTime();
+        }
+
         repair.MileageAtEntry = model.MileageAtEntry;
         repair.LaborHours = model.LaborHours;
         repair.Description = model.Description.Trim();
@@ -342,7 +366,7 @@ public class RepairsController : Controller
         return View(repair);
     }
 
-    /// <summary>Elimina la reparación y devuelve al inventario el stock de las piezas asociadas (solo Admin).</summary>
+    /// <summary>Elimina la reparación (solo Admin). Las piezas vuelven al stock solo si no estaba cerrada.</summary>
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.SoloAdmin)]
@@ -370,25 +394,33 @@ public class RepairsController : Controller
             return RedirectToAction(nameof(Delete), new { id });
         }
 
-        foreach (var part in repair.RepairParts)
+
+        var wasClosed = repair.IsClosed;
+        if (!wasClosed)
         {
-            if (part.SparePart != null)
+            foreach (var part in repair.RepairParts)
             {
-                part.SparePart.Stock += part.Quantity;
+                if (part.SparePart != null)
+                {
+                    part.SparePart.Stock += part.Quantity;
+                }
             }
         }
 
         context.Repairs.Remove(repair);
         await context.SaveChangesAsync();
 
-        TempData["Message"] = "Reparación eliminada correctamente.";
+        TempData["Message"] = wasClosed
+            ? "Reparación eliminada. Las piezas no se han devuelto al stock porque la reparación estaba cerrada."
+            : "Reparación eliminada correctamente.";
+
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> Start(int id)
+    public async Task<IActionResult> Start(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -402,23 +434,23 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.Pending && repair.Status != RepairStatus.WaitingParts)
+        if (!repair.Status.CanMoveTo(RepairStatus.InProgress))
         {
             TempData["Error"] = "Solo se puede iniciar una reparación pendiente o retomar una que espera recambios.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.InProgress;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Reparación en progreso.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> WaitForParts(int id)
+    public async Task<IActionResult> WaitForParts(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -432,23 +464,23 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.InProgress)
+        if (!repair.Status.CanMoveTo(RepairStatus.WaitingParts))
         {
             TempData["Error"] = "Solo se puede esperar recambios en una reparación en progreso.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.WaitingParts;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Reparación en espera de recambios.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
-    public async Task<IActionResult> Complete(int id)
+    public async Task<IActionResult> Complete(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs
             .Include(r => r.RepairParts)
@@ -464,16 +496,16 @@ public class RepairsController : Controller
             return Forbid();
         }
 
-        if (repair.Status != RepairStatus.InProgress)
+        if (!repair.Status.CanMoveTo(RepairStatus.Completed))
         {
             TempData["Error"] = "Solo se puede completar una reparación en progreso.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         if (repair.LaborHours <= 0)
         {
             TempData["Error"] = "Apunta las horas de mano de obra antes de completar la reparación.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.Completed;
@@ -481,13 +513,13 @@ public class RepairsController : Controller
         await context.SaveChangesAsync();
 
         TempData["Message"] = $"Reparación completada. Coste total: {repair.TotalCost:N2} €.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.SoloAdmin)]
-    public async Task<IActionResult> Deliver(int id)
+    public async Task<IActionResult> Deliver(int id, string? returnUrl = null)
     {
         var repair = await context.Repairs.FirstOrDefaultAsync(r => r.Id == id);
         if (repair == null)
@@ -495,18 +527,26 @@ public class RepairsController : Controller
             return NotFound();
         }
 
-        if (repair.Status != RepairStatus.Completed)
+        if (!repair.Status.CanMoveTo(RepairStatus.Delivered))
         {
             TempData["Error"] = "Solo se puede entregar una reparación completada.";
-            return RedirectToAction(nameof(Details), new { id });
+            return RedirectBack(id, returnUrl);
         }
 
         repair.Status = RepairStatus.Delivered;
+        repair.DeliveredAt = DateTime.UtcNow;
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Vehículo entregado al cliente. La reparación queda cerrada.";
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectBack(id, returnUrl);
     }
+
+    /// <summary>
+    /// Vuelve a la página desde la que se pulsó el botón, solo si es de esta aplicación;
+    /// en cualquier otro caso, al detalle de la reparación.
+    /// </summary>
+    private IActionResult RedirectBack(int id, string? returnUrl) =>
+        Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction(nameof(Details), new { id });
 
     /// <summary>Añade un recambio a la reparación autorizada y descuenta la cantidad del stock disponible.</summary>
     [HttpPost]

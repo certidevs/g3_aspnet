@@ -11,6 +11,7 @@ public sealed class LoginViewModel
 
     [Required(ErrorMessage = "La contraseña es obligatoria.")]
     [DataType(DataType.Password)]
+    [Display(Name = "Contraseña")]
     public string Password { get; set; } = string.Empty;
 
     [Display(Name = "Recordar sesión")]

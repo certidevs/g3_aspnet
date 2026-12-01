@@ -136,7 +136,7 @@ public class SparePartsController : Controller
             {
                 Reference = normalizedReference,
                 Name = model.Name.Trim(),
-                Brand = model.Brand.Trim(),
+                Brand = model.Brand?.Trim() ?? string.Empty,
                 UnitPrice = model.UnitPrice,
                 Stock = model.Stock,
                 MinStock = model.MinStock
@@ -155,7 +155,7 @@ public class SparePartsController : Controller
 
             existing.Reference = normalizedReference;
             existing.Name = model.Name.Trim();
-            existing.Brand = model.Brand.Trim();
+            existing.Brand = model.Brand?.Trim() ?? string.Empty;
             existing.UnitPrice = model.UnitPrice;
             existing.Stock = model.Stock;
             existing.MinStock = model.MinStock;

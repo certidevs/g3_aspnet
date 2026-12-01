@@ -20,7 +20,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@(ViewData["Title"] is null ? "G3 ASP.NET" : $"{ViewData["Title"]} · G3 ASP.NET")</title>
+    <title>@(ViewData["Title"] is null ? "TALLER .NET" : $"{ViewData["Title"]} · TALLER .NET")</title>
     <script>
         (() => {
             const savedTheme = localStorage.getItem("g3-theme");
@@ -30,7 +30,9 @@
             document.documentElement.setAttribute("data-bs-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" asp-append-version="true"/>
+    @* AdminLTE incluye Bootstrap 5.3.8: no se carga bootstrap.min.css aparte. *@
+    <link rel="stylesheet" href="~/lib/admin-lte/dist/css/adminlte.min.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/lib/font-awesome/css/all.min.css"/>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,16 +43,25 @@
     <header class="border-bottom">
         <nav class="navbar navbar-expand-lg bg-body-tertiary">
             <div class="container">
-                <img src="~/images/logo-net.png"
+                <!-- Una versión del logotipo por tema; el CSS muestra solo la que corresponde. -->
+                <img src="~/images/logo-net-header.png"
                      alt="Logotipo .NET Taller de Mecánica"
-                     class="img-fluid mb-3"
-                     style="max-width: 100px;" />
+                     class="taller-logo taller-logo-light img-fluid me-2"
+                     style="max-width: 150px;" />
+                <img src="~/images/logo-net-header-dark.png"
+                     alt="Logotipo .NET Taller de Mecánica"
+                     class="taller-logo taller-logo-dark img-fluid me-2"
+                     style="max-width: 150px;" />
                 <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index"> TALLER .NET</a>
+                <button class="theme-toggle order-lg-1 ms-auto ms-lg-2 me-2 me-lg-0" type="button" data-theme-toggle
+                        aria-label="Cambiar el tema visual" title="Cambiar el tema visual">
+                    <i class="fa-solid fa-moon" aria-hidden="true" data-theme-icon></i>
+                </button>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="Mostrar navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="mainNav">
+                <div class="collapse navbar-collapse order-lg-0" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class='@NavClass("Home")' asp-controller="Home" asp-action="Index">Inicio</a></li>
                         @if (User.Identity?.IsAuthenticated == true)
@@ -74,12 +85,6 @@
                         }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center gap-lg-2">
-                        <li class="nav-item">
-                            <button class="btn btn-outline-secondary btn-sm" type="button" data-theme-toggle aria-pressed="false">
-                                <span data-theme-label>Tema</span>
-                                <span class="visually-hidden" data-theme-sr-label>Cambiar el tema visual</span>
-                            </button>
-                        </li>
                         @if (currentUser is not null)
                         {
                             <li class="nav-item dropdown">
@@ -136,7 +141,7 @@
     </main>
 
     <footer class="border-top py-3 text-secondary">
-        <div class="container">G3 ASP.NET · Curso ASP.NET Core · .NET 10 · EF Core · SQLite</div>
+        <div class="container">TALLER .NET · Curso ASP.NET Core · .NET 10 · EF Core · SQLite</div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

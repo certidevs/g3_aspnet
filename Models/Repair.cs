@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using G3AspNet.Models.Enum;
 
@@ -17,6 +17,8 @@ public class Repair
 
     public DateTime OpenedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
+
+    public DateTime? DeliveredAt { get; set; }
 
     [Range(0, 2000000)]
     public int MileageAtEntry { get; set; }
@@ -54,7 +56,14 @@ public class Repair
 
         if (quantity <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(quantity), "La cantidad debe ser mayor que cero.");
+            throw new ArgumentOutOfRangeException(paramName: null, "La cantidad debe ser mayor que cero.");
+        }
+
+        if (quantity > RepairPart.MaxQuantity)
+        {
+            // Sin nombre de parámetro: el mensaje se muestra tal cual al usuario.
+            throw new ArgumentOutOfRangeException(paramName: null,
+                $"La cantidad no puede superar las {RepairPart.MaxQuantity} unidades por línea.");
         }
 
         if (sparePart.Stock < quantity)

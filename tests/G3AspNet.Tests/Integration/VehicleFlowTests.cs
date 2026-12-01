@@ -66,6 +66,23 @@ public sealed class VehicleFlowTests : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task Details_MechanicOnlySeesAssignedRepairs()
+    {
+        var own = await factory.CreateRepairAsync("customer", "mechanic");
+        var other = await factory.CreateRepairAsync("customer", "mechanic2");
+        await factory.WithDbAsync(ctx => ctx.Repairs.Where(r => r.Id == other.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.VehicleId, own.VehicleId)));
+        var url = $"/vehicle/details/{own.VehicleId}";
+
+        var mechanic = await (await (await factory.AsMechanic()).GetAsync(url)).HtmlAsync();
+        var admin = await (await (await factory.AsAdmin()).GetAsync(url)).HtmlAsync();
+
+        Assert.Contains($">#{own.Id}</a>", mechanic);
+        Assert.DoesNotContain($">#{other.Id}<", mechanic);
+        Assert.Contains($">#{other.Id}</a>", admin);
+    }
+
+    [Fact]
     public async Task Details_UnknownVehicle_Returns404()
     {
         var response = await (await factory.AsAdmin()).GetAsync("/vehicle/details/999999");

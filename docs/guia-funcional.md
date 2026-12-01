@@ -30,7 +30,7 @@ La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Si
 - Consulta todos los vehículos del taller y puede crearlos, editarlos y eliminarlos.
 - Gestiona el catálogo de recambios.
 - Ve solo las reparaciones que tiene asignadas.
-- Abre reparaciones, que quedan asignadas a su cuenta con una tarifa de 45 €/h.
+- Abre reparaciones, que quedan asignadas a su cuenta con una tarifa de 45 €/h. Solo se puede asignar una reparación a una cuenta con rol `Mechanic`.
 - Edita, cambia de estado y añade o quita piezas en sus reparaciones mientras no estén cerradas.
 
 ### Customer
@@ -54,6 +54,35 @@ La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Si
 - Verificación en dos pasos (2FA TOTP).
 - Contraseña de al menos 8 caracteres, con un dígito y un carácter no alfanumérico.
 - Bloqueo de la cuenta durante 15 minutos tras 5 intentos de acceso fallidos.
+
+## Inicio según el perfil
+
+Sin sesión se muestra la portada pública con las cifras del taller, sus servicios y el horario. Con sesión, la página de inicio cambia según el rol. Las cifras a cero se muestran atenuadas.
+
+### Admin
+
+- **Cifras:** reparaciones abiertas, listas para entregar, con retraso y recambios con stock bajo.
+- **Pendientes de entregar:** desde cuándo esperan, **Avisar** al propietario (teléfono si la cuenta lo tiene; si no, correo) y **Marcar entregada**.
+- **Reparaciones abiertas:** señala los vehículos que tienen más de una.
+- **Resumen:** recambios por reponer, carga por mecánico y gráfico de reparaciones por estado.
+
+### Mechanic
+
+- **Cifras:** sus reparaciones pendientes, en progreso y esperando recambios, y recambios con stock bajo.
+- **Siguiente trabajo:** su reparación pendiente más antigua, con el botón **Empezar**.
+- **Cambios de estado desde la lista:** Empezar, Esperando recambios, Terminar y Reanudar. Si faltan las horas de mano de obra, en lugar de Terminar aparece **Apuntar horas**.
+- **Recambios de sus reparaciones:** las piezas ya asignadas a sus reparaciones abiertas y las existencias que quedan.
+
+### Customer y cuentas con vehículos
+
+- Aviso cuando hay una reparación lista para recoger.
+- Una tarjeta por vehículo con el seguimiento de cada reparación sin entregar: Pendiente → En progreso → (Esperando recambios) → Lista para recoger. Si no hay ninguna, muestra la última terminada.
+
+### Cuentas sin vehículos
+
+Cómo contactar con el taller (teléfono, WhatsApp y mapa, según la [configuración](configuracion.md)), los tres pasos para empezar y el horario con el día de hoy y si está abierto.
+
+Cada tabla muestra como máximo cinco reparaciones, empezando por las que llevan más tiempo. Una reparación está **con retraso** si lleva abierta más días que `Dashboard:DiasRetraso`.
 
 ## Permisos por perfil
 
@@ -86,17 +115,17 @@ El detalle de un recambio muestra solo las reparaciones que la cuenta puede ver.
 stateDiagram-v2
     [*] --> Pendiente: Crear
     Pendiente --> EnProgreso: Iniciar
-    EnProgreso --> EsperandoRepuestos: Esperando recambios
-    EsperandoRepuestos --> EnProgreso: Retomar
-    EnProgreso --> Completada: Completar (con horas)
-    Completada --> Entregada: Entregar (solo Admin)
+    EnProgreso --> EsperandoRecambios: Esperando recambios
+    EsperandoRecambios --> EnProgreso: Retomar
+    EnProgreso --> ListaParaEntregar: Completar (con horas)
+    ListaParaEntregar --> Entregada: Entregar (solo Admin)
     Entregada --> [*]
 ```
 
 - Toda reparación nueva empieza como **Pendiente**.
 - El estado solo cambia con los botones del detalle. El formulario no permite editarlo.
 - Para completar hay que haber apuntado horas de mano de obra. Se registra la fecha de cierre.
-- **Completada** y **Entregada** son estados cerrados. No hay forma de reabrir una reparación.
+- **Lista para entregar** (el cliente lee «Lista para recoger») y **Entregada** son estados cerrados. No hay forma de reabrir una reparación.
 
 ## Reglas de negocio
 
@@ -105,8 +134,10 @@ stateDiagram-v2
 - Al añadir una pieza a una reparación, el stock del recambio baja en la cantidad indicada.
 - Si no hay stock suficiente, la aplicación muestra un aviso y no guarda la pieza.
 - Al editar la cantidad o cambiar el recambio de una línea, el stock se recalcula.
-- Al eliminar una línea o una reparación, las unidades vuelven al almacén, también si la reparación estaba cerrada.
+- Al eliminar una línea, las unidades vuelven al almacén, también si la reparación estaba cerrada.
+- Al eliminar una reparación abierta, sus piezas vuelven al almacén. Si estaba completada o entregada, no vuelven.
 - La cantidad por línea debe estar entre 1 y 1000.
+- Si dos personas modifican a la vez el mismo recambio o el estado de la misma reparación, el segundo guardado se rechaza con un aviso y hay que repetirlo.
 - El listado de recambios resalta con **Stock bajo** los que tienen un stock igual o inferior al mínimo.
 
 ### Reparaciones cerradas
@@ -119,6 +150,7 @@ stateDiagram-v2
 - Cada línea de reparación guarda el precio unitario del momento en que se añade la pieza.
 - Un cambio posterior del precio en el catálogo no modifica las reparaciones ya registradas.
 - Solo un administrador puede cambiar a mano el precio de una línea.
+- Si un mecánico cambia el recambio de una línea, la línea toma el precio actual del nuevo recambio.
 
 ### Coste de la reparación
 
@@ -160,7 +192,8 @@ Los valores están en [Modelo de datos](diagrama-er.md#valores-de-los-enums).
 
 - El estado **Entregada** no guarda la fecha de entrega.
 - Abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
+- El formulario de un recambio sobrescribe el stock con el valor que se ve en pantalla, aunque haya cambiado mientras se editaba.
 - El filtro `/SpareParts?lowStock=true` funciona, pero ninguna pantalla enlaza a él.
 - La portada menciona presupuesto y registro de reparaciones con prioridad por parte del cliente; la aplicación no ofrece ninguna de las dos cosas.
 
-La lista completa de errores abiertos está en el [planning](planning.md).
+La lista de errores abiertos está en la [planificación](planning.md).

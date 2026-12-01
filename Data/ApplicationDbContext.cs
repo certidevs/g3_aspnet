@@ -52,6 +52,9 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Repair>(entity =>
         {
+            // Dos cambios de estado simultáneos no se pisan: el segundo falla al guardar.
+            entity.Property(repair => repair.Status).IsConcurrencyToken();
+
             // Repair -> Vehicle: Restrict, las reparaciones son historial y no se pierden al borrar el vehículo.
             entity.HasOne(repair => repair.Vehicle)
                   .WithMany(v => v.Repairs)
@@ -81,6 +84,12 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                   .HasForeignKey(part => part.SparePartId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
+
+        // El stock se lee, se calcula y se escribe: si cambia entretanto, el guardado falla en
+        // lugar de sobrescribir el movimiento de otra petición.
+        modelBuilder.Entity<SparePart>()
+            .Property(sparePart => sparePart.Stock)
+            .IsConcurrencyToken();
 
         // La referencia del fabricante identifica el recambio: no se repite.
         modelBuilder.Entity<SparePart>()

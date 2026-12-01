@@ -49,7 +49,12 @@
 
 @if (Model.Repairs.Count == 0)
 {
-    <div class="alert alert-info" role="status">Este vehículo todavía no tiene reparaciones.</div>
+    var onlyAssigned = !User.IsInRole(RoleNames.Admin) && User.IsInRole(RoleNames.Mechanic);
+    <div class="alert alert-info" role="status">
+        @(onlyAssigned
+            ? "No tienes reparaciones asignadas de este vehículo."
+            : "Este vehículo todavía no tiene reparaciones.")
+    </div>
 }
 else
 {
@@ -60,10 +65,10 @@ else
                 <tr>
                     <th scope="col">Reparación</th>
                     <th scope="col">Fecha de apertura</th>
-                    <th scope="col">Descripción</th>
-                    <th scope="col">Tipo</th>
+                    <th class="d-none d-md-table-cell" scope="col">Descripción</th>
+                    <th class="d-none d-md-table-cell" scope="col">Tipo</th>
                     <th scope="col">Estado</th>
-                    <th scope="col">Mecánico</th>
+                    <th class="d-none d-md-table-cell" scope="col">Mecánico</th>
                 </tr>
             </thead>
             <tbody>
@@ -72,10 +77,10 @@ else
                     <tr>
                         <td><a asp-controller="Repairs" asp-action="Details" asp-route-id="@repair.Id">#@repair.Id</a></td>
                         <td>@repair.OpenedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
-                        <td>@repair.Description</td>
-                        <td>@Html.DisplayFor(m => repair.RepairType)</td>
-                        <td><span class="badge text-bg-secondary">@Html.DisplayFor(m => repair.Status)</span></td>
-                        <td>@(repair.Mechanic.DisplayName ?? repair.Mechanic.UserName)</td>
+                        <td class="d-none d-md-table-cell">@repair.Description</td>
+                        <td class="d-none d-md-table-cell">@Html.DisplayFor(m => repair.RepairType)</td>
+                        <td><partial name="_StatusBadge" model="repair.Status" /></td>
+                        <td class="d-none d-md-table-cell">@(repair.Mechanic.DisplayName ?? repair.Mechanic.UserName)</td>
                     </tr>
                 }
             </tbody>

@@ -19,7 +19,7 @@ public sealed class SparePartFormViewModel
 
     [StringLength(50, ErrorMessage = "La marca no puede superar los 50 caracteres.")]
     [Display(Name = "Marca")]
-    public string Brand { get; set; } = string.Empty;
+    public string? Brand { get; set; }
 
     [Range(0, 100000, ErrorMessage = "El precio debe estar entre 0 y 100000.")]
     [Display(Name = "Precio unitario (€)")]

@@ -1,0 +1,63 @@
+@using G3AspNet.Services
+@using Microsoft.Extensions.Options
+@inject IOptionsSnapshot<WorkshopOptions> Workshop
+@{
+    var workshop = Workshop.Value;
+    var contacts = new[]
+        {
+            (Url: workshop.PhoneLink, Text: $"Llamar al {workshop.Telefono}", Icon: "fa-solid fa-phone", NewTab: false),
+            (Url: workshop.WhatsAppLink, Text: "Escribir por WhatsApp", Icon: "fa-brands fa-whatsapp", NewTab: true),
+            (Url: workshop.MapLink, Text: "Cómo llegar", Icon: "fa-solid fa-location-dot", NewTab: true)
+        }
+        .Where(contact => contact.Url is not null)
+        .ToList();
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="card card-outline card-primary mb-4" aria-labelledby="alta-titulo">
+            <div class="card-header">
+                <h2 class="card-title h6" id="alta-titulo">Todavía no tienes vehículos en el taller</h2>
+            </div>
+            <div class="card-body">
+                <ol class="pasos-alta">
+                    <li>Ven al taller con tu coche.</li>
+                    <li>Te asociamos el vehículo.</li>
+                    <li>Sigue tu reparación desde aquí.</li>
+                </ol>
+                @if (workshop.Direccion.Trim().Length > 0)
+                {
+                    <p class="mb-3"><i class="fa-solid fa-location-dot me-2" aria-hidden="true"></i>@workshop.Direccion</p>
+                }
+                @if (contacts.Count > 0)
+                {
+                    <div class="d-flex flex-column flex-sm-row flex-wrap gap-2" aria-label="Contactar con el taller" role="group">
+                        @for (var index = 0; index < contacts.Count; index++)
+                        {
+                            var contact = contacts[index];
+                            @* El primer medio disponible es la acción principal. *@
+                            <a class="btn btn-lg @(index == 0 ? "btn-primary" : "btn-outline-secondary")" href="@contact.Url"
+                               target="@(contact.NewTab ? "_blank" : null)" rel="@(contact.NewTab ? "noopener" : null)">
+                                <i class="@contact.Icon me-2" aria-hidden="true"></i>@contact.Text
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="card-footer d-flex flex-wrap justify-content-end gap-3">
+                <a asp-controller="SpareParts" asp-action="Index">Ver recambios</a>
+                <a asp-controller="Profile" asp-action="Index">Mi perfil</a>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card card-outline card-primary mb-4" aria-labelledby="horario-titulo">
+            <div class="card-header">
+                <h2 class="card-title h6" id="horario-titulo">Horario del taller</h2>
+            </div>
+            <div class="card-body">
+                <partial name="_Schedule" />
+            </div>
+        </section>
+    </div>
+</div>

@@ -165,9 +165,9 @@ Los enums se guardan como entero, en el orden indicado a partir de 0. No hay con
 |---|---|
 | `Pending` | Pendiente |
 | `InProgress` | En progreso |
-| `WaitingParts` | Esperando repuestos |
-| `Completed` | Completado |
-| `Delivered` | Entregado |
+| `WaitingParts` | Esperando recambios |
+| `Completed` | Lista para entregar («Lista para recoger» para el cliente) |
+| `Delivered` | Entregada |
 
 ### Repair.RepairType
 

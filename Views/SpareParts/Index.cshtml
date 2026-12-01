@@ -38,12 +38,12 @@ else
             <caption class="visually-hidden">Listado de recambios</caption>
             <thead class="table-light">
                 <tr>
-                    <th scope="col">Referencia</th>
+                    <th class="d-none d-md-table-cell" scope="col">Referencia</th>
                     <th scope="col">Nombre</th>
-                    <th scope="col">Marca</th>
-                    <th scope="col">Precio unitario</th>
+                    <th class="d-none d-md-table-cell" scope="col">Marca</th>
+                    <th class="d-none d-md-table-cell" scope="col">Precio unitario</th>
                     <th scope="col">Stock</th>
-                    <th scope="col">Stock mínimo</th>
+                    <th class="d-none d-md-table-cell" scope="col">Stock mínimo</th>
                     <th scope="col" class="text-end">Acciones</th>
                 </tr>
             </thead>
@@ -52,17 +52,17 @@ else
                 {
                     var isLowStock = item.Stock <= item.MinStock; 
                     <tr class="@(isLowStock ? "table-danger" : "")"> 
-                        <td>@item.Reference</td>
+                        <td class="d-none d-md-table-cell">@item.Reference</td>
                         <td class="fw-semibold">@item.Name</td>
-                        <td>@item.Brand</td>
-                        <td>@item.UnitPrice.ToString("N2")&nbsp;€</td>
+                        <td class="d-none d-md-table-cell">@item.Brand</td>
+                        <td class="d-none d-md-table-cell">@item.UnitPrice.ToString("N2")&nbsp;€</td>
                         <td>@item.Stock
                             @if (isLowStock)
                             {
                                 <span class="badge text-bg-danger ms-1">Stock bajo</span>
                             }
                         </td>
-                        <td>@item.MinStock</td>
+                        <td class="d-none d-md-table-cell">@item.MinStock</td>
                         <td class="text-end text-nowrap">
                             @* cambio de aquí
                             <div class="btn-group">
@@ -70,9 +70,9 @@ else
                                    aria-label="Ver recambio @item.Name">Ver</a>
                                 @if (isStaff)
                                 {
-                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id"
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id"
                                        aria-label="Editar recambio @item.Name">Editar</a>
-                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-none d-md-inline"
                                           onsubmit="return confirm('¿Eliminar este recambio?');">
                                         <button type="submit" class="btn btn-sm btn-outline-danger"
                                                 aria-label="Eliminar recambio @item.Name">Eliminar</button>

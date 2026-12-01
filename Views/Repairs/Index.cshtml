@@ -28,13 +28,13 @@ else
             <caption class="visually-hidden">Listado de reparaciones</caption>
             <thead class="table-light">
                 <tr>
-                    <th scope="col">Reparación</th>
+                    <th class="d-none d-md-table-cell" scope="col">Reparación</th>
                     <th scope="col">Vehículo</th>
-                    <th scope="col">Mecánico</th>
-                    <th scope="col">Descripción</th>
-                    <th scope="col">Tipo</th>
+                    <th class="d-none d-md-table-cell" scope="col">Mecánico</th>
+                    <th class="d-none d-lg-table-cell" scope="col">Descripción</th>
+                    <th class="d-none d-lg-table-cell" scope="col">Tipo</th>
                     <th scope="col">Estado</th>
-                    <th scope="col">Apertura</th>
+                    <th class="d-none d-lg-table-cell" scope="col">Apertura</th>
                     <th scope="col" class="text-end">Acciones</th>
                 </tr>
             </thead>
@@ -43,24 +43,24 @@ else
                 {
                     var canEditRow = isAdmin || (User.IsInRole(RoleNames.Mechanic) && item.Status is not (RepairStatus.Completed or RepairStatus.Delivered));
                     <tr>
-                        <td>#@item.Id</td>
+                        <td class="d-none d-md-table-cell">#@item.Id</td>
                         <td>@item.Vehicle.LicensePlate</td>
-                        <td>@(item.Mechanic.DisplayName ?? item.Mechanic.UserName)</td>
-                        <td>@item.Description</td>
-                        <td>@Html.DisplayFor(modelItem => item.RepairType)</td>
-                        <td><span class="badge text-bg-secondary">@Html.DisplayFor(modelItem => item.Status)</span></td>
-                        <td>@item.OpenedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td class="d-none d-md-table-cell">@(item.Mechanic.DisplayName ?? item.Mechanic.UserName)</td>
+                        <td class="d-none d-lg-table-cell">@item.Description</td>
+                        <td class="d-none d-lg-table-cell">@Html.DisplayFor(modelItem => item.RepairType)</td>
+                        <td><partial name="_StatusBadge" model="item.Status" /></td>
+                        <td class="d-none d-lg-table-cell">@item.OpenedAt.ToLocalTime().ToString("dd/MM/yyyy")</td>
                         <td class="text-end text-nowrap">
                             <div class="btn-group" role="group">
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
                                    aria-label="Ver reparación @item.Id">Ver</a>
                                 @if (canEditRow)
                                 {
-                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar reparación @item.Id">Editar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar reparación @item.Id">Editar</a>
                                 }
                                 @if (isAdmin)
                                 {
-                                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id" aria-label="Eliminar reparación @item.Id">Eliminar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id" aria-label="Eliminar reparación @item.Id">Eliminar</a>
                                 }
                             </div>
                         </td>

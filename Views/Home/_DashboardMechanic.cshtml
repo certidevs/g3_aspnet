@@ -1,0 +1,31 @@
+@using G3AspNet.Models.Enum
+@using G3AspNet.Utilities
+@using G3AspNet.ViewModels.Home
+@model MechanicDashboard
+@{
+    var repairs = Url.Action("Index", "Repairs");
+    var pending = RepairStatus.Pending.PluralLabel();
+    var inProgress = RepairStatus.InProgress.PluralLabel();
+    var waiting = RepairStatus.WaitingParts.PluralLabel();
+}
+
+<section class="row g-3 mb-3" aria-label="Resumen">
+    <partial name="_SmallBox" model='new SmallBox(pending, Model.PendingCount, "fa-clock", "neutro", repairs)' />
+    <partial name="_SmallBox" model='new SmallBox(inProgress, Model.InProgressCount, "fa-screwdriver-wrench", "abierta", repairs)' />
+    <partial name="_SmallBox" model='new SmallBox(waiting, Model.WaitingCount, "fa-hourglass-half", "espera", repairs)' />
+    <partial name="_SmallBox" model='new SmallBox("Recambios con stock bajo", Model.LowStockCount, "fa-triangle-exclamation", "alerta", Url.Action("Index", "SpareParts", new { lowStock = true }))' />
+</section>
+
+@if (Model.NextJob is not null)
+{
+    <partial name="_NextJobCard" model="Model.NextJob" />
+}
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <partial name="_MechanicTable" model='new RepairTable("reparaciones-abiertas", "Tus reparaciones abiertas", "No tienes reparaciones abiertas.", Model.Open)' />
+    </div>
+    <div class="col-xl-4">
+        <partial name="_AssignedPartsCard" model="Model.Parts" />
+    </div>
+</div>

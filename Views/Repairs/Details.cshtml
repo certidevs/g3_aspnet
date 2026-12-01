@@ -8,10 +8,11 @@
     var canAddWork = ViewBag.CanAddWork as bool? ?? false;
     var isAdmin = User.IsInRole(RoleNames.Admin);
     var isStaff = isAdmin || User.IsInRole(RoleNames.Mechanic);
-    var canStart = canEdit && (Model.Status == RepairStatus.Pending || Model.Status == RepairStatus.WaitingParts);
-    var canComplete = canEdit && Model.Status == RepairStatus.InProgress;
-    var canDeliver = isAdmin && Model.Status == RepairStatus.Completed;
-    var hasActions = canStart || canComplete || canDeliver || canEdit || canDelete || Model.IsClosed;
+    var canStart = canEdit && Model.Status.CanMoveTo(RepairStatus.InProgress);
+    var canWait = canEdit && Model.Status.CanMoveTo(RepairStatus.WaitingParts);
+    var canComplete = canEdit && Model.Status.CanMoveTo(RepairStatus.Completed);
+    var canDeliver = isAdmin && Model.Status.CanMoveTo(RepairStatus.Delivered);
+    var hasActions = canStart || canWait || canComplete || canDeliver || canEdit || canDelete || Model.IsClosed;
 }
 
 
@@ -23,7 +24,7 @@
 
 @if (Model.Status == RepairStatus.Completed && !isStaff)
 {
-    <div class="alert alert-success">Tu vehículo está listo. Pasa a recogerlo por el taller.</div>
+    <div class="alert alert-listo" role="status">Tu vehículo está listo. Pasa a recogerlo por el taller.</div>
 }
 
 <div class="card mb-4">
@@ -43,7 +44,7 @@
             <dd class="col-sm-9">@Html.DisplayFor(m => m.RepairType)</dd>
 
             <dt class="col-sm-3">Estado</dt>
-            <dd class="col-sm-9"><span class="badge text-bg-secondary">@Html.DisplayFor(m => m.Status)</span></dd>
+            <dd class="col-sm-9"><partial name="_StatusBadge" model="Model.Status" /></dd>
 
             <dt class="col-sm-3">Descripción</dt>
             <dd class="col-sm-9">@Model.Description</dd>
@@ -54,6 +55,18 @@
             <dt class="col-sm-3">Fecha de cierre</dt>
             <dd class="col-sm-9">@(Model.CompletedAt is null ? "Todavía abierta" :
                 Model.CompletedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))</dd>
+
+            <dt class="col-sm-3">Fecha de entrega</dt>
+            <dd class="col-sm-9">
+                @if (Model.DeliveredAt is { } deliveredAt)
+                {
+                    @deliveredAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                }
+                else
+                {
+                    <span class="text-secondary">—</span>
+                }
+            </dd>
 
             <dt class="col-sm-3">Kilometraje a la entrada</dt>
             <dd class="col-sm-9">@Model.MileageAtEntry.ToString("N0") km</dd>
@@ -78,6 +91,9 @@
     {
         <form id="form-complete" asp-action="Complete" asp-route-id="@Model.Id" method="post"
               onsubmit="return confirm('¿Completar la reparación? Después solo un administrador podrá modificarla.');"></form>
+    }
+    @if (canWait)
+    {
         <form id="form-wait" asp-action="WaitForParts" asp-route-id="@Model.Id" method="post"></form>
     }
     @if (canDeliver)
@@ -97,6 +113,9 @@
             @if (canComplete)
             {
                 <button type="submit" form="form-complete" class="btn btn-primary">Completar reparación</button>
+            }
+            @if (canWait)
+            {
                 <button type="submit" form="form-wait" class="btn btn-secondary">Esperando recambios</button>
             }
             @if (canDeliver)
@@ -134,8 +153,8 @@
                         <tr>
                             <th scope="col">Recambio</th>
                             <th scope="col">Cantidad</th>
-                            <th scope="col">Precio unitario</th>
-                            <th scope="col">Subtotal</th>
+                            <th class="d-none d-md-table-cell" scope="col">Precio unitario</th>
+                            <th class="d-none d-sm-table-cell" scope="col">Subtotal</th>
                             <th scope="col" class="text-end">Acciones</th>
                         </tr>
                     </thead>
@@ -149,15 +168,15 @@
                                     <span class="text-secondary small">(@part.SparePart.Brand)</span>
                                 </td>
                                 <td>@part.Quantity</td>
-                                <td>@part.UnitPrice.ToString("N2")&nbsp;€</td>
-                                <td>@((part.Quantity * part.UnitPrice).ToString("N2"))&nbsp;€</td>
+                                <td class="d-none d-md-table-cell">@part.UnitPrice.ToString("N2")&nbsp;€</td>
+                                <td class="d-none d-sm-table-cell">@((part.Quantity * part.UnitPrice).ToString("N2"))&nbsp;€</td>
                                 <td class="text-end text-nowrap">
-                                    <div class="d-inline-flex gap-1">
+                                    <div class="d-inline-flex flex-column flex-sm-row align-items-end align-items-sm-center gap-1">
                                         <a class="btn btn-sm btn-outline-primary" asp-controller="RepairParts"
                                            asp-action="Details" asp-route-id="@part.Id">Ver</a>
                                         @if (canAddWork)
                                         {
-                                            <form asp-action="RemovePart" asp-route-id="@Model.Id" method="post" class="d-inline"
+                                            <form asp-action="RemovePart" asp-route-id="@Model.Id" method="post" class="d-flex flex-column flex-sm-row align-items-end align-items-sm-center gap-1"
                                                   onsubmit="return confirm('¿Quitar esta pieza de la reparación y devolver las unidades al stock?');">
                                                 <input type="hidden" name="repairPartId" value="@part.Id" />
                                                 @if (Model.IsClosed)

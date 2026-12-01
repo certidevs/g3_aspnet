@@ -460,6 +460,47 @@ public sealed class RepairWorkflowTests : IClassFixture<AppFactory>
         Assert.Equal(10, (await factory.GetSparePartAsync(part.Id)).Stock);
     }
 
+    [Theory]
+    [InlineData(RepairStatus.Completed)]
+    [InlineData(RepairStatus.Delivered)]
+    public async Task Admin_DeletesClosedRepair_AndMountedPartsStayOutOfStock(RepairStatus status)
+    {
+        var part = await factory.CreateSparePartAsync(stock: 10);
+        var repair = await factory.CreateRepairAsync("customer", "mechanic", status);
+        await factory.AddPartAsync(repair.Id, part.Id, 4);
+        var admin = await factory.AsAdmin();
+
+        (await admin.PostForm($"/repairs/delete/{repair.Id}", new() { ["confirmClosed"] = "true" }))
+            .AssertRedirectTo("/Repairs");
+
+        Assert.False(await factory.WithDbAsync(ctx => ctx.Repairs.AnyAsync(r => r.Id == repair.Id)));
+        Assert.Equal(6, (await factory.GetSparePartAsync(part.Id)).Stock);
+    }
+
+    [Fact]
+    public async Task Create_AdminCannotAssignACustomerAsMechanic()
+    {
+        var vehicle = await factory.CreateVehicleAsync("customer");
+        var form = await RepairFormAsync(vehicle.Id, "customer");
+
+        var response = await (await factory.AsAdmin()).PostForm("/repairs/create", form);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(await factory.WithDbAsync(ctx => ctx.Repairs.AnyAsync(r => r.VehicleId == vehicle.Id)));
+    }
+
+    [Fact]
+    public async Task Edit_AdminCannotAssignACustomerAsMechanic()
+    {
+        var repair = await factory.CreateRepairAsync("customer", "mechanic");
+        var form = await RepairFormAsync(repair.VehicleId, "customer", repair.Id);
+
+        var response = await (await factory.AsAdmin()).PostForm($"/repairs/edit/{repair.Id}", form);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(await factory.UserIdAsync("mechanic"), (await factory.GetRepairAsync(repair.Id)).MechanicId);
+    }
+
     [Fact]
     public async Task OnlyAdmin_CanDeleteRepairs()
     {
