@@ -1,0 +1,76 @@
+# Despliegue de G3AspNet en Google Cloud Run (Gen2) con Cloud SQL PostgreSQL y Cloud Storage.
+# Uso:
+#   gcloud builds submit --config cloudbuild.yaml .
+#
+# Requisitos previos: ejecutar una sola vez ./scripts/gcp-setup.sh
+
+substitutions:
+  _REGION: europe-southwest1
+  _SERVICE: g3-aspnet
+  _AR_REPO: g3-aspnet
+  _CLOUDSQL_INSTANCE: g3-aspnet-pg
+  _DB_SECRET: g3-aspnet-db-connection
+  _RUNTIME_SA: g3-aspnet-run
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    env:
+      - DOCKER_BUILDKIT=1
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        IMAGE="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}"
+        docker pull "$${IMAGE}:latest" || true
+        docker build \
+          --pull \
+          --cache-from "$${IMAGE}:latest" \
+          -t "$${IMAGE}:${BUILD_ID}" \
+          -t "$${IMAGE}:latest" \
+          .
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        IMAGE="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}"
+        docker push "$${IMAGE}:${BUILD_ID}"
+        docker push "$${IMAGE}:latest"
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    args:
+      - gcloud
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${BUILD_ID}
+      - --region=${_REGION}
+      - --platform=managed
+      - --execution-environment=gen2
+      - --service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com
+      - --add-cloudsql-instances=${PROJECT_ID}:${_REGION}:${_CLOUDSQL_INSTANCE}
+      - --add-volume=name=avatars,type=cloud-storage,bucket=${PROJECT_ID}-g3-avatars
+      - --add-volume-mount=volume=avatars,mount-path=/app/wwwroot/uploads/avatars
+      - --set-secrets=ConnectionStrings__DefaultConnection=${_DB_SECRET}:latest
+      - --set-env-vars=Database__Provider=PostgreSQL,ASPNETCORE_FORWARDEDHEADERS_ENABLED=true,TZ=Europe/Madrid,Database__RecreateOnStartup=false,SeedData__Enabled=false
+      - --port=8080
+      - --cpu=1
+      - --memory=512Mi
+      - --min-instances=0
+      - --max-instances=3
+      - --concurrency=80
+      - --timeout=60
+      - --allow-unauthenticated
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${BUILD_ID}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:latest
