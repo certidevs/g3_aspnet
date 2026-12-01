@@ -23,7 +23,7 @@
     <partial name="_SmallBox" model='new SmallBox("Mis vehículos", Model.Vehicles.Count, "fa-car-side", "neutro", Url.Action("Index", "Vehicle"))' />
     <partial name="_SmallBox" model='new SmallBox("En el taller", Model.OpenCount, "fa-gears", "abierta", "#mis-vehiculos")' />
     <partial name="_SmallBox" model='new SmallBox(ready, Model.ReadyCount, "fa-circle-check", "lista", readyVehicle is null ? null : $"#vehiculo-{readyVehicle.Vehicle.Id}")' />
-    <partial name="_SmallBox" model='new SmallBox(delivered, Model.DeliveredCount, "fa-clipboard-check", "oscuro", Url.Action("Index", "Repairs"))' />
+    <partial name="_SmallBox" model='new SmallBox(delivered, Model.DeliveredCount, "fa-clipboard-check", "oscuro", Url.Action("Index", "Repairs", new { status = RepairStatus.Delivered }))' />
 </section>
 
 <section class="mb-4" id="mis-vehiculos" aria-labelledby="mis-vehiculos-titulo">

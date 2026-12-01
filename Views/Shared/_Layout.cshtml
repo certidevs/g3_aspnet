@@ -1,5 +1,6 @@
 ﻿@inject UserManager<ApplicationUser> UserManager
 @inject ImageStorage ImageStorage
+@inject WorkshopClock Clock
 @{
     var currentUser = User.Identity?.IsAuthenticated == true
         ? await UserManager.GetUserAsync(User)
@@ -140,8 +141,33 @@
         @RenderBody()
     </main>
 
-    <footer class="border-top py-3 text-secondary">
-        <div class="container">TALLER .NET · Curso ASP.NET Core · .NET 10 · EF Core · SQLite</div>
+    <footer class="border-top">
+        <!-- La clase navbar da al pie los mismos colores que la barra superior, en los dos temas. -->
+        <div class="navbar bg-body-tertiary">
+            <div class="container flex-column flex-md-row gap-3">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold me-0" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/logo-net-header.png" alt="" class="taller-logo taller-logo-light img-fluid" style="max-width: 150px;" />
+                    <img src="~/images/logo-net-header-dark.png" alt="" class="taller-logo taller-logo-dark img-fluid" style="max-width: 150px;" />
+                    <span>TALLER .NET</span>
+                </a>
+                <nav aria-label="Navegación del pie">
+                    <ul class="navbar-nav flex-row flex-wrap justify-content-center column-gap-2">
+                        <li class="nav-item"><a class='@NavClass("Home")' asp-controller="Home" asp-action="Index">Inicio</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class='@NavClass("Repairs")' asp-controller="Repairs" asp-action="Index">Reparaciones</a></li>
+                            <li class="nav-item"><a class='@NavClass("SpareParts")' asp-controller="SpareParts" asp-action="Index">Recambios</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Crear cuenta</a></li>
+                        }
+                    </ul>
+                </nav>
+                <span class="navbar-text small">© @Clock.Now.Year TALLER .NET</span>
+            </div>
+        </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

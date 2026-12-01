@@ -50,6 +50,7 @@ La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Si
 ### Todos los perfiles
 
 - Cambio de tema claro u oscuro, con la preferencia guardada en el navegador.
+- Pie de página con el mismo estilo que la barra superior y enlaces según haya sesión o no.
 - Edición de perfil (nombre visible, email y avatar) y cambio de contraseña.
 - Verificación en dos pasos (2FA TOTP).
 - Contraseña de al menos 8 caracteres, con un dígito y un carácter no alfanumérico.
@@ -82,7 +83,7 @@ Sin sesión se muestra la portada pública con las cifras del taller, sus servic
 
 Cómo contactar con el taller (teléfono, WhatsApp y mapa, según la [configuración](configuracion.md)), los tres pasos para empezar y el horario con el día de hoy y si está abierto.
 
-Cada tabla muestra como máximo cinco reparaciones, empezando por las que llevan más tiempo. Una reparación está **con retraso** si lleva abierta más días que `Dashboard:DiasRetraso`.
+Cada tabla muestra como máximo cinco reparaciones, empezando por las que llevan más tiempo; su enlace inferior y los **Ver más** de las cifras de reparaciones abren el listado filtrado (abiertas o por estado). La cifra **En el taller ahora** de la portada cuenta todas las reparaciones abiertas. Una reparación está **con retraso** si lleva abierta más días que `Dashboard:DiasRetraso`.
 
 ## Permisos por perfil
 
@@ -125,6 +126,7 @@ stateDiagram-v2
 - Toda reparación nueva empieza como **Pendiente**.
 - El estado solo cambia con los botones del detalle. El formulario no permite editarlo.
 - Para completar hay que haber apuntado horas de mano de obra. Se registra la fecha de cierre.
+- Al entregar se registra la fecha de entrega, que se muestra en el detalle de la reparación.
 - **Lista para entregar** (el cliente lee «Lista para recoger») y **Entregada** son estados cerrados. No hay forma de reabrir una reparación.
 
 ## Reglas de negocio
@@ -138,7 +140,8 @@ stateDiagram-v2
 - Al eliminar una reparación abierta, sus piezas vuelven al almacén. Si estaba completada o entregada, no vuelven.
 - La cantidad por línea debe estar entre 1 y 1000.
 - Si dos personas modifican a la vez el mismo recambio o el estado de la misma reparación, el segundo guardado se rechaza con un aviso y hay que repetirlo.
-- El listado de recambios resalta con **Stock bajo** los que tienen un stock igual o inferior al mínimo.
+- El listado de recambios resalta con **Stock bajo** los que tienen un stock igual o inferior al mínimo, y el botón del mismo nombre muestra solo esos.
+- `Admin` y `Mechanic` pueden sumar unidades a un recambio desde el listado con **Reponer**.
 
 ### Reparaciones cerradas
 
@@ -190,10 +193,10 @@ Los valores están en [Modelo de datos](diagrama-er.md#valores-de-los-enums).
 
 ## Limitaciones conocidas
 
-- El estado **Entregada** no guarda la fecha de entrega.
+- El historial de reparaciones del vehículo no muestra la fecha de entrega.
 - Abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
 - El formulario de un recambio sobrescribe el stock con el valor que se ve en pantalla, aunque haya cambiado mientras se editaba.
-- El filtro `/SpareParts?lowStock=true` funciona, pero ninguna pantalla enlaza a él.
+- Reponer stock no guarda un historial de entradas.
 - La portada menciona presupuesto y registro de reparaciones con prioridad por parte del cliente; la aplicación no ofrece ninguna de las dos cosas.
 
 La lista de errores abiertos está en la [planificación](planning.md).

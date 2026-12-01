@@ -199,8 +199,7 @@ public sealed class DashboardService(
         byStatus.GetValueOrDefault(RepairStatus.InProgress) +
         byStatus.GetValueOrDefault(RepairStatus.WaitingParts);
 
-    private IQueryable<Repair> OpenQuery(ClaimsPrincipal principal) => VisibleRepairs(principal)
-        .Where(repair => repair.Status != RepairStatus.Completed && repair.Status != RepairStatus.Delivered);
+    private IQueryable<Repair> OpenQuery(ClaimsPrincipal principal) => VisibleRepairs(principal).OnlyOpen();
 
     // Primero lo que lleva más tiempo esperando.
     private IQueryable<Repair> ReadyQuery(ClaimsPrincipal principal) => VisibleRepairs(principal)

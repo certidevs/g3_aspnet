@@ -241,6 +241,78 @@ public sealed class HomeDashboardTests : IDisposable
         Assert.Equal(ids.Take(5), LinkedRepairs(html));
     }
 
+    [Fact]
+    public async Task PublicPage_CountsEveryOpenRepairAsInTheWorkshop()
+    {
+        await ClearRepairsAsync();
+        await factory.CreateRepairAsync("customer", "mechanic");
+        await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.InProgress);
+        await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.WaitingParts);
+        await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Completed, 1m);
+
+        var html = await HomeAsync(Task.FromResult(factory.CreateAnonymousClient()));
+
+        Assert.Matches(@"<strong>3</strong>\s*<span>En el taller ahora</span>", html);
+    }
+
+    [Fact]
+    public async Task RepairList_FiltersWithinWhatTheAccountCanSee()
+    {
+        await ClearRepairsAsync();
+        var own = await factory.CreateRepairAsync("customer", "mechanic");
+        var ready = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Completed, 1m);
+        var other = await factory.CreateRepairAsync("customer2", "mechanic2");
+        var mechanic = await factory.AsMechanic();
+
+        async Task<List<int>> ListedAsync(HttpClient client, string url) =>
+            LinkedRepairs(await (await client.GetAsync(url)).HtmlAsync());
+
+        Assert.Equal(new[] { own.Id }, await ListedAsync(mechanic, "/Repairs?open=true"));
+        Assert.Equal(new[] { ready.Id }, await ListedAsync(mechanic, "/Repairs?status=Completed"));
+        Assert.Equal(new[] { own.Id, ready.Id }.Order(), (await ListedAsync(mechanic, "/Repairs")).Order());
+        Assert.Equal(new[] { own.Id, other.Id }.Order(),
+            (await ListedAsync(await factory.AsAdmin(), "/Repairs?open=true")).Order());
+    }
+
+    [Theory]
+    [InlineData("admin", "open=true", "status=Completed")]
+    [InlineData("mechanic", "status=Pending", "status=InProgress", "status=WaitingParts", "open=true")]
+    [InlineData("customer", "status=Delivered")]
+    public async Task HomeLinks_OpenTheFilteredRepairList(string role, params string[] filters)
+    {
+        var client = role switch
+        {
+            "admin" => factory.AsAdmin(),
+            "mechanic" => factory.AsMechanic(),
+            _ => factory.AsCustomer()
+        };
+
+        var html = await HomeAsync(client);
+
+        foreach (var filter in filters)
+        {
+            Assert.Contains($"href=\"/Repairs?{filter}\"", html, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public async Task DeliverConfirmation_KeepsThePlateOutOfTheScript()
+    {
+        await ClearRepairsAsync();
+        var ready = await factory.CreateRepairAsync("customer", "mechanic", RepairStatus.Completed, 1m);
+        const string plate = "13'57VWX";
+        await factory.WithDbAsync(async db =>
+        {
+            db.Vehicles.Single(vehicle => vehicle.Id == ready.VehicleId).LicensePlate = plate;
+            await db.SaveChangesAsync();
+        });
+
+        var html = await HomeAsync(factory.AsAdmin());
+
+        Assert.Contains("onsubmit=\"return confirm(this.dataset.confirm);\"", html);
+        Assert.Contains($"data-confirm=\"¿Marcar como entregada la reparación del vehículo {plate}?", html);
+    }
+
     private Task OpenedDaysAgoAsync(Repair repair, int days) => factory.WithDbAsync(async db =>
     {
         db.Repairs.Single(item => item.Id == repair.Id).OpenedAt = DateTime.UtcNow.AddDays(-days);

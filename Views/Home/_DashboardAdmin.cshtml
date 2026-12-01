@@ -9,7 +9,7 @@
 }
 
 <section class="row g-3 mb-3" aria-label="Resumen">
-    <partial name="_SmallBox" model='new SmallBox("Reparaciones abiertas", Model.OpenCount, "fa-gears", "abierta", Url.Action("Index", "Repairs"))' />
+    <partial name="_SmallBox" model='new SmallBox("Reparaciones abiertas", Model.OpenCount, "fa-gears", "abierta", Url.Action("Index", "Repairs", new { open = true }))' />
     <partial name="_SmallBox" model='new SmallBox(ready, Model.ReadyCount, "fa-circle-check", "lista", "#" + readyId)' />
     <partial name="_SmallBox" model='new SmallBox("Con retraso", Model.DelayedCount, "fa-clock", "espera", "#" + openId)' />
     <partial name="_SmallBox" model='new SmallBox("Recambios con stock bajo", Model.LowStockCount, "fa-triangle-exclamation", "alerta", Url.Action("Index", "SpareParts", new { lowStock = true }))' />

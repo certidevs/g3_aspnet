@@ -83,8 +83,8 @@ No hay errores al compilar ni al arrancar. E1 a E7 se han reproducido ejecutando
 
 ### Cosas a medias
 
-- **Filtro de stock bajo:** `SparePartsController.Index` admite `lowStock=true`, pero ninguna vista ofrece el botón.
-- **Entrega:** el estado «Entregado» no guarda la fecha de entrega.
+- ~~**Filtro de stock bajo:** el listado de recambios no ofrece el botón.~~ ✅ Hecho.
+- **Entrega:** la fecha se guarda y se ve en el detalle de la reparación; falta en el historial del vehículo.
 - **Kilometraje:** abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
 - **Portada:** promete presupuesto y que el cliente registre una reparación con prioridad; ninguna de las dos cosas existe.
 - ~~**Registro:** muestra un desplegable de rol con una única opción.~~ ✅ Eliminado. Las pruebas de `AccountFlowTests` ya comprueban que la cuenta solo recibe el rol `User`.
@@ -180,8 +180,8 @@ Cada persona corrige primero sus errores y después desarrolla su funcionalidad.
 
 ### Ricardo — recambios y almacén
 
-1. Botón de filtro de stock bajo.
-2. Funcionalidad 4.3, reposición de stock.
+1. ~~Botón de filtro de stock bajo.~~ ✅ Hecho.
+2. Funcionalidad 4.3, reposición de stock (ya se puede reponer desde el listado; falta el historial de entradas).
 3. Búsqueda y paginación en recambios.
 
 ### Rubén — vehículos, entrega e interfaz
