@@ -11,6 +11,85 @@ namespace G3AspNet.Data;
 /// </summary>
 public static class DbInitializer
 {
+    /// <summary>
+    /// Producción (PostgreSQL) aplica las migraciones de <c>Migrations/</c>. SQLite (desarrollo y pruebas)
+    /// no usa migraciones: crea el esquema con <c>EnsureCreated</c> y se recrea cuando cambia el modelo.
+    /// </summary>
+    private static async Task PrepareSchemaAsync(ApplicationDbContext context, ILogger logger)
+    {
+        if (!context.Database.IsNpgsql())
+        {
+            await context.Database.EnsureCreatedAsync();
+            return;
+        }
+
+        // Cloud Run puede arrancar varias instancias a la vez: EF Core toma un bloqueo en la base
+        // mientras migra, así que solo una aplica los cambios y las demás esperan.
+        if (await context.Database.CanConnectAsync())
+        {
+            await BaselineLegacyDatabaseAsync(context, logger);
+        }
+
+        // Si la base no existe, Migrate la crea.
+        await context.Database.MigrateAsync();
+    }
+
+    /// <summary>
+    /// Las bases de producción anteriores a las migraciones se crearon con <c>EnsureCreated</c>: tienen
+    /// las tablas pero no el historial de migraciones. Se deja la base al día y se registra la migración
+    /// inicial como aplicada para que <c>Migrate</c> no intente crear las tablas otra vez.
+    /// </summary>
+    private static async Task BaselineLegacyDatabaseAsync(ApplicationDbContext context, ILogger logger)
+    {
+        const string initialMigration = "20261201195157_InitialCreate";
+
+        if ((await context.Database.GetAppliedMigrationsAsync()).Any()
+            || !await TableExistsAsync(context, "AspNetUsers"))
+        {
+            return;
+        }
+
+        logger.LogWarning("Base de datos sin historial de migraciones: se registra {Migration} como aplicada.", initialMigration);
+
+        // Única diferencia conocida entre las bases antiguas y la migración inicial.
+        await context.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE \"Repairs\" ADD COLUMN IF NOT EXISTS \"DeliveredAt\" timestamp with time zone NULL");
+
+        await context.Database.ExecuteSqlRawAsync(
+            "CREATE TABLE IF NOT EXISTS \"__EFMigrationsHistory\" (\"MigrationId\" character varying(150) NOT NULL, \"ProductVersion\" character varying(32) NOT NULL, CONSTRAINT \"PK___EFMigrationsHistory\" PRIMARY KEY (\"MigrationId\"))");
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO \"__EFMigrationsHistory\" (\"MigrationId\", \"ProductVersion\") VALUES ({0}, {1}) ON CONFLICT DO NOTHING",
+            initialMigration, "10.0.11");
+    }
+
+    private static async Task<bool> TableExistsAsync(ApplicationDbContext context, string table)
+    {
+        var connection = context.Database.GetDbConnection();
+        var wasClosed = connection.State != System.Data.ConnectionState.Open;
+        if (wasClosed)
+        {
+            await connection.OpenAsync();
+        }
+
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = @table)";
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "table";
+            parameter.Value = table;
+            command.Parameters.Add(parameter);
+            return (bool)(await command.ExecuteScalarAsync())!;
+        }
+        finally
+        {
+            if (wasClosed)
+            {
+                await connection.CloseAsync();
+            }
+        }
+    }
+
     public static async Task InitializeAsync(IServiceProvider services)
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
@@ -23,9 +102,7 @@ public static class DbInitializer
             await context.Database.EnsureDeletedAsync();
         }
 
-        // Proyecto sin migraciones: crea el esquema si la base no tiene tablas.
-        // No actualiza el esquema de una base que ya existe.
-        await context.Database.EnsureCreatedAsync();
+        await PrepareSchemaAsync(context, services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DbInitializer)));
 
         // Los datos demo solo se cargan en una base sin cuentas: nunca se mezclan con datos reales
         // ni asignan roles a cuentas que alguien haya registrado con el mismo nombre.

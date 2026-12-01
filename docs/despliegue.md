@@ -89,24 +89,13 @@ chmod +x scripts/gcp-setup.sh
 
 El script es idempotente: habilita las APIs necesarias, crea Artifact Registry, el bucket de avatares, la instancia de Cloud SQL PostgreSQL 16 (`db-f1-micro`), la base de datos `g3_aspnet`, el usuario `g3_app`, guarda la cadena de conexión en Secret Manager y asigna los permisos mínimos a la Service Account y a Cloud Build.
 
-### Actualizar una base existente: columna `DeliveredAt`
+### Esquema de la base de datos
 
-Las bases creadas antes de incorporar la fecha de entrega no tienen la columna `Repairs.DeliveredAt`, y la aplicación no la añade al arrancar. Si se despliega sin ella, las pantallas que consultan reparaciones responden con un error 500. Hazlo **antes** de desplegar; la versión anterior de la aplicación sigue funcionando con la columna añadida.
+La aplicación aplica las migraciones al arrancar; no hay que ejecutar SQL a mano. Una base creada antes de las migraciones se adopta sola en el primer arranque (ver [Base de datos y migraciones](base-de-datos-y-migraciones.md#migraciones)). Antes de desplegar un cambio de esquema, crea una copia:
 
-1. Crea una copia de seguridad:
-
-   ```bash
-   gcloud sql backups create --instance=g3-aspnet-pg --project=<PROJECT_ID>
-   ```
-
-2. En la consola de Google Cloud, abre **Cloud SQL Studio** sobre `g3-aspnet-pg` y entra en la base `g3_aspnet` con el usuario `g3_app`, que es quien crea las tablas. Su contraseña está en el secreto `g3-aspnet-db-connection`.
-3. Ejecuta:
-
-   ```sql
-   ALTER TABLE "Repairs" ADD COLUMN IF NOT EXISTS "DeliveredAt" timestamp with time zone NULL;
-   ```
-
-Las reparaciones entregadas antes del cambio quedan sin fecha de entrega.
+```bash
+gcloud sql backups create --instance=g3-aspnet-pg --project=<PROJECT_ID>
+```
 
 ### 2. Construir y desplegar con Cloud Build
 
