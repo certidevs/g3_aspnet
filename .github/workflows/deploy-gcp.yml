@@ -1,0 +1,68 @@
+name: Deploy to Google Cloud Run
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Solo un despliegue a la vez; uno nuevo espera al que está en curso en lugar de cancelarlo.
+concurrency:
+  group: deploy-gcp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # Necesario para autenticarse en GCP sin claves (Workload Identity Federation)
+
+env:
+  DOTNET_VERSION: 10.0.x
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore G3AspNet.sln
+
+      - name: Build in Release
+        run: dotnet build G3AspNet.sln --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test G3AspNet.sln --configuration Release --no-build --verbosity normal
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      # Construye la imagen, la sube a Artifact Registry y despliega en Cloud Run (ver cloudbuild.yaml).
+      - name: Build and deploy with Cloud Build
+        run: |
+          gcloud builds submit \
+            --project="${{ vars.GCP_PROJECT_ID }}" \
+            --config=cloudbuild.yaml \
+            .
