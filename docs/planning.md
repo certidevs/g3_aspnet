@@ -83,8 +83,8 @@ No hay errores al compilar ni al arrancar. E1 a E7 se han reproducido ejecutando
 
 ### Cosas a medias
 
-- **Filtro de stock bajo:** `SparePartsController.Index` admite `lowStock=true`, pero ninguna vista ofrece el botón.
-- **Entrega:** el estado «Entregado» no guarda la fecha de entrega.
+- **Filtro de stock bajo:** `SparePartsController.Index` admite `lowStock=true` y el inicio enlaza a él, pero el listado de recambios no ofrece el botón.
+- **Entrega:** la fecha se guarda y se ve en el detalle de la reparación; falta en el historial del vehículo.
 - **Kilometraje:** abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
 - **Portada:** promete presupuesto y que el cliente registre una reparación con prioridad; ninguna de las dos cosas existe.
 - ~~**Registro:** muestra un desplegable de rol con una única opción.~~ ✅ Eliminado. Las pruebas de `AccountFlowTests` ya comprueban que la cuenta solo recibe el rol `User`.

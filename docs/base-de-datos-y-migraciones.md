@@ -58,10 +58,24 @@ Se define con `AdminAccount:UserName`, `AdminAccount:Email` y `AdminAccount:Pass
 
 ## Migraciones
 
-El proyecto no tiene migraciones de EF Core y no ejecuta `dotnet ef database update`, aunque [`.config/dotnet-tools.json`](../.config/dotnet-tools.json) declara la herramienta `dotnet-ef`. Los cambios de esquema se hacen en las entidades y en `ApplicationDbContext`; en `Development` el esquema se recrea al arrancar.
+La aplicación no aplica migraciones: al arrancar usa `EnsureCreated` y no ejecuta `Migrate` ni `dotnet ef database update`, aunque [`.config/dotnet-tools.json`](../.config/dotnet-tools.json) declara la herramienta `dotnet-ef`. Los cambios de esquema se hacen en las entidades y en `ApplicationDbContext`; en `Development` el esquema se recrea al arrancar.
+
+La carpeta [`Migrations/`](../Migrations) contiene `AddRepairDeliveredAt`. Esa migración crea el esquema completo (con tipos de SQLite), así que no sirve para actualizar una base que ya tiene tablas.
 
 > [!WARNING]
 > `EnsureCreated` no modifica una base que ya existe. Tras cambiar el modelo, una base con datos conservados deja de coincidir con la aplicación y se producen errores. Antes de desplegar un cambio de esquema hay que adoptar migraciones o actualizar la base a mano, con una copia de seguridad.
+
+### Añadir `DeliveredAt` a una base SQLite existente
+
+Las bases creadas antes de incorporar la fecha de entrega no tienen la columna. Para conservar sus datos, haz una copia y ejecuta:
+
+```sql
+ALTER TABLE "Repairs" ADD COLUMN "DeliveredAt" TEXT NULL;
+```
+
+Las reparaciones entregadas antes del cambio quedan sin fecha de entrega.
+
+## Cambios en el modelo
 
 Para modificar una relación:
 

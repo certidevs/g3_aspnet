@@ -77,7 +77,8 @@
                                     </a>
                                 }
                                 <form asp-controller="Repairs" asp-action="Deliver" asp-route-id="@repair.Id" method="post"
-                                      onsubmit="return confirm('¿Marcar como entregada la reparación del vehículo @plate? Quedará cerrada.');">
+                                      data-confirm="¿Marcar como entregada la reparación del vehículo @plate? Quedará cerrada."
+                                      onsubmit="return confirm(this.dataset.confirm);">
                                     <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
                                     <button type="submit" class="btn btn-sm btn-outline-success dash-icon-btn dash-action-btn"
                                             aria-label="Marcar entregada la reparación @repair.Id de @plate" title="Marcar entregada">
@@ -97,6 +98,6 @@
         </table>
     }
     <div class="card-footer text-end">
-        <a asp-controller="Repairs" asp-action="Index">Ver todas las reparaciones</a>
+        <a asp-controller="Repairs" asp-action="Index" asp-route-status="Completed">Ver todas las listas para entregar</a>
     </div>
 </section>

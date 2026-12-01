@@ -2,7 +2,7 @@
     ViewData["Title"] = "Inicio";
     var vehicles = (int)ViewData["Vehicles"]!;
     var repairs = (int)ViewData["Repairs"]!;
-    var inProgress = (int)ViewData["InProgress"]!;
+    var inWorkshop = (int)ViewData["InWorkshop"]!;
     var spareParts = (int)ViewData["SpareParts"]!;
 }
 
@@ -53,7 +53,7 @@
         <div class="col-6 col-lg-3">
             <div class="taller-counter">
                 <i class="fa-solid fa-gears"></i>
-                <strong>@inProgress</strong>
+                <strong>@inWorkshop</strong>
                 <span>En el taller ahora</span>
             </div>
         </div>

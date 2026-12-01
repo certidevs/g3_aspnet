@@ -13,7 +13,7 @@ Documentos relacionados: [Arquitectura](arquitectura.md) · [Autenticación y ro
 | `ProfileController` | `Index`, `Edit`, `ChangePassword`, `TwoFactor`, `EnableTwoFactor`, `DisableTwoFactor` | Perfil propio y 2FA. |
 | `UsersController` | `Index`, `Create`, `Details`, `Edit`, `Delete` | Administración de cuentas y roles. |
 | `VehicleController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `ConfirmDelete`, `Delete` | Gestión de vehículos. |
-| `RepairsController` | `Index`, `Details`, `Create`, `Edit`, `Delete`, `Start`, `WaitForParts`, `Complete`, `Deliver`, `AddPart`, `RemovePart`, `Invoice` | Reparaciones, cambios de estado y piezas. Los cambios de estado admiten un `returnUrl` local para volver al inicio. |
+| `RepairsController` | `Index`, `Details`, `Create`, `Edit`, `Delete`, `Start`, `WaitForParts`, `Complete`, `Deliver`, `AddPart`, `RemovePart`, `Invoice` | Reparaciones, cambios de estado y piezas. Los cambios de estado admiten un `returnUrl` local para volver al inicio. `Index` admite los filtros `open=true` (abiertas) y `status` (por estado), siempre dentro de lo que puede ver la cuenta. `Deliver` registra `DeliveredAt`. |
 | `RepairPartsController` | `Index`, `Details`, `Create`, `Edit`, `Delete` | Líneas de piezas usadas. |
 | `SparePartsController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `Delete` | Catálogo de recambios. |
 
@@ -27,7 +27,7 @@ Las políticas y la autorización por recurso se detallan en [Autenticación y r
 
 | Vista | Uso |
 |---|---|
-| `_Layout.cshtml` | Navegación según el rol, usuario autenticado y mensajes de `TempData`. |
+| `_Layout.cshtml` | Navegación según el rol, usuario autenticado, mensajes de `TempData` y pie de página con el estilo de la barra superior. |
 | `Error.cshtml`, `_ErrorPage.cshtml` | Páginas de error. |
 | `_ClosedRepairConfirmation.cshtml` | Casilla de confirmación para modificar una reparación cerrada. |
 | `_PasswordRequirements.cshtml` | Requisitos de contraseña en el registro. |

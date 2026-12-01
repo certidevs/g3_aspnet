@@ -2,6 +2,7 @@ using G3AspNet.Data;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
 using G3AspNet.Services;
+using G3AspNet.Utilities;
 using G3AspNet.ViewModels.Errors;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
@@ -25,7 +26,7 @@ public sealed class HomeController(ApplicationDbContext context, DashboardServic
         // Cifras agregadas: no exponen datos personales, por eso la portada puede ser pública.
         ViewData["Vehicles"] = await context.Vehicles.CountAsync();
         ViewData["Repairs"] = await context.Repairs.CountAsync(r => r.Status == RepairStatus.Completed || r.Status == RepairStatus.Delivered);
-        ViewData["InProgress"] = await context.Repairs.CountAsync(r => r.Status == RepairStatus.InProgress);
+        ViewData["InWorkshop"] = await context.Repairs.OnlyOpen().CountAsync();
         ViewData["SpareParts"] = await context.SpareParts.CountAsync();
         return View();
     }

@@ -45,6 +45,7 @@ erDiagram
         string Description
         datetime OpenedAt
         datetime CompletedAt
+        datetime DeliveredAt
         int MileageAtEntry
         decimal LaborHours
         decimal HourlyRate
@@ -127,6 +128,7 @@ Extiende `IdentityUser`. Los campos de Identity (contraseña, roles, bloqueo) no
 | `Description` | string | Requerido; máx. 500 caracteres |
 | `OpenedAt` | datetime | Por defecto, fecha actual UTC |
 | `CompletedAt` | datetime | Opcional |
+| `DeliveredAt` | datetime | Opcional; se registra al entregar (UTC) |
 | `MileageAtEntry` | int | Entre 0 y 2 000 000 |
 | `LaborHours` | decimal | Entre 0 y 1000 |
 | `HourlyRate` | decimal | Entre 0 y 1000 |
@@ -200,7 +202,7 @@ flowchart LR
     A["1. Alta del vehículo<br/>Vehicle.OwnerId = ApplicationUser.Id"]
     B["2. Apertura de la reparación<br/>VehicleId, MechanicId,<br/>RepairType, Status, OpenedAt"]
     C["3. Piezas utilizadas<br/>RepairPart: Quantity y UnitPrice<br/>Stock del recambio -= Quantity"]
-    D["4. Cierre y entrega<br/>Complete: Status y CompletedAt<br/>Deliver: Status"]
+    D["4. Cierre y entrega<br/>Complete: Status y CompletedAt<br/>Deliver: Status y DeliveredAt"]
 
     A --> B --> C --> D
 ```
@@ -208,7 +210,7 @@ flowchart LR
 1. Un vehículo pertenece a una cuenta mediante `Vehicle.OwnerId`.
 2. Una reparación referencia el vehículo y la cuenta del mecánico asignado.
 3. Cada pieza usada es una fila de `RepairPart`. La aplicación descuenta `SparePart.Stock` al guardarla.
-4. El estado cambia con las acciones del detalle, no desde el formulario. Al completar se registra `CompletedAt`. Ver el [ciclo de vida](guia-funcional.md#ciclo-de-vida-de-una-reparación).
+4. El estado cambia con las acciones del detalle, no desde el formulario. Al completar se registra `CompletedAt` y, al entregar, `DeliveredAt`. Ver el [ciclo de vida](guia-funcional.md#ciclo-de-vida-de-una-reparación).
 
 El descuento de stock lo hace la lógica de la aplicación en `Repair.AddPart` y en los controladores. La base de datos no lo gestiona.
 

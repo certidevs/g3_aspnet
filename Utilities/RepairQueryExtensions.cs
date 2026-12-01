@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using G3AspNet.Models;
+using G3AspNet.Models.Enum;
 
 namespace G3AspNet.Utilities;
 
@@ -25,4 +26,8 @@ public static class RepairQueryExtensions
 
         return repairs.Where(repair => repair.Vehicle.OwnerId == userId);
     }
+
+    /// <summary>Reparaciones sin terminar: ni listas para entregar ni entregadas.</summary>
+    public static IQueryable<Repair> OnlyOpen(this IQueryable<Repair> repairs) => repairs
+        .Where(repair => repair.Status != RepairStatus.Completed && repair.Status != RepairStatus.Delivered);
 }

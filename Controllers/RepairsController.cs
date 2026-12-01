@@ -77,12 +77,29 @@ public class RepairsController : Controller
         return user is not null && await userManager.IsInRoleAsync(user, RoleNames.Mechanic);
     }
 
-    /// <summary>Lista las reparaciones accesibles para el usuario actual.</summary>
+    /// <summary>
+    /// Lista las reparaciones accesibles para el usuario actual, todas o solo las abiertas
+    /// o las de un estado.
+    /// </summary>
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(RepairStatus? status = null, bool open = false)
     {
-        var repairs = await context.Repairs
-            .VisibleTo(User)
+        var query = context.Repairs.VisibleTo(User);
+
+        if (status is not null)
+        {
+            query = query.Where(repair => repair.Status == status);
+        }
+
+        if (open)
+        {
+            query = query.OnlyOpen();
+        }
+
+        ViewData["Filter"] = status?.PluralLabel(forCustomer: !User.IsWorkshopStaff())
+            ?? (open ? "Abiertas" : null);
+
+        var repairs = await query
             .Include(repair => repair.Vehicle)
             .Include(repair => repair.Mechanic)
             .OrderByDescending(repair => repair.OpenedAt)
