@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Recambios";
     var isStaff = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic);
+    bool lowStockFilter = ViewBag.LowStockFilter ?? false;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -9,10 +10,21 @@
         <h1 class="h2 mb-1">Recambios</h1>
         <p class="text-secondary mb-0">Almacén de recambios del taller.</p>
     </div>
-    @if (isStaff)
-    {
-        <a class="btn btn-primary" asp-action="Create">Nuevo recambio</a>
-    }
+    <div class="d-flex gap-2">
+        @if (lowStockFilter)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index">Ver todos</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-warning" asp-action="Index" asp-route-lowStock="true">Stock bajo</a>
+        }
+
+        @if (isStaff)
+        {
+            <a class="btn btn-primary" asp-action="Create">Nuevo recambio</a>
+        }
+    </div>
 </div>
 
 @if (!Model.Any())
@@ -52,6 +64,7 @@ else
                         </td>
                         <td>@item.MinStock</td>
                         <td class="text-end text-nowrap">
+                            @* cambio de aquí
                             <div class="btn-group">
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
                                    aria-label="Ver recambio @item.Name">Ver</a>
@@ -66,6 +79,35 @@ else
                                     </form>
                                 }
                             </div>
+                            a aqui*@
+                            @* codigo nuevo de aquí*@
+                            <div class="d-inline-flex align-items-center gap-1">
+                                @if (isStaff)
+                                {
+                                    <form asp-action="Restock" asp-route-id="@item.Id" method="post" class="d-inline-flex align-items-center gap-1 me-1">
+                                        <input type="number" name="quantity" value="1" min="1" max="10000"
+                                               class="form-control form-control-sm" style="width: 65px;"
+                                               aria-label="Cantidad a reponer de @item.Name" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success"
+                                                aria-label="Reponer stock de @item.Name">Reponer</button>
+                                    </form>
+                                }
+                                <div class="btn-group">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
+                                       aria-label="Ver recambio @item.Name">Ver</a>
+                                    @if (isStaff)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id"
+                                           aria-label="Editar recambio @item.Name">Editar</a>
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Eliminar este recambio?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    aria-label="Eliminar recambio @item.Name">Eliminar</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                            @* fin codigo nuevo*@
                         </td>
                     </tr>
                 }

@@ -106,13 +106,23 @@ public class SparePartsController : Controller
     [Authorize(Policy = PolicyNames.GestionTaller)]
     public async Task<IActionResult> Save(SparePartFormViewModel model)
     {
-        var normalizedReference = model.Reference.Trim();
-        var referenceInUse = await context.SpareParts
-            .AnyAsync(other => other.Reference == normalizedReference && other.Id != model.Id);
-        if (referenceInUse)
+        var normalizedReference = model.Reference?.Trim() ?? string.Empty; //Cambio para el problema del error 500
+        // codigo para evitar que se pueda introducir espacio y de error
+         if (string.IsNullOrWhiteSpace(normalizedReference))
         {
-            ModelState.AddModelError(nameof(SparePartFormViewModel.Reference), "Ya existe un recambio con esa referencia.");
+            ModelState.AddModelError(nameof(SparePartFormViewModel.Reference), "La referencia es obligatoria y no puede contener solo espacios.");
         }
+        else
+        {
+            var referenceInUse = await context.SpareParts
+                .AnyAsync(other => other.Reference == normalizedReference && other.Id != model.Id);
+            if (referenceInUse)
+            {
+                ModelState.AddModelError(nameof(SparePartFormViewModel.Reference), "Ya existe un recambio con esa referencia.");
+            }
+        }
+
+        //Hasta aquí
 
         if (!ModelState.IsValid)
         {
@@ -180,6 +190,31 @@ public class SparePartsController : Controller
         await context.SaveChangesAsync();
 
         TempData["Message"] = "Recambio eliminado correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
+    
+    // Restock
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = PolicyNames.GestionTaller)]
+    public async Task<IActionResult> Restock(int id, int quantity = 1)
+    {
+        if (quantity <= 0)
+        {
+            TempData["Error"] = "La cantidad a reponer debe ser mayor que 0.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var sparePart = await context.SpareParts.FindAsync(id);
+        if (sparePart == null)
+        {
+            return NotFound();
+        }
+
+        sparePart.Stock += quantity;
+        await context.SaveChangesAsync();
+
+        TempData["Message"] = $"Stock actualizado: +{quantity} unidades para {sparePart.Name} (Total: {sparePart.Stock}).";
         return RedirectToAction(nameof(Index));
     }
 }
