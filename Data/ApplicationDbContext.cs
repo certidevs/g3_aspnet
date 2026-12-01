@@ -1,15 +1,16 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using G3AspNet.Models;
 
 namespace G3AspNet.Data;
 
 /// <summary>
-/// Contexto de EF Core: configura SQLite y reúne las tablas de la aplicación.
+/// Contexto de EF Core: soporta SQLite (local) y PostgreSQL (Cloud SQL) y reúne las tablas de la aplicación.
 /// </summary>
-public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataProtectionKeyContext
 {
-    /// <summary>EF Core recibe estas opciones desde Program.cs para conectar con SQLite.</summary>
+    /// <summary>EF Core recibe estas opciones desde Program.cs para conectar con el proveedor configurado.</summary>
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
     {
@@ -22,6 +23,9 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
 
     public DbSet<SparePart> SpareParts => Set<SparePart>();
+
+    /// <summary>Claves de Data Protection compartidas entre instancias (cookies y tokens antiforgery).</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     /// <summary>Configura las columnas añadidas a Identity y las entidades del dominio.</summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -53,9 +53,9 @@ EXPOSE 8080
 # Se usa el UID numérico para que el orquestador pueda comprobar que no es root.
 USER $APP_UID
 
-# La imagen no trae curl: bash pide la portada y exige una respuesta correcta.
-# Comprueba que la aplicación responde; no garantiza el estado de la base de datos.
+# La imagen no trae curl: bash consulta /health/live (liveness) sin renderizar vistas ni tocar BD.
+# En Cloud Run se usan además sondas HTTP sobre /health/live y /health/ready (/healthz está reservada por GFE).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${ASPNETCORE_HTTP_PORTS%%;*} && printf 'GET / HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -Eq ' (200|30[1278]) '"]
+    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${ASPNETCORE_HTTP_PORTS%%;*} && printf 'GET /health/live HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -Eq ' 200 '"]
 
 ENTRYPOINT ["dotnet", "G3AspNet.dll"]

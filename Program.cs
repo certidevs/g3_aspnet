@@ -1,5 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -18,10 +20,33 @@ var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("No se ha configurado la conexión DefaultConnection.");
+var databaseProvider = builder.Configuration.GetValue("Database:Provider", "Sqlite")!;
+var isPostgreSql = databaseProvider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase)
+    || databaseProvider.Equals("Postgres", StringComparison.OrdinalIgnoreCase);
 
 // DbContext es scoped: una petición HTTP usa la misma unidad de trabajo de EF Core.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(connectionString));
+{
+    if (isPostgreSql)
+    {
+        options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure());
+    }
+    else
+    {
+        options.UseSqlite(connectionString);
+    }
+});
+
+// Persiste las claves que cifran cookies y tokens antiforgery en la base de datos
+// para que sobrevivan a reinicios y escalado horizontal en Cloud Run.
+builder.Services.AddDataProtection()
+    .SetApplicationName("G3AspNet")
+    .PersistKeysToDbContext<ApplicationDbContext>();
+
+// Sondas de salud: /health/live (liveness) y /health/ready (readiness con comprobación de BD).
+// Se evita /healthz porque Google Front End (Cloud Run) reserva esa ruta exacta.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<ApplicationDbContext>("database", tags: ["ready"]);
 
 // Identity gestiona usuarios, cookies de sesión, contraseñas, 2FA y roles.
 builder.Services
@@ -163,12 +188,25 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+}).AllowAnonymous();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-var appDataDirectory = Path.Combine(app.Environment.ContentRootPath, "App_Data");
-Directory.CreateDirectory(appDataDirectory);
+if (!isPostgreSql)
+{
+    var appDataDirectory = Path.Combine(app.Environment.ContentRootPath, "App_Data");
+    Directory.CreateDirectory(appDataDirectory);
+}
 
 using (var scope = app.Services.CreateScope())
 {
