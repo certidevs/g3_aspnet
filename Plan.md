@@ -1,5 +1,6 @@
-﻿
-# GRUPO 3 - TALLER .NET
+﻿# GRUPO 3 - TALLER .NET
+
+> Registro histórico de planificación. Para conocer el comportamiento actual, consulta la [guía funcional](docs/guia-funcional.md).
 
 > Estado revisado el 26/11/2026 sobre la rama `main` (commit `b61dc49`). El proyecto de pruebas queda fuera de este planning.
 > Actualizado el 27/11/2026: E1, E6, E8, E9 y E10 corregidos en `main`.

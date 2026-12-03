@@ -86,6 +86,8 @@ code .
 
 Ejecuta `dotnet --version` dentro de la carpeta del repositorio para comprobar que `global.json` selecciona un SDK compatible. En VS Code, abre la carpeta `g3_aspnet` y acepta la recomendación de C# Dev Kit si aparece; la solución es `G3AspNet.sln`.
 
+> **Atención:** en `Development`, cada inicio elimina y recrea la base de datos configurada, incluso si se desactivan los datos demo. Consulta el [README](../README.md) para conocer la configuración, las pruebas y las demás limitaciones.
+
 Para iniciar la aplicación desde la terminal integrada:
 
 ```bash
@@ -93,8 +95,6 @@ dotnet run --project G3AspNet.csproj --launch-profile http
 ```
 
 Abre <http://localhost:5107>. También puedes seleccionar el perfil `http` en VS Code y usar **Run and Debug** (`F5`). Las tareas **G3: compilar** y **G3: ejecutar tests** están disponibles en **Terminal → Run Task**.
-
-> **Atención:** en `Development`, cada inicio elimina y recrea la base de datos configurada, incluso si se desactivan los datos demo. Consulta el [README](../README.md) para conocer la configuración, las pruebas y las demás limitaciones.
 
 ## Visual Studio 2026 para Windows
 

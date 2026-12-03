@@ -36,7 +36,7 @@ flowchart LR
     Limiter --> Controller["Controlador (ruta MVC convencional)"]
     Controller --> Resource["Autorización por recurso"]
     Resource --> Services["Servicios / EF Core"]
-    Services --> SQLite["SQLite"]
+    Services --> DB["SQLite o PostgreSQL"]
     Controller --> Razor["Vista Razor"]
     Razor --> Response["Respuesta HTTP"]
     Assets --> Response
@@ -55,7 +55,7 @@ Los controladores se enrutan con el patrón convencional:
 
 ## Inyección de dependencias
 
-- `ApplicationDbContext` se registra como scoped y usa SQLite.
+- `ApplicationDbContext` se comparte dentro de la petición y usa el proveedor seleccionado en `Database:Provider`.
 - ASP.NET Core Identity usa `ApplicationDbContext` para persistir usuarios y roles.
 - `VehicleAuthorizationHandler`, `RepairAuthorizationHandler` y `RepairPartAuthorizationHandler` son scoped.
 - `UserService` es scoped.

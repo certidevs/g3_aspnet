@@ -40,7 +40,6 @@ docker run -d --name g3-aspnet --restart unless-stopped \
   --cap-drop=ALL --security-opt=no-new-privileges \
   -v g3-data:/app/App_Data \
   -v g3-avatars:/app/wwwroot/uploads/avatars \
-  -v g3-keys:/home/app/.aspnet/DataProtection-Keys \
   g3-aspnet
 ```
 
@@ -80,11 +79,11 @@ El repositorio incluye el aprovisionamiento inicial ([`scripts/gcp-setup.sh`](..
 
 ### 1. Aprovisionamiento inicial (una sola vez)
 
-Asegúrate de tener `gcloud` autenticado y apuntando al proyecto deseado (`portfolio-ivanrilopa`):
+Autentica `gcloud` y comprueba el identificador del proyecto de destino. El script crea recursos facturables en ese proyecto:
 
 ```bash
-chmod +x scripts/gcp-setup.sh
-./scripts/gcp-setup.sh
+gcloud config get-value project
+bash scripts/gcp-setup.sh
 ```
 
 El script es idempotente: habilita las APIs necesarias, crea Artifact Registry, el bucket de avatares, la instancia de Cloud SQL PostgreSQL 16 (`db-f1-micro`), la base de datos `g3_aspnet`, el usuario `g3_app`, guarda la cadena de conexión en Secret Manager y asigna los permisos mínimos a la Service Account y a Cloud Build.
@@ -94,7 +93,7 @@ El script es idempotente: habilita las APIs necesarias, crea Artifact Registry, 
 La aplicación aplica las migraciones al arrancar; no hay que ejecutar SQL a mano. Una base creada antes de las migraciones se adopta sola en el primer arranque (ver [Base de datos y migraciones](base-de-datos-y-migraciones.md#migraciones)). Antes de desplegar un cambio de esquema, crea una copia:
 
 ```bash
-gcloud sql backups create --instance=g3-aspnet-pg --project=<PROJECT_ID>
+gcloud sql backups create --instance=g3-aspnet-pg --project="$(gcloud config get-value project)"
 ```
 
 ### 2. Construir y desplegar con Cloud Build
@@ -109,20 +108,7 @@ Cloud Build compila la imagen con BuildKit reutilizando caché de Artifact Regis
 
 ### 3. Crear el primer administrador
 
-Al igual que en Docker local, `SeedData__Enabled` permanece en `false` en producción. Para crear el primer administrador tras el primer despliegue, actualiza temporalmente el servicio con las variables `AdminAccount__*`, inicia sesión, activa la 2FA y retíralas de inmediato:
-
-```bash
-read -rs ADMIN_PASS
-gcloud run services update g3-aspnet \
-  --region=europe-southwest1 \
-  --update-env-vars="AdminAccount__UserName=gestor,AdminAccount__Email=gestor@example.com,AdminAccount__Password=${ADMIN_PASS}"
-unset ADMIN_PASS
-
-# Tras iniciar sesión y activar la 2FA, elimina las credenciales de la configuración del servicio:
-gcloud run services update g3-aspnet \
-  --region=europe-southwest1 \
-  --remove-env-vars="AdminAccount__UserName,AdminAccount__Email,AdminAccount__Password"
-```
+Mantén `SeedData__Enabled=false`. Para inicializar la cuenta, prepara en Secret Manager un secreto con la contraseña, concede acceso de lectura a la identidad del servicio y configura la revisión de Cloud Run con `AdminAccount__Password` como referencia a una versión del secreto. Define `AdminAccount__UserName` y `AdminAccount__Email` para esa misma revisión. Tras verificar el acceso y activar 2FA, retira las tres variables de la configuración. La cuenta persiste en Cloud SQL.
 
 ### 4. Comprobación, control de costes y rollback
 
@@ -138,14 +124,14 @@ gcloud run services update g3-aspnet \
 - **Rollback instantáneo en Cloud Run**:
   ```bash
   gcloud run revisions list --service=g3-aspnet --region=europe-southwest1
-  gcloud run services update-traffic g3-aspnet --region=europe-southwest1 --to-revisions=<REVISION_ANTERIOR>=100
+  gcloud run services update-traffic g3-aspnet --region=europe-southwest1 --to-revisions="${REVISION_ANTERIOR:?Define el nombre de la revisión}=100"
   ```
 
 ## Limitaciones
 
 **Antes de un uso en producción, revisa estos puntos.**
 
-- **Esquema.** La aplicación no aplica migraciones de EF Core al arrancar (usa `EnsureCreatedAsync`). Una versión que cambie las entidades no actualiza automáticamente tablas ya creadas; consulta [Base de datos](base-de-datos-y-migraciones.md#migraciones).
+- **Esquema.** PostgreSQL aplica las migraciones al arrancar. SQLite conserva las tablas existentes sin actualizarlas. Al devolver tráfico a una revisión anterior, la base mantiene el esquema ya aplicado. Consulta [Migraciones](base-de-datos-y-migraciones.md#migraciones).
 - **Límite de peticiones (Rate Limiter).** El limitador de `/account/login` es en memoria por instancia. Con `max-instances > 1`, cada instancia mantiene su propio contador.
 - **SQLite en local.** En despliegues locales con SQLite (sin Cloud SQL), el contenedor sigue siendo de una sola instancia y requiere volúmenes persistentes y proxy HTTPS.
 

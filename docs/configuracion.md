@@ -8,7 +8,8 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 
 | Clave o variable | Uso |
 |---|---|
-| `ConnectionStrings:DefaultConnection` | Configura la conexión SQLite utilizada por `ApplicationDbContext`. No se documenta aquí su valor. |
+| `Database:Provider` | Por defecto, `Sqlite`. Usa `PostgreSQL` o `Postgres` para activar Npgsql. |
+| `ConnectionStrings:DefaultConnection` | Ruta del archivo SQLite o cadena de conexión PostgreSQL. En local se usa `App_Data/g3.db`. |
 | `Database:RecreateOnStartup` | Borra y recrea la base al arrancar. `false` en `appsettings.json` y en la imagen Docker; `true` en `Development`. |
 | `SeedData:Enabled` | Carga las cuentas y datos demo en una base sin cuentas. `false` en `appsettings.json` y en la imagen Docker; `true` en `Development`. Los roles se crean siempre. |
 | `AdminAccount:UserName`, `AdminAccount:Email`, `AdminAccount:Password` | Crean el [administrador inicial](base-de-datos-y-migraciones.md#administrador-inicial). No los guardes en archivos versionados. |

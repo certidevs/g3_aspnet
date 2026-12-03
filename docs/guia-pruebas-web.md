@@ -1,15 +1,15 @@
 # Guía de pruebas manuales en el sitio web (roles, seguridad y taller)
 
-Esta guía permite verificar manualmente en el navegador todas las funcionalidades del ERP de taller mecánico y las reglas de seguridad OWASP implementadas en la rama `feat/roles-owasp-security`.
+Escenarios manuales para comprobar en el navegador los permisos y las operaciones del taller.
 
 ---
 
 ## 1. Arranque de la aplicación
 
-Desde la raíz del repositorio:
+Con una base de demo dedicada (el perfil local la recrea), desde la raíz:
 
 ```bash
-dotnet run
+dotnet run --project G3AspNet.csproj --launch-profile http
 ```
 
 URLs de acceso (según [`Properties/launchSettings.json`](../Properties/launchSettings.json)):
@@ -23,16 +23,7 @@ URLs de acceso (según [`Properties/launchSettings.json`](../Properties/launchSe
 
 ## 2. Cuentas de prueba disponibles
 
-| Usuario | Contraseña | Rol | Alcance en el taller |
-| :--- | :--- | :--- | :--- |
-| `admin` | `Admin123!` | `Admin` | Control total de usuarios, vehículos, recambios, reparaciones y tarifas |
-| `mechanic` | `Mechanic123!` | `Mechanic` | Vehículos y recambios; reparaciones/piezas asignadas a `mechanic` (salvo `Delivered`) |
-| `mechanic2` | `Mechanic123!` | `Mechanic` | Reparaciones asignadas a `mechanic2` (útil para probar aislamiento entre mecánicos) |
-| `mechanic3` | `Mechanic123!` | `Mechanic` | Reparaciones asignadas a `mechanic3` |
-| `customer` | `Customer123!` | `Customer` | Solo lectura de sus propios vehículos (`1234ABC`, `5678DEF`, `9012GHI`) y sus reparaciones |
-| `customer2` | `Customer123!` | `Customer` | Solo lectura de sus vehículos (`3456JKL`, `7890MNP`) |
-| `customer3` | `Customer123!` | `Customer` | Solo lectura de sus vehículos (`2468RST`, `1357VWX`) |
-| `user` | `User123!` | `User` | Usuario sin vehículos asignados; puede consultar recambios y su perfil |
+Consulta los perfiles en [Usuarios de ejemplo](demo.md#usuarios-de-ejemplo). Para probar aislamiento usa dos cuentas del mismo rol y verifica que cada una ve sus propios registros.
 
 ---
 
@@ -66,7 +57,7 @@ URLs de acceso (según [`Properties/launchSettings.json`](../Properties/launchSe
 
 ### C. Rol `Customer` y `User` (mínimo privilegio y anti-IDOR)
 
-1. Inicia sesión como `customer` (`Customer123!`):
+1. Inicia sesión como `customer`:
    - Ve a **Taller → Vehículos** (`/Vehicle`).
      - **Esperado:** Solo aparecen sus 3 vehículos (`1234ABC`, `5678DEF`, `9012GHI`). No se muestran botones **Nuevo vehículo**, **Editar** ni **Eliminar**.
    - Entra en **Ver** de `1234ABC` y abre el enlace de una de sus reparaciones.
@@ -77,7 +68,7 @@ URLs de acceso (según [`Properties/launchSettings.json`](../Properties/launchSe
      - Anota el ID de un vehículo de `customer2` (por ejemplo, mirando primero como `admin` cuál es el ID de `3456JKL`, normalmente `/Vehicle/Details/4`) o de una reparación suya.
      - Como `customer`, escribe manualmente `/Vehicle/Details/4`, `/Repairs/Details/7`, `/Vehicle/Create`, `/Repairs/Create`, `/RepairParts/Create`, `/SpareParts/Create` y `/Users`.
      - **Esperado:** En todos los casos muestra la página de **Acceso denegado** (`/account/accessdenied`).
-2. Inicia sesión como `user` (`User123!`):
+2. Inicia sesión como `user`:
    - Ve a `/Vehicle`, `/Repairs` y `/RepairParts`.
    - **Esperado:** Listados vacíos (sin datos de otros clientes) y acceso denegado ante cualquier ID ajeno o ruta de creación/edición.
 
@@ -85,7 +76,7 @@ URLs de acceso (según [`Properties/launchSettings.json`](../Properties/launchSe
 
 ### D. Rol `Mechanic` (asignación, estado `Delivered` y anti-overposting)
 
-Inicia sesión como `mechanic` (`Mechanic123!`):
+Inicia sesión como `mechanic`:
 
 1. **Acceso permitido a reparaciones propias activas:**
    - Ve a **Taller → Reparaciones** (`/Repairs`).
@@ -116,7 +107,7 @@ Inicia sesión como `mechanic` (`Mechanic123!`):
 
 ### E. Rol `Admin` (gestión total, usuarios y revocación de sesión)
 
-Inicia sesión como `admin` (`Admin123!`):
+Inicia sesión como `admin`:
 
 1. **Taller:**
    - En `/Vehicle`, `/Repairs`, `/RepairParts` y `/SpareParts` ve **todos** los registros.
@@ -144,7 +135,7 @@ Inicia sesión como `admin` (`Admin123!`):
    - Copia la clave secreta (`SharedKey`) o URI `otpauth://` en Google Authenticator / Bitwarden / Authy (o cualquier generador TOTP).
    - Introduce el código de 6 dígitos y pulsa **Activar 2FA**.
    - **Esperado:** Muestra el estado como activado.
-3. Cierra sesión y vuelve a entrar en `/account/login` con `admin` / `Admin123!`:
+3. Cierra sesión y vuelve a entrar en `/account/login` con `admin`:
    - **Esperado:** Redirige a `/Account/LoginWith2fa` solicitando el código de 6 dígitos antes de conceder la cookie de sesión.
 4. *(Opcional)* Desde `/Profile/TwoFactor` vuelve a pulsar **Desactivar 2FA** si quieres dejar la cuenta de demo sin 2FA tras la prueba.
 
@@ -152,11 +143,4 @@ Inicia sesión como `admin` (`Admin123!`):
 
 ## 4. Comprobación rápida de pruebas automatizadas
 
-Para validar de forma automática las pruebas unitarias y de integración de seguridad (con base SQLite temporal aislada):
-
-```bash
-dotnet build G3AspNet.csproj
-dotnet test tests/G3AspNet.Tests/G3AspNet.Tests.csproj --filter "FullyQualifiedName!~RepairRelationshipTests"
-```
-
-- **Resultado esperado:** compilación con `0` advertencias / `0` errores y `29/29` pruebas superadas.
+Para reproducir el control de integración, ejecuta la [suite en Release](testing-y-ci.md#integración-continua). El resumen de xUnit indica las pruebas descubiertas, superadas, fallidas y omitidas para tu revisión.

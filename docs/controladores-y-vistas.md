@@ -47,3 +47,13 @@ Los recursos se sirven desde `wwwroot/`:
 - Las tipografías Oswald y Roboto se cargan desde Google Fonts.
 
 El tema claro/oscuro usa el atributo de tema de Bootstrap y guarda la preferencia en el almacenamiento local del navegador.
+
+## Respuestas fuera de las vistas Razor
+
+| Petición | Acceso y respuesta |
+|---|---|
+| `GET /health/live` | Pública. Comprueba que el proceso responde. |
+| `GET /health/ready` | Pública. Comprueba la conectividad de EF Core. Una comprobación no saludable devuelve 503. |
+| `GET /Repairs/Invoice/{id}` | Requiere sesión y permiso de lectura sobre la reparación. Devuelve un archivo PDF si está cerrada. Una reparación abierta redirige al detalle con un aviso. Un identificador inexistente devuelve 404. |
+
+Estas rutas se pueden contrastar en [Program.cs](../Program.cs) y en [RepairsController](../Controllers/RepairsController.cs).

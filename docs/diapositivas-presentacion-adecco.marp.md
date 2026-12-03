@@ -144,13 +144,13 @@ Se calcula al consultar cada reparación
 
 - Prototipo funcional **avanzado**
 - Ideal para demo y evaluación formativa
-- Migraciones y copias de seguridad: siguiente fase
+- Migraciones PostgreSQL implementadas
 
 ---
 
 ## Roadmap hacia un piloto
 
-1. Migraciones y copias de seguridad
+1. Ensayar la restauración de una copia de seguridad
 2. Despliegue seguro con HTTPS
 3. Cita previa y presupuesto
 4. Reposición de stock

@@ -8,11 +8,7 @@ Registro de las dependencias del proyecto, su versión, su propósito y su estad
 
 ## Esquema de base de datos
 
-Este proyecto **no utiliza migraciones de EF Core**. Al iniciar en `Development`, `DbInitializer`
-elimina la base de datos y la vuelve a crear desde las entidades (`EnsureDeleted` y
-`EnsureCreated`); fuera de ese entorno solo crea el esquema si no existe y conserva los datos.
-Los cambios de esquema se realizan en las entidades y en la configuración de `ApplicationDbContext`,
-no mediante `dotnet ef migrations add` ni `dotnet ef database update`.
+SQLite crea el esquema inicial y PostgreSQL usa migraciones de EF Core. Consulta el [procedimiento para cambiar el modelo](base-de-datos-y-migraciones.md#cambiar-el-modelo).
 
 ---
 
@@ -21,8 +17,11 @@ no mediante `dotnet ef migrations add` ni `dotnet ef database update`.
 | Paquete NuGet | Versión | Tipo | Propósito | Estado | Notas |
 |---|---|---|---|---|---|
 | `Microsoft.EntityFrameworkCore.Sqlite` | 10.0.11 | Runtime | ORM EF Core con base de datos SQLite | Activa | Debe coincidir con la versión de `Design` e `Identity.EntityFrameworkCore` |
-| `Microsoft.EntityFrameworkCore.Design` | 10.0.11 | Desarrollo | Herramientas de diseño de EF Core | Activa | `PrivateAssets=all`, no se distribuye. El proyecto no usa migraciones |
+| `Microsoft.EntityFrameworkCore.Design` | 10.0.11 | Desarrollo | Herramientas de diseño de EF Core | Activa | `PrivateAssets=all`, herramientas para generar migraciones PostgreSQL |
 | `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 10.0.11 | Runtime | Login, cookies, contraseñas y roles | Activa | Persistencia de Identity con EF Core |
+| `Npgsql.EntityFrameworkCore.PostgreSQL` | 10.0.4 | Runtime | Proveedor de PostgreSQL | Activa | Migraciones del taller |
+| `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore` | 10.0.11 | Runtime | Claves de protección de datos | Activa | Persistencia compartida en la base |
+| `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` | 10.0.11 | Runtime | Sonda de disponibilidad | Activa | Comprueba el contexto EF Core |
 | `QRCoder` | 1.9.0 | Runtime | Código QR en SVG para configurar el 2FA | Activa | Licencia MIT. Se genera en el servidor. Arrastra `System.Drawing.Common` 6.0.0 |
 | `QuestPDF` | 2026.9.2 | Runtime | Facturas en PDF | Activa | [Licencia Community](https://www.questpdf.com/license/) con condiciones (entre ellas, ingresos anuales bajo 1 M USD en empresas). No es una licencia OSI |
 
@@ -57,7 +56,7 @@ La factura en PDF incrusta copias estáticas de esas dos familias, guardadas con
 
 | Herramienta | Versión | Notas |
 |---|---|---|
-| `dotnet-ef` | 10.0.11 | Declarada, pero el proyecto no usa migraciones |
+| `dotnet-ef` | 10.0.11 | Herramienta local para generar migraciones PostgreSQL |
 
 ---
 
@@ -66,7 +65,10 @@ La factura en PDF incrusta copias estáticas de esas dos familias, guardadas con
 | Fecha | Paquete | De | A | Motivo | Responsable |
 |---|---|---|---|---|---|
 | 2026-10-19 | Todos | - | - | Alta inicial del registro | |
-| 2026-11-26 | `QRCoder` | - | 1.9.0 | QR para configurar el 2FA | |
+| 2026-11-26 | `Npgsql.EntityFrameworkCore.PostgreSQL` | 10.0.4 | Runtime | Proveedor de PostgreSQL | Activa | Migraciones del taller |
+| `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore` | 10.0.11 | Runtime | Claves de protección de datos | Activa | Persistencia compartida en la base |
+| `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` | 10.0.11 | Runtime | Sonda de disponibilidad | Activa | Comprueba el contexto EF Core |
+| `QRCoder` | - | 1.9.0 | QR para configurar el 2FA | |
 | 2026-11-27 | `QuestPDF` | - | 2026.9.2 | Facturas en PDF | |
 | 2026-11-30 | AdminLTE | - | 4.10.4 | Componentes de los dashboards | |
 | 2026-11-30 | Chart.js | - | 4.6.2 | Gráfico del inicio de administración | |
@@ -100,7 +102,7 @@ dotnet test
 - [ ] Mantener alineadas las versiones de `Microsoft.EntityFrameworkCore.*` y `Microsoft.AspNetCore.Identity.*` (misma versión mayor y menor).
 - [ ] Actualizar la versión en el `.csproj` correspondiente.
 - [ ] Ejecutar `dotnet build` y `dotnet test` sin errores.
-- [ ] Si cambia el esquema, actualizar las entidades y `ApplicationDbContext`; no crear ni aplicar migraciones. Fuera de `Development` la base se conserva y `EnsureCreated` no actualiza su esquema.
+- [ ] Si cambia el esquema, revisar la migración PostgreSQL y el arranque con SQLite.
 - [ ] Anotar el cambio en la sección 3 de este documento.
 
 ### Frecuencia recomendada

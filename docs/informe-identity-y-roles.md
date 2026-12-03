@@ -1,7 +1,7 @@
-# Informe: ASP.NET Core Identity y roles
+# Informe histórico del 16 de noviembre de 2026: ASP.NET Core Identity y roles
 
 Fecha de revisión: 16 de noviembre de 2026.  
-Alcance: código actual del repositorio `g3_aspnet` (TALLER .NET).  
+**Archivo histórico.** Las conclusiones, los permisos y las carencias que se enumeran a continuación corresponden a la revisión de esa fecha. Para trabajar con la aplicación actual, consulta [Autenticación y roles](autenticacion-y-roles.md) y [Pruebas y CI](testing-y-ci.md).
 Documentos relacionados: [Autenticación y roles (resumen)](autenticacion-y-roles.md) · [Guía funcional](guia-funcional.md) · [Arquitectura](arquitectura.md) · [Base de datos](base-de-datos-y-migraciones.md) · [Demostración](demo.md).
 
 Este informe describe cómo está montada la autenticación, cómo se definen y asignan los roles, dónde se aplican y qué huecos deja el código respecto al modelo de negocio del taller. Refleja el comportamiento observado, no una propuesta de diseño productivo.

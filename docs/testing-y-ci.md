@@ -41,6 +41,8 @@ dotnet build G3AspNet.sln --configuration Release --no-restore
 dotnet test G3AspNet.sln --configuration Release --no-build --verbosity normal
 ```
 
+En un push a `main`, [deploy-gcp.yml](../.github/workflows/deploy-gcp.yml) también compila y ejecuta la suite antes del trabajo de despliegue. La [Wiki](../.github/workflows/sync-wiki.yml) se genera desde los archivos fuente cuando cambian los documentos incluidos en su workflow.
+
 ## Datos de prueba
 
 Las pruebas no deben depender de datos productivos. Usa los métodos de `AppFactory` (`CreateVehicleAsync`, `CreateRepairAsync`, `CreateSparePartAsync`) para preparar los datos de cada prueba.

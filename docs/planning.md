@@ -1,5 +1,7 @@
 # GRUPO 3 - TALLER .NET
 
+> Registro histórico de planificación. Para conocer el comportamiento actual, consulta la [guía funcional](guia-funcional.md).
+
 > Estado revisado el 26/11/2026 sobre la rama `main` (commit `b61dc49`). El proyecto de pruebas queda fuera de este planning.
 > Actualizado el 26/11/2026: E6 y E8 corregidos.
 > Actualizado el 27/11/2026: E1, E2, E3, E4, E5, E7, E9, E10, E11, E12, E13, E15 y E16 corregidos; la base se conserva fuera de desarrollo; QR de 2FA y registro sin desplegable de rol, hechos.

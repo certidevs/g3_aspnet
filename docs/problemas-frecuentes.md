@@ -45,12 +45,7 @@ En `Development` es el comportamiento previsto: `Database:RecreateOnStartup` est
 
 ### Errores de base de datos tras actualizar la aplicación
 
-Si el modelo ha cambiado, una base conservada tiene el esquema antiguo, porque la aplicación no aplica migraciones al arrancar; consulta [Base de datos](base-de-datos-y-migraciones.md#migraciones). Si falta la columna `DeliveredAt`, puedes [añadirla a mano](base-de-datos-y-migraciones.md#añadir-deliveredat-a-una-base-sqlite-existente).
-
-### No debo generar migraciones
-
-El proyecto no usa migraciones de EF Core.
-Un cambio de esquema es un cambio en las entidades y en [`ApplicationDbContext`](../Data/ApplicationDbContext.cs).
+Comprueba el proveedor efectivo y conserva una copia antes de intervenir. SQLite crea el esquema inicial, pero no actualiza tablas existentes. Con PostgreSQL, revisa los mensajes del inicializador y las migraciones pendientes. Para cambios de modelo y bases PostgreSQL anteriores al historial de migraciones, sigue la [guía de persistencia](base-de-datos-y-migraciones.md#migraciones).
 
 ## Cuentas y acceso
 

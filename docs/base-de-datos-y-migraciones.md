@@ -1,6 +1,6 @@
 # Base de datos y migraciones
 
-La aplicación usa Entity Framework Core con el proveedor SQLite. El contexto [`ApplicationDbContext`](../Data/ApplicationDbContext.cs) hereda de `IdentityDbContext<ApplicationUser>` y reúne las tablas de Identity y las entidades del taller.
+La aplicación usa Entity Framework Core con SQLite o PostgreSQL según `Database:Provider`. El contexto [`ApplicationDbContext`](../Data/ApplicationDbContext.cs) hereda de `IdentityDbContext<ApplicationUser>` y reúne las tablas de Identity y las entidades del taller.
 
 Documentos relacionados: [Modelo de datos](diagrama-er.md) · [Arquitectura](arquitectura.md) · [Configuración](configuracion.md).
 
@@ -26,8 +26,11 @@ Al arrancar, [`DbInitializer`](../Data/DbInitializer.cs) sigue estos pasos:
 flowchart TD
     A["Arranque"] --> B{"Database:RecreateOnStartup?"}
     B -->|Sí| C["EnsureDeleted: borra la base"]
-    B -->|No| D["EnsureCreated: crea el esquema si no hay tablas"]
-    C --> D
+    B -->|No| P{"Proveedor"}
+    C --> P
+    P -->|SQLite| D["EnsureCreated"]
+    P -->|PostgreSQL| M["Adopta el esquema anterior si corresponde y aplica migraciones"]
+    M --> E
     D --> E["Crea los roles que falten"]
     E --> F{"AdminAccount configurado<br/>y sin ningún Admin?"}
     F -->|Sí| G["Crea el administrador inicial"]
@@ -44,7 +47,7 @@ flowchart TD
 | `SeedData:Enabled` | `false` | `true` |
 
 - Los perfiles `http` y `https` usan `Development`: **cada arranque local borra la base**.
-- Fuera de `Development` los datos se conservan. En Docker hace falta además montar un volumen.
+- Con `Database:RecreateOnStartup=false` se conservan los datos. El valor `true` ejecuta el borrado también con PostgreSQL. En Docker hace falta además montar un volumen.
 - Los datos demo solo se cargan en una base sin cuentas. Desactivar el seed no elimina las cuentas demo ya creadas.
 
 ### Administrador inicial
@@ -58,7 +61,7 @@ Se define con `AdminAccount:UserName`, `AdminAccount:Email` y `AdminAccount:Pass
 
 ## Migraciones
 
-Las migraciones se usan **solo en producción (PostgreSQL)**. SQLite (desarrollo y pruebas) sigue creando el esquema con `EnsureCreated` y, en `Development`, lo recrea al arrancar.
+El proveedor selecciona la estrategia de esquema en cualquier entorno. PostgreSQL aplica las migraciones pendientes. SQLite (desarrollo y pruebas) sigue creando el esquema con `EnsureCreated` y, en `Development`, lo recrea al arrancar.
 
 | Entorno | Proveedor | Esquema |
 |---|---|---|
@@ -69,12 +72,12 @@ Las migraciones de `Migrations/` están generadas para PostgreSQL. Al arrancar c
 
 ### Base de producción anterior a las migraciones
 
-Las bases creadas con `EnsureCreated` tienen las tablas pero no el historial `__EFMigrationsHistory`. En el primer arranque, la aplicación añade `Repairs.DeliveredAt` si falta y registra `InitialCreate` como aplicada. No hace falta ejecutar nada a mano. Haz antes una copia: `gcloud sql backups create --instance=g3-aspnet-pg --project=<PROJECT_ID>`.
+El inicializador reconoce el esquema PostgreSQL anterior cuando existe `AspNetUsers` y no hay migraciones registradas. En el primer arranque, la aplicación añade `Repairs.DeliveredAt` si falta y registra `InitialCreate` como aplicada. No hace falta ejecutar nada a mano. Haz antes una copia: `gcloud sql backups create --instance=g3-aspnet-pg --project="$(gcloud config get-value project)"`.
 
 ### Cambiar el modelo
 
 1. Modifica las entidades y `ApplicationDbContext`.
-2. Genera la migración (no se conecta a ninguna base):
+2. Genera la migración con valores ficticios de diseño:
 
    ```bash
    dotnet tool restore

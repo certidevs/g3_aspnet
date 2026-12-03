@@ -8,7 +8,7 @@ Sesión orientada a **Fundación Adecco**, empresas y consultores. Material comp
 - [ ] Datos de ejemplo cargados (automático en `Development`; con Docker hay que activarlo, ver [despliegue](despliegue.md#demo-en-local)).
 - [ ] Navegador en **tema claro** (mejor en proyector).
 - [ ] Diapositivas exportadas desde [Marp](diapositivas-presentacion-adecco.marp.md) o pestaña del outline abierta.
-- [ ] Credenciales: tabla en [demo.md](demo.md) (no compartir como material impreso en producción).
+- [ ] Cuentas locales de ejemplo: tabla en [demo.md](demo.md) (no compartir como material impreso en producción).
 - [ ] Plan B: capturas o [diagrama ER](diagrama-er.md) / [PNG](img/modelo_entidad_relacion.png) si falla la red local.
 - [ ] Segundo portátil o vídeo grabado de la demo (opcional).
 
@@ -60,7 +60,7 @@ Seguir [demo.md](demo.md). Orden optimizado para audiencia mixta:
 
 #### A. Administración (≈4 min) — demo.md §1
 
-1. Login `admin` / contraseña en [demo.md](demo.md).
+1. Inicia sesión con la cuenta local `admin` preparada antes de la sesión.
 2. **Administración de usuarios**: buscar `user`, cambiar rol a `Customer`.
 3. Intentar borrar la propia cuenta → mensaje de protección.
 
@@ -112,7 +112,7 @@ Enlace a detalle: [guía funcional — reglas](guia-funcional.md#reglas-de-negoc
 **Objetivo:** transparencia sin restar mérito formativo.
 
 1. Estado: prototipo avanzado, **en desarrollo**; CI y tests.
-2. Hoy: los datos se conservan fuera de desarrollo, pero **sin migraciones** — adecuado para formación y demo, no para producción directa.
+2. Hoy: SQLite para la demo y migraciones EF Core en PostgreSQL para el despliegue en Cloud Run.
 3. Roadmap de 6 hitos del [dossier](presentacion-adecco.md#roadmap-hacia-un-piloto).
 4. Propuesta de colaboración: piloto con taller, usuarios de prueba, 4–6 semanas de feedback.
 
@@ -142,7 +142,7 @@ Enlace a detalle: [guía funcional — reglas](guia-funcional.md#reglas-de-negoc
 
 | Pregunta | Respuesta orientativa |
 |---|---|
-| ¿Está listo para venderse? | Prototipo para demostrar capacidad; piloto tras migraciones y despliegue seguro. |
+| ¿Está listo para venderse? | Prototipo para demostrar capacidad; un piloto requiere ensayar la recuperación y acordar el tratamiento de datos. |
 | ¿Un cliente puede modificar reparaciones? | No. Solo consulta las de sus vehículos; el servidor lo comprueba. |
 | ¿Por qué SQLite? | Simplicidad en formación; piloto puede cambiar de motor. |
 | ¿Cuántas personas en el equipo? | Grupo 3 — cuatro integrantes (+ mentores listados en README). |

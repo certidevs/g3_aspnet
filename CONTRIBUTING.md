@@ -2,12 +2,15 @@
 
 Cómo trabajar en el repositorio: ramas, commits, pull requests y reglas de código.
 
+## Comunicar un problema o proponer una mejora
+
+En los [issues del proyecto](https://github.com/certidevs/g3_aspnet/issues), indica la versión o commit, el entorno, los pasos y el resultado esperado y observado. Para una mejora, describe la necesidad y un ejemplo. Omite credenciales, datos personales y detalles sensibles de seguridad en informes públicos.
+
 ## Flujo de trabajo
 
 Una tarea, una rama. Los cambios llegan a `main` mediante pull request.
 El flujo está dibujado en [`flujo-ramas-pull-request.excalidraw`](flujo-ramas-pull-request.excalidraw).
 
-<!-- TODO: `.github/copilot-instructions.md` dice que el equipo trabaja directamente sobre `main`, y el diagrama dice que nadie escribe en `main`. Esta guía sigue el diagrama, que es lo que refleja el historial de pull requests. Confirmar y unificar. -->
 
 ```mermaid
 flowchart LR
@@ -37,7 +40,7 @@ flowchart LR
 3. Trabaja con commits pequeños:
 
    ```bash
-   git add .
+   git add -- ruta/al/archivo
    git commit -m "feat: descripción breve"
    ```
 
@@ -48,7 +51,7 @@ flowchart LR
    ```
 
 5. Abre una pull request hacia `main` en GitHub.
-6. Espera la revisión y la aprobación. <!-- TODO: indicar quién revisa; el diagrama nombra a una persona concreta. -->
+6. Espera la revisión y la aprobación.
 7. Fusiona la pull request y borra la rama en GitHub.
 8. Limpia en local:
 
@@ -104,14 +107,14 @@ dotnet test G3AspNet.sln --configuration Release --no-build
 
 ## Cambios en el modelo de datos
 
-El proyecto no usa migraciones. No las generes.
+Sigue el [procedimiento de migraciones PostgreSQL](docs/base-de-datos-y-migraciones.md#cambiar-el-modelo).
 
 1. Modifica la entidad en [`Models/`](Models).
 2. Configura la relación y su `OnDelete` en [`ApplicationDbContext`](Data/ApplicationDbContext.cs).
 3. Añade filas de ejemplo en [`DbInitializer`](Data/DbInitializer.cs).
 4. Actualiza el [modelo de datos](docs/diagrama-er.md).
 
-En `Development` la base de datos se recrea en cada arranque. En otros entornos se conserva y su esquema no se actualiza: avisa si tu cambio afecta a un despliegue con datos.
+La configuración local recrea SQLite al arrancar. Si el cambio afecta a datos existentes, explica en la PR el impacto y cómo lo has probado.
 
 ## Documentación
 
@@ -129,28 +132,6 @@ Si cambias el comportamiento visible, actualiza el documento que corresponda:
 | Paquetes | [Dependencias](docs/DEPENDENCIAS.md) |
 | Módulo de reparaciones | [Documentación técnica](docs/documentacion-tecnica-reparaciones.md) |
 | Configuración, ejecución o estructura | [README](README.md) |
-
-## Traducción al inglés
-
-La documentación se escribe en español. [`scripts/translate-docs.py`](scripts/translate-docs.py) la traduce al inglés con la API de DeepL y deja el resultado en `docs/en/`.
-
-- Se traducen `README.md`, `CONTRIBUTING.md` y los Markdown de `docs/` versionados en git. Los archivos sin seguimiento no se envían a DeepL.
-- No se traducen los bloques de código (tampoco los diagramas Mermaid), el código en línea, las URL, los comentarios HTML ni el front matter.
-- Solo se envía el texto nuevo o modificado. El resto se reutiliza de `docs/en/.translation-cache.json`.
-- No edites `docs/en/` a mano: se regenera por completo. Corrige el texto en español.
-
-Para ejecutarlo en local, define la variable de entorno `DEEPL_API_KEY` sin escribir la clave en ningún archivo del repositorio:
-
-```bash
-python3 scripts/translate-docs.py --dry-run   # cuenta lo pendiente, sin clave
-read -rs DEEPL_API_KEY && export DEEPL_API_KEY
-python3 scripts/translate-docs.py
-```
-
-En GitHub, el workflow [`translate-docs.yml`](.github/workflows/translate-docs.yml) se ejecuta cuando llegan cambios de documentación a `main` y abre una pull request desde la rama `docs/traduccion-en`. Necesita:
-
-1. El secreto `DEEPL_API_KEY` en **Settings → Secrets and variables → Actions**. Sin él, el workflow avisa y no traduce.
-2. La opción **Allow GitHub Actions to create and approve pull requests**, en **Settings → Actions → General**. Sin ella, la rama se sube, pero la pull request hay que abrirla a mano.
 
 ## Wiki
 

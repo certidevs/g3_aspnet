@@ -6,6 +6,7 @@ Documentos del paquete:
 
 | Documento | Uso |
 |---|---|
+| [Recorrido breve](demo.md#recorrido-de-3-minutos-y-30-segundos) | Demo de 3:30 con mecánico y cliente |
 | Este dossier | Lectura previa y referencia durante la reunión |
 | [Guion 45 minutos](guion-presentacion-adecco.md) | Cronometraje y plan B |
 | [Outline de diapositivas](diapositivas-presentacion-adecco.md) | Títulos, bullets y notas del orador |
@@ -76,7 +77,7 @@ flowchart TB
 
 ## Demostración recomendada en reunión
 
-Guion completo y credenciales: [demostración](demo.md) (solo entorno de desarrollo).
+Guion y nombres de las cuentas de ejemplo: [demostración](demo.md) (solo entorno de desarrollo).
 
 **Cinco escenarios que mejor transmiten valor:**
 
@@ -118,16 +119,16 @@ Formación contextualizada en un **dominio de negocio** (taller) facilita explic
 | Funcionalidad de taller | Implementada: vehículos, flujo de reparaciones, stock, costes, área cliente |
 | Seguridad | Permisos por rol y por recurso, 2FA, bloqueo y límite de peticiones |
 | Entorno | Prototipo **en desarrollo**; adecuado para demo y evaluación formativa |
-| Base de datos | SQLite con datos conservados fuera de desarrollo; **sin migraciones ni copias de seguridad** |
-| Despliegue | Perfil local y Docker; sin piloto productivo declarado aún |
+| Base de datos | SQLite local y migraciones de EF Core al arrancar con PostgreSQL |
+| Despliegue | Perfil local, imagen Docker y flujo de despliegue a Cloud Run |
 
-Mensaje para consultores: el equipo demuestra **capacidad de llevar un producto de cero a demo estable**; el paso a piloto con un taller implica migraciones, configuración de despliegue y acuerdos de datos (véase roadmap).
+Mensaje para consultores: el equipo demuestra **capacidad de llevar un producto de cero a demo estable**; el paso a piloto con un taller requiere ensayar restauraciones, verificar la configuración y acordar el tratamiento de datos (véase roadmap).
 
 ## Roadmap hacia un piloto
 
 Hitos realistas alineados con el estado del código y la documentación técnica:
 
-1. **Evolución de los datos** — migraciones EF Core y copias de seguridad.
+1. **Evolución de los datos** — ensayar la restauración de una copia y comprobar los datos.
 2. **Despliegue seguro** — proxy con HTTPS y gestión de la configuración sensible.
 3. **Cita y presupuesto** — el cliente pide cita y aprueba el presupuesto antes de empezar (propuesta del [planning](planning.md)).
 4. **Reposición de stock** — registrar entradas de almacén y su coste; el aviso de stock bajo ya existe.
@@ -138,7 +139,7 @@ Hitos realistas alineados con el estado del código y la documentación técnica
 
 ### ¿Se puede usar en producción hoy?
 
-No como producto terminado. Es un **prototipo formativo**, sin migraciones ni copias de seguridad. El roadmap describe el camino a piloto.
+No como producto terminado. Es un **prototipo formativo**. El repositorio incluye migraciones PostgreSQL y un flujo de despliegue. El roadmap describe el camino a piloto.
 
 ### ¿Qué datos personales maneja?
 
@@ -146,7 +147,7 @@ Cuentas de usuario (correo, nombre visible, avatar opcional), vehículos asociad
 
 ### ¿Cuánto cuesta desplegarlo?
 
-Stack abierto: puede ejecutarse en un servidor modesto o contenedor; SQLite es suficiente para demo; un piloto podría valorar SQL Server o PostgreSQL. Sin licencias de producto propietario obligatorias para la demo actual.
+Stack abierto: puede ejecutarse en un servidor modesto o contenedor; SQLite es suficiente para demo; el despliegue configurado utiliza PostgreSQL en Cloud SQL. Sin licencias de producto propietario obligatorias para la demo actual.
 
 ### ¿Qué necesitaríamos de una empresa colaboradora?
 
@@ -163,5 +164,5 @@ Demo en vivo, explicación de roles y reglas de negocio, y conversación sobre s
 | Guía funcional | [guia-funcional.md](guia-funcional.md) |
 | Modelo de datos (Mermaid) | [diagrama-er.md](diagrama-er.md) |
 | Diagrama ER (imagen) | [img/modelo_entidad_relacion.png](img/modelo_entidad_relacion.png) |
-| Instalación y ejecución | [README](../README.md#instalación-y-ejecución) |
+| Instalación y ejecución | [README](../README.md#ejecutar-en-local) |
 | Equipo Grupo 3 | [README](../README.md#equipo) |

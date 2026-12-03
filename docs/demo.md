@@ -11,7 +11,7 @@ Documentos relacionados: [README](../README.md) · [Guía funcional](guia-funcio
 
 ## Antes de empezar
 
-1. Arranca la aplicación como se indica en el [README](../README.md#instalación-y-ejecución).
+1. Arranca la aplicación como se indica en el [README](../README.md#ejecutar-en-local).
 2. Con el perfil `http` (`Development`), cada arranque borra y recrea la base de datos y vuelve a cargar los datos de ejemplo.
 3. Abre <http://localhost:5107>.
 
@@ -40,7 +40,20 @@ Esta documentación no publica contraseñas. Usa estas cuentas únicamente en un
 | `customer2` | `3456JKL`, `7890MNP` |
 | `customer3` | `2468RST`, `1357VWX` |
 
-## Guion
+## Recorrido de 3 minutos y 30 segundos
+
+Antes del directo, arranca la aplicación una vez, comprueba la portada y prepara dos sesiones independientes de navegador: una para `mechanic` y otra para `customer`. La guía de [primeros pasos](primeros-pasos.md) explica qué base se recrea. Anota el stock visible del filtro antes de presentar.
+
+| Tiempo | Acción | Qué debe ver el público |
+|---|---|---|
+| 0:00–0:25 | Muestra la portada y pasa a la sesión del mecánico. | Entrada al taller y listado de reparaciones asignadas. |
+| 0:25–1:30 | Crea una reparación para `1234ABC`. Elige **Cambio de aceite**, deja la fecha propuesta, indica el kilometraje de entrada (por ejemplo, 10 000 km), escribe «Revisión de filtro demo» como descripción e indica **1 hora**. | Reparación pendiente, asignada a `mechanic`, con 45 € de mano de obra. |
+| 1:30–2:30 | Desde el detalle añade **1 Filtro de aceite** (`BOS-0451103`). Consulta el catálogo y vuelve al detalle. | Con el precio de ejemplo, la pieza cuesta 14,50 €. En una base recién sembrada el stock pasa de 18 a 17 unidades y el coste total es **59,50 €**. |
+| 2:30–3:30 | En la sesión de `customer`, abre Reparaciones y selecciona «Revisión de filtro demo». | El cliente encuentra el trabajo de su vehículo y puede consultar el detalle y el coste. |
+
+Si falta tiempo, termina en el detalle del mecánico. Para ampliar, intenta añadir más unidades que el stock disponible y comprueba que la cantidad se conserva. Si ensayas varias veces, identifica cada reparación con una descripción distinta.
+
+## Escenarios para una sesión larga
 
 ### 1. Administración de cuentas
 
@@ -93,4 +106,4 @@ Esta documentación no publica contraseñas. Usa estas cuentas únicamente en un
 1. Abre **Mi perfil → Seguridad 2FA** y escanea el código QR con una app autenticadora.
 2. Introduce el código de 6 dígitos y activa la 2FA.
 3. Cierra sesión y vuelve a entrar. Se pide el código.
-4. La 2FA desaparece al reiniciar la aplicación.
+4. Con el perfil local predeterminado, el reinicio recrea la base y elimina también la configuración de 2FA. En una base persistente se conserva.

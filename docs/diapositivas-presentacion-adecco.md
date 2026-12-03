@@ -246,7 +246,7 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 - Prototipo funcional avanzado
 - Entorno de formación y demo
-- Datos persistentes, aún sin migraciones
+- SQLite local y migraciones PostgreSQL al arrancar
 
 **Notas:** Tono neutral: siguiente paso claro, no excusa.
 
@@ -258,7 +258,7 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 **Bullets:**
 
-- Migraciones y copias de seguridad
+- Ensayar la restauración de una copia de seguridad
 - Cita y presupuesto del cliente
 - Reposición de stock
 - Piloto con empresa colaboradora
