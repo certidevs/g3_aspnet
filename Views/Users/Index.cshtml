@@ -8,7 +8,7 @@
         <h1 class="h2 mb-1">Usuarios</h1>
         <p class="text-secondary mb-0">Administración común para los proyectos de grupo.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Nuevo usuario</a>
+    <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Nuevo usuario</a>
 </div>
 
 <form method="get" class="card card-body mb-4">
@@ -17,7 +17,7 @@
             <label asp-for="Search" class="form-label">Buscar</label>
             <input asp-for="Search" class="form-control" placeholder="Usuario, nombre o email" />
         </div>
-        <div class="col-md-auto"><button class="btn btn-primary" type="submit">Buscar</button></div>
+        <div class="col-md-auto"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>Buscar</button></div>
     </div>
 </form>
 
@@ -43,7 +43,7 @@ else
                         </td>
                         <td><span class="badge text-bg-secondary">@item.Role</span></td>
                         <td class="columna-estado"><span class="badge @(item.User.IsActive ? "text-bg-success" : "text-bg-secondary")">@(item.User.IsActive ? "Activa" : "Inactiva")</span></td>
-                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.User.Id">Ver</a></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.User.Id"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver</a></td>
                     </tr>
                 }
             </tbody>

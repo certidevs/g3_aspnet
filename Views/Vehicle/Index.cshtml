@@ -11,7 +11,7 @@
     </div>
     @if (canManage)
     {
-        <a class="btn btn-primary" asp-action="Create">Nuevo vehículo</a> 
+        <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nuevo vehículo</a> 
     }
 </div>
 
@@ -48,11 +48,11 @@ else
                         <td class="text-end text-nowrap">
                             <div class="btn-group" role="group" aria-label="Acciones">
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
-                                   aria-label="Ver vehículo @item.LicensePlate">Ver</a>
+                                   aria-label="Ver vehículo @item.LicensePlate"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver</a>
                                 @if (canManage)
                                 {
-                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar vehículo @item.LicensePlate">Editar</a>
-                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="ConfirmDelete" asp-route-id="@item.Id" aria-label="Eliminar vehículo @item.LicensePlate">Eliminar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar vehículo @item.LicensePlate"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Editar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="ConfirmDelete" asp-route-id="@item.Id" aria-label="Eliminar vehículo @item.LicensePlate"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar</a>
                                 }
                             </div>
                         </td>

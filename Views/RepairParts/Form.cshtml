@@ -9,11 +9,11 @@
     <h1 class="h2 mb-0">@(isNew ? "Añadir pieza a una reparación" : $"Editar pieza #{Model.Id}")</h1>
     @if (isNew)
     {
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Cancelar</a>
     }
     else
     {
-        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Cancelar</a>
     }
 </div>
 

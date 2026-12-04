@@ -1,6 +1,6 @@
 ﻿@model Repair
 
-<a class="btn btn-outline-secondary mb-3" asp-action="Details" asp-route-id="@Model.Id">Volver a la reparación</a>
+<a class="btn btn-outline-secondary mb-3" asp-action="Details" asp-route-id="@Model.Id"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Volver a la reparación</a>
 
 <div class="row justify-content-center">
     <div class="col-lg-7">
@@ -25,8 +25,8 @@
                         <partial name="_ClosedRepairConfirmation" />
                     }
                     <div class="d-flex gap-2">
-                    <button class="btn btn-danger" type="submit">Eliminar definitivamente</button>
-                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+                    <button class="btn btn-danger" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar definitivamente</button>
+                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Cancelar</a>
                     </div>
                 </form>
             </div>

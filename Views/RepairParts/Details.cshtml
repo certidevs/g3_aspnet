@@ -7,7 +7,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h2 mb-0">Pieza usada #@Model.Id</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Volver</a>
 </div>
 
 <div class="card">
@@ -33,11 +33,11 @@
             <div class="btn-group">
                 @if (canEdit)
                 {
-                    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Editar</a>
+                    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Editar</a>
                 }
                 @if (canDelete)
                 {
-                    <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Eliminar</a>
+                    <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar</a>
                 }
             </div>
         </div>

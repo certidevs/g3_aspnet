@@ -13,16 +13,16 @@
     <div class="d-flex gap-2">
         @if (lowStockFilter)
         {
-            <a class="btn btn-outline-secondary" asp-action="Index">Ver todos</a>
+            <a class="btn btn-outline-secondary" asp-action="Index"><i class="fa-solid fa-list me-1" aria-hidden="true"></i>Ver todos</a>
         }
         else
         {
-            <a class="btn btn-sm btn-outline-primary" asp-action="Index" asp-route-lowStock="true">Stock bajo</a>
+            <a class="btn btn-sm btn-outline-primary" asp-action="Index" asp-route-lowStock="true"><i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Stock bajo</a>
         }
 
         @if (isStaff)
         {
-            <a class="btn btn-primary" asp-action="Create">Nuevo recambio</a>
+            <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nuevo recambio</a>
         }
     </div>
 </div>
@@ -79,13 +79,13 @@ else
                         aria-label="Reponer stock de @item.Name">Reponer</button>
             }
             <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
-               aria-label="Ver recambio @item.Name">Ver</a>
+               aria-label="Ver recambio @item.Name"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver</a>
             @if (isStaff)
             {
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id"
-                   aria-label="Editar recambio @item.Name">Editar</a>
+                   aria-label="Editar recambio @item.Name"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Editar</a>
                 <button type="submit" form="delete-@item.Id" class="btn btn-sm btn-outline-danger"
-                        aria-label="Eliminar recambio @item.Name">Eliminar</button>
+                        aria-label="Eliminar recambio @item.Name"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar</button>
             }
         </div>
     </div>

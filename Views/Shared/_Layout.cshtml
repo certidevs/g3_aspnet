@@ -64,25 +64,25 @@
                 </button>
                 <div class="collapse navbar-collapse order-lg-0" id="mainNav">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class='@NavClass("Home")' asp-controller="Home" asp-action="Index">Inicio</a></li>
+                        <li class="nav-item"><a class='@NavClass("Home")' asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house me-1" aria-hidden="true"></i>Inicio</a></li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item dropdown">
-                                <a class='@(tallerActivo ? "nav-link dropdown-toggle active" : "nav-link dropdown-toggle")' href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Taller</a>
+                                <a class='@(tallerActivo ? "nav-link dropdown-toggle active" : "nav-link dropdown-toggle")' href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-screwdriver-wrench me-1" aria-hidden="true"></i>Taller</a>
                                 <ul class="dropdown-menu">
                                     @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic) || User.IsInRole(RoleNames.Customer))
                                     {
-                                        <li><a class="dropdown-item" asp-controller="Vehicle" asp-action="Index">Vehículos</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Vehicle" asp-action="Index"><i class="fa-solid fa-car-side fa-fw me-2" aria-hidden="true"></i>Vehículos</a></li>
                                     }
-                                    <li><a class="dropdown-item" asp-controller="Repairs" asp-action="Index">Reparaciones</a></li>
-                                    <li><a class="dropdown-item" asp-controller="RepairParts" asp-action="Index">Piezas usadas</a></li>
-                                    <li><a class="dropdown-item" asp-controller="SpareParts" asp-action="Index">Recambios</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Repairs" asp-action="Index"><i class="fa-solid fa-gears fa-fw me-2" aria-hidden="true"></i>Reparaciones</a></li>
+                                    <li><a class="dropdown-item" asp-controller="RepairParts" asp-action="Index"><i class="fa-solid fa-screwdriver-wrench fa-fw me-2" aria-hidden="true"></i>Piezas usadas</a></li>
+                                    <li><a class="dropdown-item" asp-controller="SpareParts" asp-action="Index"><i class="fa-solid fa-boxes-stacked fa-fw me-2" aria-hidden="true"></i>Recambios</a></li>
                                 </ul>
                             </li>
                         }
                         @if (User.IsInRole(RoleNames.Admin))
                         {
-                            <li class="nav-item"><a class='@NavClass("Users")' asp-controller="Users" asp-action="Index">Administración de usuarios</a></li>
+                            <li class="nav-item"><a class='@NavClass("Users")' asp-controller="Users" asp-action="Index"><i class="fa-solid fa-users-gear me-1" aria-hidden="true"></i>Administración de usuarios</a></li>
                         }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center gap-lg-2">
@@ -101,12 +101,12 @@
                                     <span>@currentName</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">Mi perfil</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Edit">Editar perfil</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index"><i class="fa-solid fa-user fa-fw me-2" aria-hidden="true"></i>Mi perfil</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Edit"><i class="fa-solid fa-user-pen fa-fw me-2" aria-hidden="true"></i>Editar perfil</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
                                         <form asp-controller="Account" asp-action="Logout" method="post">
-                                            <button class="dropdown-item text-danger" type="submit">Cerrar sesión</button>
+                                            <button class="dropdown-item text-danger" type="submit"><i class="fa-solid fa-right-from-bracket fa-fw me-2" aria-hidden="true"></i>Cerrar sesión</button>
                                         </form>
                                     </li>
                                 </ul>
@@ -114,8 +114,8 @@
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Iniciar sesión</a></li>
-                            <li class="nav-item"><a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Crear cuenta</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login"><i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Iniciar sesión</a></li>
+                            <li class="nav-item"><a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Crear cuenta</a></li>
                         }
                     </ul>
                 </div>

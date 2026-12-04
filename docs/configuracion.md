@@ -16,7 +16,9 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 | `FileUploads:Images:MaxFileSizeBytes` | Límite del tamaño de una imagen subida. |
 | `FileUploads:Images:AllowedExtensions` | Extensiones permitidas para las imágenes. |
 | `Invoice:VatRate` | Porcentaje de IVA que se suma en la factura. |
-| `Invoice:IssuerName`, `Invoice:IssuerTaxId`, `Invoice:IssuerAddress` | Datos del taller que aparecen en la factura; los vacíos no se imprimen. |
+| `Invoice:IssuerName`, `IssuerTaxId`, `IssuerAddress`, `IssuerPhone`, `IssuerEmail`, `IssuerRegistry` | Datos del taller que aparecen en la factura; los vacíos no se imprimen. |
+| `Invoice:PaymentMethod`, `Iban`, `PaymentTermsDays` | Forma de pago, IBAN (sin IBAN no se imprime el bloque «Datos de pago») y días hasta el vencimiento (0 = a la entrega). |
+| `Invoice:FooterNote` | Texto legal del pie de la factura (garantía, RGPD). Vacío para omitirlo. |
 | `Dashboard:DiasRetraso` | Días que puede llevar abierta una reparación antes de marcarse con retraso. Por defecto, 5. |
 | `Taller:Telefono`, `Taller:WhatsApp`, `Taller:Direccion`, `Taller:MapaUrl` | Contacto que ve una cuenta sin vehículos. Lo vacío no se muestra; sin `MapaUrl` se busca la dirección en Google Maps. WhatsApp necesita el prefijo internacional. |
 | `Taller:Horario` | Filas del horario: `Etiqueta`, `Dias` (nombres en inglés), `Abre` y `Cierra` (`HH:mm`). Sin horas, esos días figura como cerrado. No admite horarios que pasen de medianoche. |

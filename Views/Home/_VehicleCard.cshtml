@@ -26,7 +26,7 @@
                             </p>
                         </div>
                         <a class="btn btn-sm btn-outline-secondary" asp-controller="Repairs" asp-action="Details"
-                           asp-route-id="@repair.Id" aria-label="Ver la reparación @repair.Id de @vehicle.LicensePlate">Ver reparación</a>
+                           asp-route-id="@repair.Id" aria-label="Ver la reparación @repair.Id de @vehicle.LicensePlate"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver reparación</a>
                     </div>
                     <partial name="_RepairSteps" model="repair.Status" />
                 </article>

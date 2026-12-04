@@ -14,7 +14,7 @@
     </div>
     @if (isStaff)
     {
-        <a class="btn btn-primary" asp-action="Create">Nueva reparación</a>
+        <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nueva reparación</a>
     }
 </div>
 
@@ -64,14 +64,14 @@ else
                         <td class="text-end text-nowrap">
                             <div class="btn-group" role="group">
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
-                                   aria-label="Ver reparación @item.Id">Ver</a>
+                                   aria-label="Ver reparación @item.Id"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver</a>
                                 @if (canEditRow)
                                 {
-                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar reparación @item.Id">Editar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar reparación @item.Id"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Editar</a>
                                 }
                                 @if (isAdmin)
                                 {
-                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id" aria-label="Eliminar reparación @item.Id">Eliminar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id" aria-label="Eliminar reparación @item.Id"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar</a>
                                 }
                             </div>
                         </td>

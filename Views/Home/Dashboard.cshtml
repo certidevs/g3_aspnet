@@ -19,12 +19,12 @@
     <div class="d-flex flex-wrap gap-2">
         @if (Model.Audience is DashboardAudience.Admin or DashboardAudience.Mechanic)
         {
-            <a class="btn btn-primary" asp-controller="Repairs" asp-action="Create">Nueva reparación</a>
-            <a class="btn btn-outline-secondary" asp-controller="Vehicle" asp-action="Create">Nuevo vehículo</a>
+            <a class="btn btn-primary" asp-controller="Repairs" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nueva reparación</a>
+            <a class="btn btn-outline-secondary" asp-controller="Vehicle" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nuevo vehículo</a>
         }
         @if (Model.Audience == DashboardAudience.Admin)
         {
-            <a class="btn btn-outline-secondary" asp-controller="Users" asp-action="Create">Nuevo usuario</a>
+            <a class="btn btn-outline-secondary" asp-controller="Users" asp-action="Create"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Nuevo usuario</a>
         }
     </div>
 </div>

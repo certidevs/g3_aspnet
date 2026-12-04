@@ -10,7 +10,7 @@
     <h1 class="h2 mb-0">Piezas usadas en reparaciones</h1>
     @if (isStaff)
     {
-        <a class="btn btn-primary" asp-action="Create">Añadir pieza</a>
+        <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Añadir pieza</a>
     }
 </div>
 
@@ -47,11 +47,11 @@ else
                     <td class="d-none d-md-table-cell">@((item.Quantity * item.UnitPrice).ToString("N2"))&nbsp;€</td>
                     <td class="text-end text-nowrap">
                         <div class="btn-group" role="group">
-                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Ver</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver</a>
                             @if (canModify)
                             {
-                                <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Editar</a>
-                                <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+                                <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Editar</a>
+                                <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar</a>
                             }
                         </div>
                     </td>
