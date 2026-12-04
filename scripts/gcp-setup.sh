@@ -21,6 +21,7 @@ CLOUDSQL_TIER="${CLOUDSQL_TIER:-db-f1-micro}"
 DB_NAME="${DB_NAME:-g3_aspnet}"
 DB_USER="${DB_USER:-g3_app}"
 DB_SECRET="${DB_SECRET:-g3-aspnet-db-connection}"
+DEMO_SECRET="${DEMO_SECRET:-g3-aspnet-demo-password}"
 AVATARS_BUCKET="${AVATARS_BUCKET:-${PROJECT_ID}-g3-avatars}"
 RUNTIME_SA_NAME="${RUNTIME_SA_NAME:-g3-aspnet-run}"
 
@@ -140,6 +141,19 @@ else
   echo "    El secreto '${DB_SECRET}' ya existe; se conserva sin sobrescribir la contraseña."
 fi
 
+if ! gcloud secrets describe "${DEMO_SECRET}" --project="${PROJECT_ID}" >/dev/null 2>&1; then
+  DEMO_PASSWORD_VALUE="${DEMO_PASSWORD:-Taller$(openssl rand -base64 12 | tr -dc 'A-Za-z0-9' | head -c 10)9!}"
+  gcloud secrets create "${DEMO_SECRET}" \
+    --replication-policy=automatic \
+    --project="${PROJECT_ID}"
+  printf '%s' "${DEMO_PASSWORD_VALUE}" | gcloud secrets versions add "${DEMO_SECRET}" \
+    --data-file=- \
+    --project="${PROJECT_ID}"
+  unset DEMO_PASSWORD_VALUE
+else
+  echo "    El secreto '${DEMO_SECRET}' ya existe; se conserva sin sobrescribir la contraseña demo."
+fi
+
 echo "==> 6/7 Creando Service Account de runtime (${RUNTIME_SA_EMAIL}) con mínimo privilegio..."
 if ! gcloud iam service-accounts describe "${RUNTIME_SA_EMAIL}" \
   --project="${PROJECT_ID}" >/dev/null 2>&1; then
@@ -162,6 +176,11 @@ gcloud secrets add-iam-policy-binding "${DB_SECRET}" \
   --role="roles/secretmanager.secretAccessor" \
   --project="${PROJECT_ID}" >/dev/null
 
+gcloud secrets add-iam-policy-binding "${DEMO_SECRET}" \
+  --member="serviceAccount:${RUNTIME_SA_EMAIL}" \
+  --role="roles/secretmanager.secretAccessor" \
+  --project="${PROJECT_ID}" >/dev/null
+
 echo "==> 7/7 Concediendo permisos de despliegue a Cloud Build..."
 for BUILD_SA in "${CLOUDBUILD_SA}" "${COMPUTE_SA}"; do
   gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
@@ -178,8 +197,25 @@ for BUILD_SA in "${CLOUDBUILD_SA}" "${COMPUTE_SA}"; do
     --member="serviceAccount:${BUILD_SA}" \
     --role="roles/iam.serviceAccountUser" \
     --project="${PROJECT_ID}" >/dev/null || true
+
+  gcloud secrets add-iam-policy-binding "${DEMO_SECRET}" \
+    --member="serviceAccount:${BUILD_SA}" \
+    --role="roles/secretmanager.viewer" \
+    --project="${PROJECT_ID}" >/dev/null || true
 done
+
+if gcloud run services describe "${SERVICE_NAME}" --region="${REGION}" --project="${PROJECT_ID}" >/dev/null 2>&1; then
+  echo "==> Vinculando secreto de datos demo al servicio Cloud Run existente (${SERVICE_NAME})..."
+  gcloud run services update "${SERVICE_NAME}" \
+    --region="${REGION}" \
+    --project="${PROJECT_ID}" \
+    --update-secrets="SeedData__Password=${DEMO_SECRET}:latest" \
+    --update-env-vars="SeedData__Enabled=true,SeedData__Profile=Production"
+fi
 
 echo ""
 echo "Infraestructura lista. Despliega la aplicación con:"
 echo "  gcloud builds submit --config cloudbuild.yaml ."
+echo ""
+echo "Para consultar la contraseña de las cuentas demo de producción:"
+echo "  gcloud secrets versions access latest --secret=${DEMO_SECRET} --project=${PROJECT_ID}"

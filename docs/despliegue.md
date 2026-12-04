@@ -74,8 +74,8 @@ El repositorio incluye el aprovisionamiento inicial ([`scripts/gcp-setup.sh`](..
 | Ejecución | Cloud Run Gen2 (`g3-aspnet`) | HTTPS automático, escalado a 0 (`min-instances=0`, `max-instances=3`), usuario no-root |
 | Base de datos | Cloud SQL PostgreSQL 16 (`g3-aspnet-pg`) | Persistencia transaccional y claves de Data Protection, conectado por Unix socket cifrado (Auth Proxy) |
 | Avatares | Cloud Storage (`<PROJECT_ID>-g3-avatars`) | Montado como volumen GCS FUSE en `/app/wwwroot/uploads/avatars`, sin acceso público directo |
-| Secretos | Secret Manager (`g3-aspnet-db-connection`) | Inyecta `ConnectionStrings__DefaultConnection` en runtime sin exponer contraseñas en git ni en logs |
-| Identidad | Service Account `g3-aspnet-run` | Mínimo privilegio (`cloudsql.client`, `storage.objectUser` en el bucket y `secretmanager.secretAccessor` en el secreto) |
+| Secretos | Secret Manager (`g3-aspnet-db-connection`, `g3-aspnet-demo-password`) | Inyecta `ConnectionStrings__DefaultConnection` y `SeedData__Password` en runtime sin exponer contraseñas en git ni en logs |
+| Identidad | Service Account `g3-aspnet-run` | Mínimo privilegio (`cloudsql.client`, `storage.objectUser` en el bucket y `secretmanager.secretAccessor` en los secretos) |
 
 ### 1. Aprovisionamiento inicial (una sola vez)
 
@@ -106,9 +106,17 @@ gcloud builds submit --config cloudbuild.yaml .
 
 Cloud Build compila la imagen con BuildKit reutilizando caché de Artifact Registry, sube una etiqueta inmutable (`$BUILD_ID`) y despliega una nueva revisión en Cloud Run con `Database__Provider=PostgreSQL` y `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
 
-### 3. Crear el primer administrador
+### 3. Datos demo realistas en producción y administrador
 
-Mantén `SeedData__Enabled=false`. Para inicializar la cuenta, prepara en Secret Manager un secreto con la contraseña, concede acceso de lectura a la identidad del servicio y configura la revisión de Cloud Run con `AdminAccount__Password` como referencia a una versión del secreto. Define `AdminAccount__UserName` y `AdminAccount__Email` para esa misma revisión. Tras verificar el acceso y activar 2FA, retira las tres variables de la configuración. La cuenta persiste en Cloud SQL.
+`scripts/gcp-setup.sh` crea automáticamente el secreto `g3-aspnet-demo-password` en Secret Manager y `cloudbuild.yaml` despliega con `SeedData__Enabled=true` y `SeedData__Profile=Production`. Si la base aún no contiene vehículos ni reparaciones (aunque ya exista tu cuenta `Admin` previa), al arrancar se cargan automáticamente 12 cuentas realistas, 13 vehículos con matrículas españolas DGT, 18 recambios OEM y 24 órdenes de trabajo junto con los datos fiscales y de contacto de `appsettings.Production.json`.
+
+Para consultar la contraseña generada para las cuentas demo de producción (listadas en [Demostración](demo.md#cuentas-realistas-de-producción)):
+
+```bash
+gcloud secrets versions access latest --secret=g3-aspnet-demo-password --project="$(gcloud config get-value project)"
+```
+
+Si prefieres operar sin datos demo, despliega o actualiza el servicio con `SeedData__Enabled=false` y define el primer administrador mediante `AdminAccount__UserName`, `AdminAccount__Email` y `AdminAccount__Password` desde Secret Manager. Tras verificar el acceso y activar 2FA, retira las tres variables `AdminAccount__*`.
 
 ### 4. Comprobación, control de costes y rollback
 

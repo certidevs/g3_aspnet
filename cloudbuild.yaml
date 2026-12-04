@@ -10,6 +10,7 @@ substitutions:
   _AR_REPO: g3-aspnet
   _CLOUDSQL_INSTANCE: g3-aspnet-pg
   _DB_SECRET: g3-aspnet-db-connection
+  _DEMO_SECRET: g3-aspnet-demo-password
   _RUNTIME_SA: g3-aspnet-run
 
 options:
@@ -47,29 +48,34 @@ steps:
 
   - id: deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
     args:
-      - gcloud
-      - run
-      - deploy
-      - ${_SERVICE}
-      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${BUILD_ID}
-      - --region=${_REGION}
-      - --platform=managed
-      - --execution-environment=gen2
-      - --service-account=${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com
-      - --add-cloudsql-instances=${PROJECT_ID}:${_REGION}:${_CLOUDSQL_INSTANCE}
-      - --add-volume=name=avatars,type=cloud-storage,bucket=${PROJECT_ID}-g3-avatars
-      - --add-volume-mount=volume=avatars,mount-path=/app/wwwroot/uploads/avatars
-      - --set-secrets=ConnectionStrings__DefaultConnection=${_DB_SECRET}:latest
-      - --set-env-vars=Database__Provider=PostgreSQL,ASPNETCORE_FORWARDEDHEADERS_ENABLED=true,TZ=Europe/Madrid,Database__RecreateOnStartup=false,SeedData__Enabled=false
-      - --port=8080
-      - --cpu=1
-      - --memory=512Mi
-      - --min-instances=0
-      - --max-instances=3
-      - --concurrency=80
-      - --timeout=60
-      - --allow-unauthenticated
+      - -c
+      - |
+        set -euo pipefail
+        SECRETS="ConnectionStrings__DefaultConnection=${_DB_SECRET}:latest"
+        if gcloud secrets describe "${_DEMO_SECRET}" --project="${PROJECT_ID}" >/dev/null 2>&1; then
+          SECRETS="$${SECRETS},SeedData__Password=${_DEMO_SECRET}:latest"
+        fi
+        gcloud run deploy "${_SERVICE}" \
+          --image="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${BUILD_ID}" \
+          --region="${_REGION}" \
+          --platform=managed \
+          --execution-environment=gen2 \
+          --service-account="${_RUNTIME_SA}@${PROJECT_ID}.iam.gserviceaccount.com" \
+          --add-cloudsql-instances="${PROJECT_ID}:${_REGION}:${_CLOUDSQL_INSTANCE}" \
+          --add-volume="name=avatars,type=cloud-storage,bucket=${PROJECT_ID}-g3-avatars" \
+          --add-volume-mount="volume=avatars,mount-path=/app/wwwroot/uploads/avatars" \
+          --update-secrets="$${SECRETS}" \
+          --update-env-vars="Database__Provider=PostgreSQL,ASPNETCORE_FORWARDEDHEADERS_ENABLED=true,TZ=Europe/Madrid,Database__RecreateOnStartup=false,SeedData__Enabled=true,SeedData__Profile=Production" \
+          --port=8080 \
+          --cpu=1 \
+          --memory=512Mi \
+          --min-instances=0 \
+          --max-instances=3 \
+          --concurrency=80 \
+          --timeout=60 \
+          --allow-unauthenticated
 
 images:
   - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${BUILD_ID}

@@ -40,6 +40,17 @@ Esta documentación no publica contraseñas. Usa estas cuentas únicamente en un
 | `customer2` | `3456JKL`, `7890MNP` |
 | `customer3` | `2468RST`, `1357VWX` |
 
+## Cuentas realistas de producción
+
+Cuando se despliega con `SeedData:Enabled=true` y `SeedData:Profile=Production` ([`Data/ProductionDemoSeed.cs`](../Data/ProductionDemoSeed.cs)), se crea un conjunto realista protegido por la contraseña secreta definida en `SeedData:Password` (por ejemplo, desde Secret Manager en Cloud Run), sin exponer credenciales en el repositorio:
+
+| Perfil | Usuarios | Descripción |
+|---|---|---|
+| `Admin` | `carlos.mendoza` | Jefe de taller y recepción (además de cualquier `Admin` real ya existente) |
+| `Mechanic` | `javier.molina`, `elena.navarro`, `raul.ortega`, `sergio.blasco` | Mecánica general, híbridos/eléctricos, frenos/distribución y carrocería/pintura |
+| `Customer` | `laura.sanchez`, `miguel.torres`, `carmen.delgado`, `alejandro.romero`, `patricia.vega`, `david.iglesias` | 13 vehículos con matrículas españolas DGT reales y 24 órdenes en los 5 estados |
+| `User` | `andrea.castro` | Cuenta recién registrada sin vehículos (muestra contacto, WhatsApp, mapa y horario) |
+
 ## Recorrido de 3 minutos y 30 segundos
 
 Antes del directo, arranca la aplicación una vez, comprueba la portada y prepara dos sesiones independientes de navegador: una para `mechanic` y otra para `customer`. La guía de [primeros pasos](primeros-pasos.md) explica qué base se recrea. Anota el stock visible del filtro antes de presentar.

@@ -125,6 +125,14 @@ public static class DbInitializer
             return;
         }
 
+        var profile = configuration.GetValue("SeedData:Profile", "Development")!;
+        if (profile.Equals("Production", StringComparison.OrdinalIgnoreCase))
+        {
+            await ProductionDemoSeed.SeedAsync(context, userManager, configuration, logger);
+            await WarnIfThereIsNoAdminAsync(userManager, logger);
+            return;
+        }
+
         if (!isNewDatabase)
         {
             logger.LogInformation("La base ya tiene cuentas: no se cargan los datos demo.");
