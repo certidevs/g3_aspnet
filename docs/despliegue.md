@@ -108,7 +108,7 @@ Cloud Build compila la imagen con BuildKit reutilizando caché de Artifact Regis
 
 ### 3. Datos demo realistas en producción y administrador
 
-`scripts/gcp-setup.sh` crea automáticamente el secreto `g3-aspnet-demo-password` en Secret Manager y `cloudbuild.yaml` despliega con `SeedData__Enabled=true` y `SeedData__Profile=Production`. Si la base aún no contiene vehículos ni reparaciones (aunque ya exista tu cuenta `Admin` previa), al arrancar se cargan automáticamente 12 cuentas realistas, 13 vehículos con matrículas españolas DGT, 18 recambios OEM y 24 órdenes de trabajo junto con los datos fiscales y de contacto de `appsettings.Production.json`.
+`cloudbuild.yaml` despliega con `SeedData__Enabled=true` y `SeedData__Profile=Production`. Si la base aún no contiene vehículos ni reparaciones (aunque ya exista tu cuenta `Admin` previa), al arrancar se cargan automáticamente las 12 cuentas realistas, 13 vehículos con matrículas españolas DGT, 18 recambios OEM y 24 órdenes de trabajo junto con los datos fiscales y de contacto de `appsettings.Production.json`. Por defecto las cuentas usan `ProductionDemoSeed.DefaultPassword`, y si existe el secreto `g3-aspnet-demo-password` (creado opcionalmente con `scripts/gcp-setup.sh`) toma ese valor automáticamente:
 
 Para consultar la contraseña generada para las cuentas demo de producción (listadas en [Demostración](demo.md#cuentas-realistas-de-producción)):
 

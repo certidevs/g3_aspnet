@@ -49,7 +49,7 @@ flowchart TD
 - Los perfiles `http` y `https` usan `Development`: **cada arranque local borra la base**.
 - Con `Database:RecreateOnStartup=false` se conservan los datos. El valor `true` ejecuta el borrado también con PostgreSQL. En Docker hace falta además montar un volumen.
 - Con `SeedData:Profile=Development` (por defecto), los datos demo solo se cargan en una base sin cuentas.
-- Con `SeedData:Profile=Production`, [`ProductionDemoSeed`](../Data/ProductionDemoSeed.cs) carga el conjunto realista si aún no existen vehículos ni reparaciones (incluso si ya existe una cuenta `Admin` previa) y exige definir `SeedData:Password`. Desactivar el seed después no elimina los datos ya creados.
+- Con `SeedData:Profile=Production`, [`ProductionDemoSeed`](../Data/ProductionDemoSeed.cs) carga automáticamente el conjunto realista si aún no existen vehículos ni reparaciones (incluso si ya existe una cuenta `Admin` previa), usando `SeedData:Password` si se define o su clave demo por defecto. Desactivar el seed después no elimina los datos ya creados.
 
 ### Administrador inicial
 

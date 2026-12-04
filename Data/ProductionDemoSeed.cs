@@ -7,12 +7,14 @@ namespace G3AspNet.Data;
 
 /// <summary>
 /// Carga un conjunto realista de cuentas, vehículos, recambios y órdenes de trabajo pensado para
-/// demostraciones en producción. Nunca expone contraseñas fijas en el código: exige configurar
-/// <c>SeedData:Password</c> (por ejemplo, desde Secret Manager) y solo actúa si aún no existen
-/// vehículos ni reparaciones en la base de datos.
+/// demostraciones en producción. Utiliza <see cref="DefaultPassword"/> por defecto o el valor de
+/// <c>SeedData:Password</c> si se sobrescribe (por ejemplo, desde Secret Manager), y solo actúa si
+/// aún no existen vehículos ni reparaciones en la base de datos.
 /// </summary>
 public static class ProductionDemoSeed
 {
+    public const string DefaultPassword = "TallerG3-2026!";
+
     private sealed record UserSpec(
         string UserName,
         string Email,
@@ -33,14 +35,10 @@ public static class ProductionDemoSeed
             return;
         }
 
-        var password = configuration["SeedData:Password"];
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            logger.LogWarning(
-                "SeedData:Profile=Production está habilitado, pero falta SeedData:Password. " +
-                "Configura SeedData__Password (p. ej. en Secret Manager) y reinicia para sembrar los datos demo.");
-            return;
-        }
+        var configuredPassword = configuration["SeedData:Password"];
+        var password = string.IsNullOrEmpty(configuredPassword)
+            ? DefaultPassword
+            : configuredPassword;
 
         var specs = new UserSpec[]
         {

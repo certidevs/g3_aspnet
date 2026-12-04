@@ -13,7 +13,7 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 | `Database:RecreateOnStartup` | Borra y recrea la base al arrancar. `false` en `appsettings.json` y en la imagen Docker; `true` en `Development`. |
 | `SeedData:Enabled` | Activa la carga de cuentas y datos demo al arrancar (`false` en `appsettings.json` y en `Dockerfile`; `true` en `Development` y en el despliegue de Cloud Run). Los roles se crean siempre. |
 | `SeedData:Profile` | `Development` (por defecto) carga las cuentas locales básicas si no existe ningún usuario; `Production` carga el conjunto realista completo si aún no hay vehículos ni reparaciones (incluso si ya existe un administrador). |
-| `SeedData:Password` | Contraseña obligatoria cuando `SeedData:Profile=Production` (inyectada desde Secret Manager como `SeedData__Password`). Nunca se guarda en archivos versionados. |
+| `SeedData:Password` | Contraseña personalizada opcional cuando `SeedData:Profile=Production` (p. ej. `SeedData__Password` desde Secret Manager). Si se deja vacía, se usa la contraseña demo por defecto definida en `ProductionDemoSeed`. |
 | `AdminAccount:UserName`, `AdminAccount:Email`, `AdminAccount:Password` | Crean el [administrador inicial](base-de-datos-y-migraciones.md#administrador-inicial). No los guardes en archivos versionados. |
 | `FileUploads:Images:MaxFileSizeBytes` | Límite del tamaño de una imagen subida. |
 | `FileUploads:Images:AllowedExtensions` | Extensiones permitidas para las imágenes. |

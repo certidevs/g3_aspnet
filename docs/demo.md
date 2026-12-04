@@ -42,7 +42,7 @@ Esta documentación no publica contraseñas. Usa estas cuentas únicamente en un
 
 ## Cuentas realistas de producción
 
-Cuando se despliega con `SeedData:Enabled=true` y `SeedData:Profile=Production` ([`Data/ProductionDemoSeed.cs`](../Data/ProductionDemoSeed.cs)), se crea un conjunto realista protegido por la contraseña secreta definida en `SeedData:Password` (por ejemplo, desde Secret Manager en Cloud Run), sin exponer credenciales en el repositorio:
+Cuando se despliega con `SeedData:Enabled=true` y `SeedData:Profile=Production` ([`Data/ProductionDemoSeed.cs`](../Data/ProductionDemoSeed.cs)), se carga automáticamente un conjunto realista de demostración (con la contraseña por defecto de `ProductionDemoSeed.DefaultPassword`, sobrescribible mediante `SeedData:Password` en Secret Manager):
 
 | Perfil | Usuarios | Descripción |
 |---|---|---|

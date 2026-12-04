@@ -157,7 +157,7 @@ public sealed class ProductionDemoSeedTests : IDisposable
     }
 
     [Fact]
-    public async Task ProductionDemo_WithoutPassword_DoesNotCrashNorCreateAccounts()
+    public async Task ProductionDemo_WithoutCustomPassword_SeedsAutomaticallyWithDefaultPassword()
     {
         using var app = StartProduction(new()
         {
@@ -168,8 +168,14 @@ public sealed class ProductionDemoSeedTests : IDisposable
 
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        Assert.Empty(await db.Users.ToListAsync());
-        Assert.Empty(await db.Vehicles.ToListAsync());
+        Assert.Equal(12, await db.Users.CountAsync());
+        Assert.Equal(13, await db.Vehicles.CountAsync());
+        Assert.Equal(18, await db.SpareParts.CountAsync());
+        Assert.Equal(24, await db.Repairs.CountAsync());
+
+        var adminClient = await LoginAsync(app, "carlos.mendoza", ProductionDemoSeed.DefaultPassword);
+        var dashboardHtml = await (await adminClient.GetAsync("/")).HtmlAsync();
+        Assert.Contains("Carlos Mendoza Ruiz", dashboardHtml);
     }
 
     [Fact]
