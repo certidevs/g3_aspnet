@@ -21,13 +21,13 @@
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label asp-for="LicensePlate" class="form-label"></label>
-                            <input asp-for="LicensePlate" class="form-control" autocomplete="off" />
+                            <input asp-for="LicensePlate" class="form-control" autocomplete="off" spellcheck="false" autocapitalize="characters" />
                             <span asp-validation-for="LicensePlate" class="text-danger"></span>
                         </div>
 
                         <div class="col-md-8">
                             <label asp-for="VIN" class="form-label"></label>
-                            <input asp-for="VIN" class="form-control" autocomplete="off" />
+                            <input asp-for="VIN" class="form-control" autocomplete="off" spellcheck="false" autocapitalize="characters" />
                             <span asp-validation-for="VIN" class="text-danger"></span>
                         </div>
 
@@ -45,7 +45,7 @@
 
                         <div class="col-md-4">
                             <label asp-for="Year" class="form-label"></label>
-                            <input asp-for="Year" class="form-control" />
+                            <input asp-for="Year" inputmode="numeric" class="form-control" />
                             <span asp-validation-for="Year" class="text-danger"></span>
                         </div>
 
@@ -57,7 +57,7 @@
 
                         <div class="col-md-4">
                             <label asp-for="Mileage" class="form-label"></label>
-                            <input asp-for="Mileage" class="form-control" />
+                            <input asp-for="Mileage" inputmode="numeric" class="form-control" />
                             <span asp-validation-for="Mileage" class="text-danger"></span>
                         </div>
 

@@ -33,9 +33,9 @@
 }
 else
 {
-    <div class="table-responsive border rounded">
+    <div class="table-responsive border rounded" tabindex="0" role="region" aria-labelledby="spareparts-table-caption">
         <table class="table table-hover align-middle mb-0">
-            <caption class="visually-hidden">Listado de recambios</caption>
+            <caption id="spareparts-table-caption" class="visually-hidden">Listado de recambios</caption>
             <thead class="table-light">
                 <tr>
                     <th class="d-none d-md-table-cell" scope="col">Referencia</th>
@@ -68,7 +68,7 @@ else
         @if (isStaff)
         {
             @* La cantidad queda pegada al botón Reponer y se envía con el formulario restock-N *@
-            <input type="number" name="quantity" value="1" min="1" max="10000" form="restock-@item.Id"
+            <input type="number" inputmode="numeric" name="quantity" value="1" min="1" max="10000" form="restock-@item.Id"
                    class="form-control form-control-sm" style="width: 65px;"
                    aria-label="Cantidad a reponer de @item.Name" />
         }

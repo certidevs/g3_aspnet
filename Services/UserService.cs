@@ -65,7 +65,17 @@ public sealed class UserService
     public ProfileViewModel? GetProfile(string userId)
     {
         var user = context.Users.AsNoTracking().SingleOrDefault(item => item.Id == userId);
-        return user is null ? null : new ProfileViewModel { User = user };
+        if (user is null)
+        {
+            return null;
+        }
+
+        var role = (from userRole in context.UserRoles.AsNoTracking()
+                    join identityRole in context.Roles.AsNoTracking() on userRole.RoleId equals identityRole.Id
+                    where userRole.UserId == userId
+                    select identityRole.Name).FirstOrDefault() ?? RoleNames.User;
+
+        return new ProfileViewModel { User = user, Role = role };
     }
 
     /// <summary>Prepara el formulario del perfil de la cuenta autenticada.</summary>

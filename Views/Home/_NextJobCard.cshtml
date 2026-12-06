@@ -14,7 +14,7 @@
             }
             <div class="small">Abierta el <partial name="_OpenedAt" model="Model" /></div>
         </div>
-        <div class="d-flex flex-column flex-sm-row gap-2">
+        <div class="d-flex flex-column flex-sm-row flex-sm-nowrap flex-shrink-0 gap-2">
             <form asp-controller="Repairs" asp-action="Start" asp-route-id="@Model.Id" method="post" class="d-grid">
                 <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
                 <button type="submit" class="btn btn-primary btn-lg"
@@ -22,7 +22,7 @@
                     <i class="fa-solid fa-play me-2" aria-hidden="true"></i>Empezar
                 </button>
             </form>
-            <a class="btn btn-outline-secondary btn-lg" asp-controller="Repairs" asp-action="Details" asp-route-id="@Model.Id">
+            <a class="btn btn-outline-secondary btn-lg text-nowrap" asp-controller="Repairs" asp-action="Details" asp-route-id="@Model.Id">
                 Ver detalle
             </a>
         </div>

@@ -29,6 +29,7 @@
         </div>
         <dl class="row mb-0">
             <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.User.Email</dd>
+            <dt class="col-sm-3">Rol</dt><dd class="col-sm-9"><span class="badge text-bg-secondary">@RoleNames.DisplayName(Model.Role)</span></dd>
             <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@(Model.User.IsActive ? "Activa" : "Inactiva")</dd>
             <dt class="col-sm-3">Creada</dt><dd class="col-sm-9">@Model.User.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
         </dl>

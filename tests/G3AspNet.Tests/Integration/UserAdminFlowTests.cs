@@ -50,8 +50,14 @@ public sealed class UserAdminFlowTests : IClassFixture<AppFactory>
 
         var all = await (await admin.GetAsync("/users")).HtmlAsync();
         var search = await (await admin.GetAsync("/users?search=mechanic3")).HtmlAsync();
+        var createHtml = await (await admin.GetAsync("/users/create")).HtmlAsync();
 
         Assert.Contains("customer@g3.local", all);
+        Assert.Contains("Administrador", all);
+        Assert.Contains("Mecánico", all);
+        Assert.Contains("Cliente", all);
+        Assert.DoesNotContain("Administración común para los proyectos de grupo", all);
+        Assert.Contains(">Mecánico</option>", createHtml);
         Assert.Contains("mechanic3@g3.local", search);
         Assert.DoesNotContain("customer@g3.local", search);
     }

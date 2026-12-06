@@ -68,6 +68,7 @@ public sealed class HomeDashboardTests : IDisposable
 
         Assert.Contains("Nuestros servicios", html);
         Assert.Contains("Crear cuenta", html);
+        Assert.Contains("fetchpriority=\"high\"", html);
         Assert.DoesNotContain("Hola,", html);
         Assert.Empty(LinkedRepairs(html));
     }

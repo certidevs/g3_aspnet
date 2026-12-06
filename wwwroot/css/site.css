@@ -3,6 +3,42 @@
   --g3-font-title: "Oswald", Impact, 'Arial Narrow', sans-serif;
   --g3-font-body: "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --bs-body-font-family: var(--g3-font-body);
+  /* Rojo de marca: #DC2318 da 4,9:1 con texto blanco. Como texto sobre fondo oscuro no
+     llega a 4,5:1, así que en ese tema el texto usa --g3-red-on-dark. */
+  --g3-red: #dc2318;
+  --g3-red-rgb: 220, 35, 24;
+  --g3-red-hover: #b81d14;
+  --g3-red-on-dark: #ff7a72;
+  --bs-primary: var(--g3-red);
+  --bs-primary-rgb: var(--g3-red-rgb);
+  --g3-scrollbar-track: #eceeef;
+  --g3-scrollbar-thumb: #6b7280;
+  color-scheme: light dark;
+  accent-color: var(--g3-red);
+  scrollbar-color: var(--g3-scrollbar-thumb) var(--g3-scrollbar-track);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  accent-color: var(--g3-red-on-dark);
+  --g3-scrollbar-track: #1f2328;
+  --g3-scrollbar-thumb: #9ca3af;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+[data-bs-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::selection {
+  background-color: rgba(var(--g3-red-rgb), .22);
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -12,18 +48,13 @@ h1, h2, h3, h4, h5, h6,
   font-family: var(--g3-font-title);
 }
 
-/* Bootstrap lleva el estilo de la plantilla. Solo se añade el avatar, que no existe
-   como componente nativo y será común a todos los proyectos de grupo. */
-/* Modifico el color de texto de bootstrap según nuestros colores corporativos*/ 
-   :root{
-    /* Rojo de marca: #DC2318 da 4,9:1 con texto blanco. Como texto sobre fondo oscuro no
-       llega a 4,5:1, así que en ese tema el texto usa --g3-red-on-dark. */
-    --g3-red: #dc2318;
-    --g3-red-rgb: 220, 35, 24;
-    --g3-red-hover: #b81d14;
-    --g3-red-on-dark: #ff7a72;
-    --bs-primary: var(--g3-red);
-    --bs-primary-rgb: var(--g3-red-rgb);
+h1, h2, .taller-title, main .table > thead th {
+  text-wrap: balance;
+}
+
+main p, main dd {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 .avatar {
   width: 2rem;
@@ -324,11 +355,10 @@ a{
 
 .taller-info li {
   padding: .4rem 0;
-  border-bottom: 1px dashed var(--bs-border-color);
 }
 
-.taller-info li:last-child {
-  border-bottom: 0;
+.taller-info li:not(:last-child) {
+  border-bottom: 1px dashed var(--bs-border-color);
 }
 
 /* Páginas de error: reutilizan la cabecera de la portada */
@@ -371,8 +401,11 @@ main .card {
   box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .08);
 }
 
-/* Cabecera de las tablas: oscura en los dos temas */
+/* Cabecera de las tablas: oscura en los dos temas y adherida al desplazarse */
 main .table > thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   --bs-table-bg: #151515;
   --bs-table-color: #fff;
   --bs-table-border-color: #151515;
@@ -441,9 +474,51 @@ main .table > :not(caption) > * > * {
   box-shadow: 0 0 0 .25rem rgba(var(--g3-red-rgb), .25);
 }
 
+:where(a:any-link, button, summary, .table-responsive[tabindex="0"]):focus-visible {
+  outline: 3px solid var(--g3-red);
+  outline-offset: 2px;
+}
+
+[data-bs-theme="dark"] :where(a:any-link, button, summary, .table-responsive[tabindex="0"]):focus-visible {
+  outline-color: var(--g3-red-on-dark);
+}
+
+@media (forced-colors: active) {
+  .form-control:focus-visible,
+  .form-select:focus-visible,
+  .form-check-input:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 .form-check-input:checked {
   background-color: var(--g3-red);
   border-color: var(--g3-red);
+}
+
+/* Auto-ajuste vertical progresivo para áreas de texto */
+textarea.form-control {
+  field-sizing: content;
+  width: 100%;
+  height: auto;
+  min-block-size: 3lh;
+  max-block-size: 12lh;
+  resize: vertical;
+}
+
+/* Validación visual diferida hasta después de interactuar (:user-invalid) */
+:is(.form-control, .form-select):not([type="range"]):is(:user-invalid, .input-validation-error) {
+  border-color: var(--bs-danger);
+}
+
+:is(.mb-3, [class*="col-"]):has(:is(:user-invalid, .input-validation-error)) > .form-label {
+  color: var(--bs-danger);
+  font-weight: 600;
+}
+
+[data-bs-theme="dark"] :is(.mb-3, [class*="col-"]):has(:is(:user-invalid, .input-validation-error)) > .form-label {
+  color: #ff8a85;
 }
 
 /* En pantallas estrechas las acciones de una tarjeta saltan de línea en lugar de salirse */
@@ -630,22 +705,23 @@ main .table.dash-table > thead {
   cursor: pointer;
 }
 
-/* Botón de icono: pequeño en escritorio y con 44 px de lado en pantallas táctiles */
+/* Botón de icono: mínimo garantizado sin recortar si el usuario amplía el espaciado (WCAG 1.4.12) */
 .btn.dash-icon-btn {
-  --bs-btn-padding-x: 0;
-  --bs-btn-padding-y: 0;
+  --bs-btn-padding-x: .35rem;
+  --bs-btn-padding-y: .25rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  min-width: 0;
+  min-inline-size: 2.25rem;
+  min-block-size: 2.25rem;
+  min-width: 2.25rem;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (pointer: coarse) {
   .btn.dash-icon-btn {
-    width: 2.75rem;
-    height: 2.75rem;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    min-width: 2.75rem;
   }
 }
 
@@ -667,8 +743,9 @@ main .table.dash-table > thead {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: .35rem;
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
   background: transparent;
@@ -704,12 +781,12 @@ main .table.dash-table > thead {
   }
 }
 
-/* Inicio del mecánico: acciones de al menos 44 × 44 px */
+/* Inicio del mecánico: acciones en una sola línea de al menos 44 × 44 px */
 .acciones-fila {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
-  align-items: stretch;
+  align-items: center;
   gap: .35rem;
 }
 
@@ -718,30 +795,20 @@ main .table.dash-table > thead {
 }
 
 .acciones-fila .btn {
+  --bs-btn-padding-x: .5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
+  white-space: nowrap;
 }
 
 .acciones-fila .btn.dash-icon-btn {
+  flex-shrink: 0;
   width: 2.75rem;
-  height: auto;
-}
-
-/* En escritorio estrecho, los botones se apilan para que la tabla quepa */
-@media (min-width: 768px) and (max-width: 1399.98px) {
-  .acciones-fila {
-    flex-direction: column;
-    align-items: flex-end;
-  }
-
-  .acciones-fila form,
-  .acciones-fila > .btn:not(.dash-icon-btn),
-  .acciones-fila form .btn {
-    width: 11.5rem;
-  }
+  height: 2.75rem;
+  padding-inline: 0;
 }
 
 /* Bajo md, cada fila es una tarjeta */
@@ -779,11 +846,17 @@ main .table.dash-table > thead {
 
   .acciones-fila form,
   .acciones-fila > .btn:not(.dash-icon-btn) {
-    flex: 1 1 8rem;
+    flex: 1 1 auto;
   }
 
   .acciones-fila form .btn {
     width: 100%;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .acciones-fila {
+    flex-wrap: wrap;
   }
 }
 
@@ -814,11 +887,10 @@ main .table.dash-table > thead {
 
 .horario li {
   padding: .4rem .5rem;
-  border-bottom: 1px dashed var(--bs-border-color);
 }
 
-.horario li:last-child {
-  border-bottom: 0;
+.horario li:not(:last-child) {
+  border-bottom: 1px dashed var(--bs-border-color);
 }
 
 .horario li.horario-hoy {
@@ -940,4 +1012,169 @@ main .table.dash-table > thead {
     --bs-btn-padding-x: .6rem;
     width: auto;
   }
+}
+
+/* ==========================================================================
+   Modern Web Guidance: skip-link, <dialog> top-layer, copiado, scroll y CWV
+   ========================================================================== */
+
+/* Enlace de salto al contenido principal (WCAG 2.4.1) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:is(:focus-visible, :active) {
+  position: fixed;
+  inset-block-start: .75rem;
+  inset-inline-start: .75rem;
+  z-index: 1090;
+  padding: .5rem 1rem;
+  border: 2px solid #000;
+  border-radius: var(--bs-border-radius);
+  background-color: var(--g3-red);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 .5rem 1.25rem rgb(0 0 0 / .35);
+}
+
+main#contenido-principal:focus {
+  outline: none;
+}
+
+/* Diálogo modal nativo en top-layer con transiciones discretas */
+dialog.taller-dialog {
+  max-inline-size: min(28rem, calc(100vw - 2rem));
+  inline-size: 100%;
+  padding: 0;
+  border: 1px solid var(--bs-border-color);
+  border-inline-start: 5px solid var(--g3-red);
+  border-radius: .75rem;
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / .35);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: .22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.taller-dialog {
+    transform: scale(.95);
+  }
+}
+
+dialog.taller-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.taller-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(0 0 0 / 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: .22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.taller-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(.95);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / .55);
+
+    @starting-style {
+      background-color: rgb(0 0 0 / 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.taller-dialog,
+  dialog.taller-dialog::backdrop {
+    transition-duration: .1s;
+  }
+}
+
+.taller-dialog-body {
+  padding: 1.5rem;
+}
+
+/* Botón de copiado accesible (2FA TOTP) con burbuja role="status" por opacidad */
+.copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.copy-button {
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  min-width: 2.5rem;
+  padding-inline: .65rem;
+}
+
+.copy-tip {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  opacity: 0;
+  transition: opacity .15s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.copy-button[data-copied] + .copy-tip {
+  color: #146c43;
+  opacity: 1;
+}
+
+[data-bs-theme="dark"] .copy-button[data-copied] + .copy-tip {
+  color: #75b798;
+}
+
+.copy-button[data-failed] + .copy-tip {
+  color: var(--bs-danger);
+  opacity: 1;
+}
+
+/* Pistas de desplazamiento horizontal en contenedores de tabla sin JS */
+.table-responsive {
+  --table-surface: var(--bs-body-bg);
+  background:
+    linear-gradient(to right, var(--table-surface) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--table-surface) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .16), transparent) left / .75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .16), transparent) right / .75rem 100% no-repeat scroll,
+    var(--table-surface);
+}
+
+/* Renderizado diferido para secciones largas situadas bajo el pliegue inicial */
+.seccion-diferida {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 260px;
 }

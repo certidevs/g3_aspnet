@@ -18,7 +18,7 @@
 
                     <div class="mb-3">
                         <label asp-for="TwoFactorCode" class="form-label"></label>
-                        <input asp-for="TwoFactorCode" class="form-control" autocomplete="one-time-code" autofocus />
+                        <input asp-for="TwoFactorCode" class="form-control" inputmode="numeric" pattern="[0-9]*" spellcheck="false" autocomplete="one-time-code" enterkeyhint="done" autofocus />
                         <span asp-validation-for="TwoFactorCode" class="text-danger"></span>
                     </div>
 

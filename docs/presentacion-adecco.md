@@ -54,7 +54,7 @@ Detalle de permisos y reglas: [guía funcional](guia-funcional.md).
 |---|---|
 | `Admin` | Usuarios del sistema y operación completa del taller |
 | `Mechanic` | Vehículos y recambios; reparaciones y piezas que tiene asignadas |
-| `Customer` | Consulta de sus vehículos y reparaciones; catálogo de recambios |
+| `Customer` | Consulta de sus vehículos, seguimiento de reparaciones y descarga de facturas |
 | `User` | Cuenta recién registrada hasta que un administrador asigne otro rol |
 
 ```mermaid
