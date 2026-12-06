@@ -2,7 +2,7 @@
 
 El repositorio incluye un `Dockerfile` multi-stage: restaura y publica con la imagen SDK de .NET 10 y ejecuta el resultado con el runtime de ASP.NET Core 10.
 
-Documentos relacionados: [Configuración](configuracion.md) · [Base de datos y migraciones](base-de-datos-y-migraciones.md) · [Problemas frecuentes](problemas-frecuentes.md).
+Documentos relacionados: [Guía de producción sin tecnicismos](guia-produccion.md) · [Configuración](configuracion.md) · [Base de datos y migraciones](base-de-datos-y-migraciones.md) · [Problemas frecuentes](problemas-frecuentes.md).
 
 ## Ejecutar con Docker
 
@@ -65,6 +65,10 @@ Las variables de un contenedor se pueden leer con `docker inspect`. Cuando hayas
 | Excluido | `tests/`, `docs/`, `scripts/`, `cloudbuild.yaml`, archivos de npm y de herramientas, y bases de datos locales |
 
 ## Despliegue en Google Cloud Platform (Cloud Run + Cloud SQL + Cloud Storage)
+
+![Arquitectura en Producción de TALLER .NET en Google Cloud](img/arquitectura-gcp-taller.jpg)
+
+> Para una explicación general orientada a presentación y equipo sin jerga técnica, consulta la [Guía de funcionamiento en producción](guia-produccion.md).
 
 El repositorio incluye el aprovisionamiento inicial ([`scripts/gcp-setup.sh`](../scripts/gcp-setup.sh)) y el pipeline de construcción y despliegue ([`cloudbuild.yaml`](../cloudbuild.yaml)) para ejecutar el contenedor en **Google Cloud Run (Gen2)** en la región `europe-southwest1` (Madrid) con persistencia real:
 

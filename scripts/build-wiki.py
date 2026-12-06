@@ -23,6 +23,7 @@ PAGES = {
     "docs/controladores-y-vistas.md": "Controladores y vistas",
     "docs/configuracion.md": "Configuración",
     "docs/testing-y-ci.md": "Testing y CI",
+    "docs/guia-produccion.md": "Guía de producción",
     "docs/despliegue.md": "Despliegue",
     "docs/guia-funcional.md": "Guía funcional",
     "docs/diagrama-er.md": "Modelo de datos",
@@ -44,7 +45,7 @@ def wiki_slug(name: str) -> str:
     return name.replace(" ", "-")
 
 
-def convert_target(target: str, src: str, root: str) -> str:
+def convert_target(target: str, src: str, root: str, is_image: bool = False) -> str:
     if re.match(r"^(https?:|mailto:|#)", target):
         return target
     path, _, anchor = target.partition("#")
@@ -53,7 +54,8 @@ def convert_target(target: str, src: str, root: str) -> str:
     if resolved in PAGES:
         return wiki_slug(PAGES[resolved]) + suffix
     kind = "tree" if os.path.isdir(os.path.join(root, resolved)) else "blob"
-    return f"{REPO_URL}/{kind}/{BRANCH}/{resolved}{suffix}"
+    raw = "?raw=true" if is_image and kind == "blob" else ""
+    return f"{REPO_URL}/{kind}/{BRANCH}/{resolved}{raw}{suffix}"
 
 
 def convert(text: str, src: str, root: str) -> str:
@@ -63,7 +65,14 @@ def convert(text: str, src: str, root: str) -> str:
             in_code = not in_code
         if not in_code:
             line = LINK.sub(
-                lambda m: m.group(1) + convert_target(m.group(2), src, root) + m.group(3),
+                lambda m, l=line: m.group(1)
+                + convert_target(
+                    m.group(2),
+                    src,
+                    root,
+                    is_image=(m.start() > 0 and l[m.start() - 1] == "!"),
+                )
+                + m.group(3),
                 line,
             )
         out.append(line)
