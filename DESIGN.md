@@ -1,6 +1,6 @@
 ---
 system: TALLER .NET — Industrial Workshop Design System
-version: 1.2.0
+version: 1.3.0
 direction: Industrial Precision & High-Contrast Telemetry
 wcag_target: AA
 tokens:
@@ -71,7 +71,7 @@ Los pilares que sostienen toda la interfaz web (`wwwroot/css/site.css`) y su gem
    - **Roboto** garantiza legibilidad limpia en formularios densos, tablas operativas e importes económicos, limitada a tres escalas de cuerpo (`1rem`, `0.95rem` y `0.85rem`).
 2. **Semántica cromática operativa:**
    - El rojo corporativo (`primary: #dc2318`) se reserva para la acción principal de cada pantalla, el acento estructural izquierdo de tarjetas y el foco de teclado. En modo oscuro, cuando actúa como texto o enlace, muta a `--g3-red-on-dark` (`#ff7a72`) para mantener contraste WCAG AA (≥ 4,5:1).
-   - Los cinco estados del flujo de reparación (`Pendiente`, `En progreso`, `Esperando recambios`, `Lista para entregar/recoger` y `Entregada`) mantienen exactamente el mismo código de color en insignias (`_StatusBadge`), cajas de resumen (`_SmallBox`), barras de progreso del cliente (`_RepairSteps`) y gráficos (`dashboard.js`).
+   - Los cinco estados del flujo de reparación (`Pendiente`, `En progreso`, `Esperando recambios`, `Lista para entregar/recoger` y `Entregada`) mantienen exactamente el mismo código de color en insignias (`_StatusBadge`), cajas de resumen (`_SmallBox`, cuya cifra es un `<p class="h3">` y no un encabezado, para no romper el orden h1 → h2), barras de progreso del cliente (`_RepairSteps`) y gráficos (`dashboard.js`).
    - Las cajas informativas a cero (`.tono-cero`) pierden el color saturado para que en el panel solo reclamen atención los indicadores que exigen intervención.
 
 ## 2. Componentes clave y patrones responsivos
@@ -85,7 +85,13 @@ Los pilares que sostienen toda la interfaz web (`wwwroot/css/site.css`) y su gem
 
 - **Contraste verificado:** `#dc2318` sobre `#ffffff` (4,9:1), `#ffc107` con texto oscuro `#212529` en esperas de recambio y variantes adaptadas bajo `[data-bs-theme="dark"]`.
 - **Targets táctiles ≥ 44 px:** `.dash-icon-btn`, `.theme-toggle`, `.btn-toggle-password` y `.acciones-fila .btn` respetan un mínimo de `2.75rem`.
-- **Navegación por teclado y lectores de pantalla:** Enlace de salto al inicio (`skip-link` hacia `<main id="contenido-principal">`), foco visible personalizado (`:focus-visible` con respaldo `forced-colors`), etiquetas `aria-label` contextualizadas por matrícula/reparación en listados repetitivos e iconos decorativos marcados con `aria-hidden="true"`.
+- **Página actual sin depender del color (WCAG 1.4.1):** los enlaces de la barra, el pie y los desplegables llevan `aria-current="page"`; visualmente, subrayado rojo de `3px` (≥ 3:1 sobre la barra) y, en desplegables, fondo de marca con filete interior. En `forced-colors` el indicador pasa a `Highlight`.
+- **Avisos con significado claro:** éxito en verde con icono y `role="status"`; error con icono y `role="alert"`; los avisos informativos y estados vacíos son neutros con acento rojo lateral (antes eran rojos o rosas y parecían errores).
+- **Contraste de botones contorneados:** `btn-outline-secondary` (`#495057`) y `btn-outline-danger` (`#b02a37`) superan 4,5:1 también sobre pies grises y filas de stock bajo. Auditoría axe-core (WCAG 2.2 AA + buenas prácticas) sin infracciones en 28 pantallas, tema claro y oscuro.
+- **Cabecera adherida translúcida:** `position: sticky` con `backdrop-filter`, opaca si el navegador no lo soporta o con `prefers-reduced-transparency`; `scroll-padding-block-start` evita que tape el foco o el destino de un ancla (WCAG 2.4.11).
+- **Controles de 44 px:** campos de formulario, enlaces del pie y del menú móvil con `min-block-size: 2.75rem`.
+- **Preferencias del sistema:** `prefers-contrast: more` refuerza bordes y grises; los desplazamientos al pasar el ratón solo se aplican con `prefers-reduced-motion: no-preference`.
+- **Navegación por teclado y lectores de pantalla:** Enlace de salto al inicio (`skip-link` hacia `<main id="contenido-principal">`, con su propia regla de ocultación: la `.visually-hidden` de Bootstrap lleva `!important` y lo dejaba invisible incluso enfocado), foco visible personalizado (`:focus-visible` con respaldo `forced-colors`), etiquetas `aria-label` contextualizadas por matrícula/reparación en listados repetitivos e iconos decorativos marcados con `aria-hidden="true"`.
 
 ## 4. Patrones de Plataforma Web Moderna (Modern Web Guidance)
 

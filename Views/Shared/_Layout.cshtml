@@ -12,9 +12,16 @@
     // El menú "Taller" agrupa las pantallas del dominio y se marca activo en cualquiera de ellas.
     var tallerActivo = activeController is "Vehicle" or "Repair" or "Repairs" or "RepairParts" or "SpareParts";
 
-    string NavClass(string controller) => string.Equals(activeController, controller, StringComparison.OrdinalIgnoreCase)
-        ? "nav-link active"
-        : "nav-link";
+    bool IsActive(string controller) => string.Equals(activeController, controller, StringComparison.OrdinalIgnoreCase);
+
+    string NavClass(string controller) => IsActive(controller) ? "nav-link active" : "nav-link";
+
+    // aria-current anuncia la página actual a los lectores de pantalla y sirve de gancho al indicador visual.
+    string? Current(string controller) => IsActive(controller) ? "page" : null;
+    string? CurrentAction(string controller, string action) =>
+        IsActive(controller) && string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), action, StringComparison.OrdinalIgnoreCase)
+            ? "page"
+            : null;
 }
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="light">
@@ -45,24 +52,19 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <a class="skip-link visually-hidden" href="#contenido-principal">Saltar al contenido principal</a>
-    <header class="border-bottom">
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+    <header class="site-header border-bottom">
         <nav class="navbar navbar-expand-lg bg-body-tertiary" aria-label="Principal">
             <div class="container">
-                <!-- Una versión del logotipo por tema; el CSS muestra solo la que corresponde. -->
-                <img src="~/images/logo-net-header.png"
-                     alt="Logotipo .NET Taller de Mecánica"
-                     width="150"
-                     decoding="async"
-                     class="taller-logo taller-logo-light img-fluid me-2"
-                     style="max-width: 150px;" />
-                <img src="~/images/logo-net-header-dark.png"
-                     alt="Logotipo .NET Taller de Mecánica"
-                     width="150"
-                     decoding="async"
-                     class="taller-logo taller-logo-dark img-fluid me-2"
-                     style="max-width: 150px;" />
-                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index"> TALLER .NET</a>
+                <!-- Un solo enlace de marca: el logotipo es decorativo (alt vacío) porque el texto ya nombra el destino.
+                     Hay una versión del logotipo por tema; el CSS muestra solo la que corresponde. -->
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/logo-net-header.png" alt="" width="150" decoding="async" fetchpriority="high"
+                         class="taller-logo taller-logo-light img-fluid" />
+                    <img src="~/images/logo-net-header-dark.png" alt="" width="150" decoding="async"
+                         class="taller-logo taller-logo-dark img-fluid" />
+                    <span>TALLER .NET</span>
+                </a>
                 <button class="theme-toggle order-lg-1 ms-auto ms-lg-2 me-2 me-lg-0" type="button" data-theme-toggle
                         aria-label="Cambiar el tema visual" title="Cambiar el tema visual">
                     <i class="fa-solid fa-moon" aria-hidden="true" data-theme-icon></i>
@@ -73,7 +75,7 @@
                 </button>
                 <div class="collapse navbar-collapse order-lg-0" id="mainNav">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class='@NavClass("Home")' asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house me-1" aria-hidden="true"></i>Inicio</a></li>
+                        <li class="nav-item"><a class='@NavClass("Home")' aria-current="@Current("Home")" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house me-1" aria-hidden="true"></i>Inicio</a></li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item dropdown">
@@ -81,17 +83,17 @@
                                 <ul class="dropdown-menu">
                                     @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic) || User.IsInRole(RoleNames.Customer))
                                     {
-                                        <li><a class="dropdown-item" asp-controller="Vehicle" asp-action="Index"><i class="fa-solid fa-car-side fa-fw me-2" aria-hidden="true"></i>Vehículos</a></li>
+                                        <li><a class='@(IsActive("Vehicle") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("Vehicle")" asp-controller="Vehicle" asp-action="Index"><i class="fa-solid fa-car-side fa-fw me-2" aria-hidden="true"></i>Vehículos</a></li>
                                     }
-                                    <li><a class="dropdown-item" asp-controller="Repairs" asp-action="Index"><i class="fa-solid fa-gears fa-fw me-2" aria-hidden="true"></i>Reparaciones</a></li>
-                                    <li><a class="dropdown-item" asp-controller="RepairParts" asp-action="Index"><i class="fa-solid fa-screwdriver-wrench fa-fw me-2" aria-hidden="true"></i>Piezas usadas</a></li>
-                                    <li><a class="dropdown-item" asp-controller="SpareParts" asp-action="Index"><i class="fa-solid fa-boxes-stacked fa-fw me-2" aria-hidden="true"></i>Recambios</a></li>
+                                    <li><a class='@(IsActive("Repairs") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("Repairs")" asp-controller="Repairs" asp-action="Index"><i class="fa-solid fa-gears fa-fw me-2" aria-hidden="true"></i>Reparaciones</a></li>
+                                    <li><a class='@(IsActive("RepairParts") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("RepairParts")" asp-controller="RepairParts" asp-action="Index"><i class="fa-solid fa-screwdriver-wrench fa-fw me-2" aria-hidden="true"></i>Piezas usadas</a></li>
+                                    <li><a class='@(IsActive("SpareParts") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("SpareParts")" asp-controller="SpareParts" asp-action="Index"><i class="fa-solid fa-boxes-stacked fa-fw me-2" aria-hidden="true"></i>Recambios</a></li>
                                 </ul>
                             </li>
                         }
                         @if (User.IsInRole(RoleNames.Admin))
                         {
-                            <li class="nav-item"><a class='@NavClass("Users")' asp-controller="Users" asp-action="Index"><i class="fa-solid fa-users-gear me-1" aria-hidden="true"></i>Administración de usuarios</a></li>
+                            <li class="nav-item"><a class='@NavClass("Users")' aria-current="@Current("Users")" asp-controller="Users" asp-action="Index"><i class="fa-solid fa-users-gear me-1" aria-hidden="true"></i>Administración de usuarios</a></li>
                         }
                     </ul>
                     <ul class="navbar-nav align-items-lg-center gap-lg-2">
@@ -110,8 +112,8 @@
                                     <span>@currentName</span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index"><i class="fa-solid fa-user fa-fw me-2" aria-hidden="true"></i>Mi perfil</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Edit"><i class="fa-solid fa-user-pen fa-fw me-2" aria-hidden="true"></i>Editar perfil</a></li>
+                                    <li><a class="dropdown-item" aria-current="@CurrentAction("Profile", "Index")" asp-controller="Profile" asp-action="Index"><i class="fa-solid fa-user fa-fw me-2" aria-hidden="true"></i>Mi perfil</a></li>
+                                    <li><a class="dropdown-item" aria-current="@CurrentAction("Profile", "Edit")" asp-controller="Profile" asp-action="Edit"><i class="fa-solid fa-user-pen fa-fw me-2" aria-hidden="true"></i>Editar perfil</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
                                         <form asp-controller="Account" asp-action="Logout" method="post">
@@ -123,7 +125,7 @@
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login"><i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Iniciar sesión</a></li>
+                            <li class="nav-item"><a class="nav-link" aria-current="@CurrentAction("Account", "Login")" asp-controller="Account" asp-action="Login"><i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Iniciar sesión</a></li>
                             <li class="nav-item"><a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Crear cuenta</a></li>
                         }
                     </ul>
@@ -135,15 +137,17 @@
     <main id="contenido-principal" tabindex="-1" class="container py-4 flex-grow-1">
         @if (TempData["Message"] is string message)
         {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @message
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-start gap-2" role="status">
+                <i class="fa-solid fa-circle-check mt-1" aria-hidden="true"></i>
+                <span>@message</span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         }
         @if (TempData["Error"] is string error)
         {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @error
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start gap-2" role="alert">
+                <i class="fa-solid fa-triangle-exclamation mt-1" aria-hidden="true"></i>
+                <span>@error</span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         }
@@ -155,17 +159,17 @@
         <div class="navbar bg-body-tertiary">
             <div class="container flex-column flex-md-row gap-3">
                 <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold me-0" asp-controller="Home" asp-action="Index">
-                    <img src="~/images/logo-net-header.png" alt="" width="150" loading="lazy" decoding="async" class="taller-logo taller-logo-light img-fluid" style="max-width: 150px;" />
-                    <img src="~/images/logo-net-header-dark.png" alt="" width="150" loading="lazy" decoding="async" class="taller-logo taller-logo-dark img-fluid" style="max-width: 150px;" />
+                    <img src="~/images/logo-net-header.png" alt="" width="150" loading="lazy" decoding="async" class="taller-logo taller-logo-light img-fluid" />
+                    <img src="~/images/logo-net-header-dark.png" alt="" width="150" loading="lazy" decoding="async" class="taller-logo taller-logo-dark img-fluid" />
                     <span>TALLER .NET</span>
                 </a>
                 <nav aria-label="Pie de página">
                     <ul class="navbar-nav flex-row flex-wrap justify-content-center column-gap-2">
-                        <li class="nav-item"><a class='@NavClass("Home")' asp-controller="Home" asp-action="Index">Inicio</a></li>
+                        <li class="nav-item"><a class='@NavClass("Home")' aria-current="@Current("Home")" asp-controller="Home" asp-action="Index">Inicio</a></li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class='@NavClass("Repairs")' asp-controller="Repairs" asp-action="Index">Reparaciones</a></li>
-                            <li class="nav-item"><a class='@NavClass("SpareParts")' asp-controller="SpareParts" asp-action="Index">Recambios</a></li>
+                            <li class="nav-item"><a class='@NavClass("Repairs")' aria-current="@Current("Repairs")" asp-controller="Repairs" asp-action="Index">Reparaciones</a></li>
+                            <li class="nav-item"><a class='@NavClass("SpareParts")' aria-current="@Current("SpareParts")" asp-controller="SpareParts" asp-action="Index">Recambios</a></li>
                         }
                         else
                         {

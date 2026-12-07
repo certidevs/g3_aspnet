@@ -71,26 +71,39 @@ main p, main dd {
   font-size: .8rem;
   font-weight: 700;
 }
-/* Defino el estilo de los enlaces */
-a{
-    color:#a51c15;
+/* Enlaces: rojo oscuro (7,6:1 sobre blanco) y subrayado separado del texto para que se lea mejor */
+a {
+  color: #a51c15;
+  text-underline-offset: .2em;
+  text-decoration-thickness: from-font;
 }
-/* Defino el estilo de los botones */
-.alert-success{
-    --bs-alert-bg: #e9b8b5;
-    --bs-alert-color:  #7a1510;
-    --bs-alert-border: #7a1510;
+
+/* Éxito en verde y con icono: antes era rosa y se confundía con un error (WCAG 1.4.1) */
+.alert-success {
+  --bs-alert-bg: #d1e7dd;
+  --bs-alert-color: #0a3622;
+  --bs-alert-border-color: #a3cfbb;
 }
+
+[data-bs-theme="dark"] .alert-success {
+  --bs-alert-bg: #051b11;
+  --bs-alert-color: #75b798;
+  --bs-alert-border-color: #0f5132;
+}
+
+/* Botones */
 .btn {
   --bs-btn-padding-x: 1.5rem;
   --bs-btn-padding-y: 0.5rem;
   --bs-btn-font-size: 1rem;
-  min-width: 8rem;  
+  --bs-btn-border-radius: .5rem;
+  --bs-btn-font-weight: 500;
+  min-width: 8rem;
   text-align: center;
 }
 .btn-primary {
   --bs-btn-bg: var(--g3-red);
-  --bs-btn-border-color: #000000;
+  --bs-btn-border-color: var(--g3-red);
   --bs-btn-color: #ffffff;
   --bs-btn-hover-bg: var(--g3-red-hover);
   --bs-btn-hover-border-color: var(--g3-red-hover);
@@ -99,14 +112,24 @@ a{
   --bs-btn-active-border-color: #7a1510;
 }
 .btn-secondary {
-  --bs-btn-bg: #ffffff;
-  --bs-btn-border-color: #000000;
-  --bs-btn-color: var(--g3-red);
-  --bs-btn-hover-bg: #eeeeee;
-  --bs-btn-hover-border-color: #000000;
-  --bs-btn-hover-color: var(--g3-red-hover);
-  --bs-btn-active-bg: #dddddd;
-  --bs-btn-active-border-color: #000000;
+  --bs-btn-bg: var(--bs-body-bg);
+  --bs-btn-border-color: #151515;
+  --bs-btn-color: #a51c15;
+  --bs-btn-hover-bg: #f1f1f1;
+  --bs-btn-hover-border-color: #151515;
+  --bs-btn-hover-color: #7a1510;
+  --bs-btn-active-bg: #e4e4e4;
+  --bs-btn-active-border-color: #151515;
+}
+
+/* Gris de Bootstrap (#6c757d) se queda en 4,4:1 al pasar el ratón: se oscurece */
+.btn-outline-secondary {
+  --bs-btn-color: #495057;
+  --bs-btn-border-color: #6c757d;
+  --bs-btn-hover-bg: #495057;
+  --bs-btn-hover-border-color: #495057;
+  --bs-btn-active-bg: #343a40;
+  --bs-btn-active-border-color: #343a40;
 }
 
 .navbar {
@@ -121,10 +144,10 @@ a{
   color: var(--bs-navbar-hover-color);
 }
 .btn-toggle-password {
-  /* Estado normal: discreto, a juego con el borde del input */
-  --bs-btn-color: #6c757d;
-  --bs-btn-bg: #ffffff;
-  --bs-btn-border-color: #ffffff;
+  /* Estado normal: discreto y con el mismo borde que el campo, para que se lean como una sola pieza */
+  --bs-btn-color: #495057;
+  --bs-btn-bg: var(--bs-body-bg);
+  --bs-btn-border-color: var(--bs-border-color);
 
   /* Hover: rojo del proyecto */
   --bs-btn-hover-color: #ffffff;
@@ -151,10 +174,13 @@ a{
   color: var(--g3-red);
   border-color: var(--g3-red);
 }
-.alert-info{
-    background-color: var(--g3-red);
-    border-color: #ffffff;
-    color: #ffffff;
+/* Avisos informativos y estados vacíos: neutros con el acento rojo de la marca.
+   Antes eran rojos con texto blanco y parecían errores. */
+.alert-info {
+  --bs-alert-bg: var(--bs-tertiary-bg);
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-border-color: var(--bs-border-color);
+  border-inline-start: 4px solid var(--g3-red);
 }
 .no-spinners::-webkit-outer-spin-button,
 .no-spinners::-webkit-inner-spin-button {
@@ -308,9 +334,14 @@ a{
 }
 
 .taller-service:hover {
-  transform: translateY(-4px);
   border-color: var(--g3-red);
   box-shadow: 0 .75rem 1.5rem rgba(var(--g3-red-rgb), .18);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .taller-service:hover {
+    transform: translateY(-4px);
+  }
 }
 
 /* Proceso */
@@ -395,10 +426,14 @@ main h2.h4.mb-3::after {
   background: linear-gradient(90deg, var(--g3-red), transparent);
 }
 
-/* Tarjetas de detalle y formularios: borde rojo, como los contadores */
+/* Tarjetas de detalle y formularios: borde rojo, como los contadores. Sombra en capas, más suave. */
 main .card {
+  --bs-card-border-radius: .75rem;
+  --bs-card-inner-border-radius: calc(.75rem - 1px);
   border-left: 5px solid var(--g3-red);
-  box-shadow: 0 .35rem 1rem rgba(0, 0, 0, .08);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / .06),
+    0 .5rem 1.25rem rgb(0 0 0 / .06);
 }
 
 /* Cabecera de las tablas: oscura en los dos temas y adherida al desplazarse */
@@ -1031,7 +1066,18 @@ main .table.dash-table > thead {
   white-space: nowrap !important;
 }
 
-.skip-link:is(:focus-visible, :active) {
+/* Oculto hasta recibir el foco. No usa .visually-hidden: la de Bootstrap lleva !important
+   y dejaba el enlace invisible incluso enfocado. */
+.skip-link:not(:focus, :active) {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+
+.skip-link:is(:focus, :active) {
   position: fixed;
   inset-block-start: .75rem;
   inset-inline-start: .75rem;
@@ -1177,4 +1223,251 @@ dialog.taller-dialog[open]:where(:not([data-closing])) {
 .seccion-diferida {
   content-visibility: auto;
   contain-intrinsic-size: auto none auto 260px;
+}
+
+/* ==========================================================================
+   Modernización UI/UX · cabecera, navegación, controles y preferencias
+   ========================================================================== */
+
+/* La cabecera fija no debe tapar el destino de un ancla ni el elemento con foco (WCAG 2.4.11) */
+html {
+  scroll-padding-block-start: 6rem;
+}
+
+/* Cabecera adherida y translúcida: la navegación queda siempre a mano en listados largos */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1030;
+}
+
+.site-header > .navbar {
+  --bs-bg-opacity: .88;
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+
+/* Sin desenfoque disponible o con transparencias reducidas: fondo opaco */
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header > .navbar { --bs-bg-opacity: 1; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header > .navbar {
+    --bs-bg-opacity: 1;
+    backdrop-filter: none;
+  }
+}
+
+/* Menú desplegado en móvil: se desplaza dentro de la cabecera en vez de salirse de la pantalla */
+@media (max-width: 991.98px) {
+  .site-header .navbar-collapse {
+    max-block-size: calc(100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Padding en lugar de flex: así el subrayado de la página actual recorre icono y texto de una vez */
+  .site-header .navbar-nav .nav-link {
+    min-block-size: 2.75rem;
+    padding-block: .65rem;
+  }
+}
+
+.taller-logo {
+  max-width: 150px;
+  height: auto;
+}
+
+/* Página actual: subrayado rojo grueso además del color (WCAG 1.4.1), con ≥ 3:1 sobre la barra */
+.navbar .nav-link:is(.active, [aria-current="page"]) {
+  font-weight: 600;
+  text-decoration: underline 3px var(--g3-red);
+  text-underline-offset: .55em;
+}
+
+[data-bs-theme="dark"] .navbar .nav-link:is(.active, [aria-current="page"]) {
+  text-decoration-color: var(--g3-red-on-dark);
+}
+
+.navbar .nav-link:not(.active, [aria-current="page"]):hover {
+  text-decoration: underline 2px;
+  text-underline-offset: .55em;
+}
+
+/* Desplegables con el rojo de la marca y elemento actual marcado también con un borde */
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--g3-red);
+  --bs-dropdown-link-active-color: #fff;
+  --bs-dropdown-border-radius: .75rem;
+  --bs-dropdown-item-padding-y: .5rem;
+  padding: .35rem;
+  box-shadow: 0 .75rem 1.75rem rgb(0 0 0 / .14);
+}
+
+.dropdown-item {
+  border-radius: .4rem;
+}
+
+.dropdown-item[aria-current="page"] {
+  box-shadow: inset 4px 0 0 #7a1510;
+}
+
+/* Pie: enlaces separados y con objetivo táctil suficiente */
+footer .navbar-nav {
+  column-gap: 1rem !important;
+}
+
+footer .nav-link {
+  min-block-size: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Campos de formulario: 44 px de alto y esquinas a juego con los botones */
+.form-control,
+.form-select {
+  --bs-border-radius: .5rem;
+  min-block-size: 2.75rem;
+}
+
+textarea.form-control {
+  min-block-size: 3lh;
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-block-size: 2.25rem;
+}
+
+.input-group > .btn-toggle-password {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-inline-start: 0;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+/* Botones: transición suave de color, y sin desplazamiento si se prefiere poco movimiento */
+.btn {
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.btn-primary:not(:disabled):hover {
+  box-shadow: 0 .35rem .9rem rgba(var(--g3-red-rgb), .3);
+}
+
+/* Botón secundario en tema oscuro: el rojo oscuro no contrasta, pasa al coral */
+[data-bs-theme="dark"] .btn-secondary {
+  --bs-btn-color: var(--g3-red-on-dark);
+  --bs-btn-border-color: #adb5bd;
+  --bs-btn-hover-bg: #2b3035;
+  --bs-btn-hover-color: #ffa39d;
+  --bs-btn-hover-border-color: #dee2e6;
+  --bs-btn-active-bg: #343a40;
+  --bs-btn-active-border-color: #dee2e6;
+}
+
+/* Eliminar: el #dc3545 de Bootstrap baja de 4,5:1 sobre los pies grises de las tarjetas */
+.btn-outline-danger {
+  --bs-btn-color: #b02a37;
+  --bs-btn-border-color: #b02a37;
+  --bs-btn-hover-bg: #b02a37;
+  --bs-btn-hover-border-color: #b02a37;
+  --bs-btn-active-bg: #8f1f2a;
+  --bs-btn-active-border-color: #8f1f2a;
+}
+
+/* Filas de stock bajo: el rojo de Bootstrap sobre el rosa se quedaba en 3,4:1 */
+.table-danger .btn-outline-danger {
+  --bs-btn-color: #8f1a12;
+  --bs-btn-border-color: #8f1a12;
+}
+
+.table-danger .btn-outline-secondary {
+  --bs-btn-color: #343a40;
+  --bs-btn-border-color: #495057;
+}
+
+[data-bs-theme="dark"] .table-danger .btn-outline-danger {
+  --bs-btn-color: #ff8a85;
+  --bs-btn-border-color: #ff8a85;
+}
+
+[data-bs-theme="dark"] .table-danger .btn-outline-secondary {
+  --bs-btn-color: #ced4da;
+  --bs-btn-border-color: #adb5bd;
+}
+
+/* Tablas: filas con un tinte de marca al pasar el ratón en lugar del gris por defecto */
+main .table-hover > tbody > tr:hover > * {
+  --bs-table-bg-state: rgba(var(--g3-red-rgb), .05);
+}
+
+.table-responsive.rounded {
+  border-radius: .75rem !important;
+}
+
+/* Alertas: esquinas a juego con las tarjetas */
+.alert {
+  --bs-alert-border-radius: .75rem;
+}
+
+/* El botón de tema reacciona igual que los demás controles */
+.theme-toggle {
+  border-radius: .5rem;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(var(--g3-red-rgb), .08);
+}
+
+/* Contraste aumentado: grises y bordes más marcados para quien lo pide al sistema */
+@media (prefers-contrast: more) {
+  :root {
+    --bs-border-color: #6c757d;
+    --bs-secondary-color: #343a40;
+  }
+
+  [data-bs-theme="dark"] {
+    --bs-border-color: #adb5bd;
+    --bs-secondary-color: #dee2e6;
+  }
+
+  .text-secondary {
+    color: var(--bs-secondary-color) !important;
+  }
+
+  a:not(.btn, .nav-link, .dropdown-item, .navbar-brand) {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Alto contraste de Windows: los indicadores que dependen de sombras o degradados se sustituyen por bordes */
+@media (forced-colors: active) {
+  .navbar .nav-link:is(.active, [aria-current="page"]) {
+    text-decoration-color: Highlight;
+  }
+
+  .dropdown-item[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  main h1.h2::after,
+  main h2.h4.mb-3::after,
+  .taller-rule {
+    background: CanvasText;
+  }
+
+  .alert-info,
+  main .card {
+    border-inline-start-color: Highlight;
+  }
+
+  .site-header > .navbar {
+    backdrop-filter: none;
+  }
 }

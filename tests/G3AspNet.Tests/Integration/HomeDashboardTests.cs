@@ -28,7 +28,7 @@ public sealed class HomeDashboardTests : IDisposable
 
     private static int Counter(string html, string label)
     {
-        var match = Regex.Match(html, $@"<h3>(\d+)</h3>\s*<p>{Regex.Escape(label)}</p>");
+        var match = Regex.Match(html, $@"<p class=""h3"">(\d+)</p>\s*<p>{Regex.Escape(label)}</p>");
         Assert.True(match.Success, $"No aparece la cifra «{label}».");
         return int.Parse(match.Groups[1].Value);
     }
