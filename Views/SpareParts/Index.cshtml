@@ -75,7 +75,7 @@ else
         <div class="btn-group" role="group" aria-label="Acciones de @item.Name">
             @if (isStaff)
             {
-                <button type="submit" form="restock-@item.Id" class="btn btn-sm btn-outline-danger"
+                <button type="submit" form="restock-@item.Id" class="btn btn-sm btn-success"
                         aria-label="Reponer stock de @item.Name">Reponer</button>
             }
             <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
