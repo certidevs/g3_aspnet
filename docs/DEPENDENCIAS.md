@@ -24,6 +24,7 @@ SQLite crea el esquema inicial y PostgreSQL usa migraciones de EF Core. Consulta
 | `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` | 10.0.11 | Runtime | Sonda de disponibilidad | Activa | Comprueba el contexto EF Core |
 | `QRCoder` | 1.9.0 | Runtime | Código QR en SVG para configurar el 2FA | Activa | Licencia MIT. Se genera en el servidor. Arrastra `System.Drawing.Common` 6.0.0 |
 | `QuestPDF` | 2026.9.2 | Runtime | Facturas en PDF | Activa | [Licencia Community](https://www.questpdf.com/license/) con condiciones (entre ellas, ingresos anuales bajo 1 M USD en empresas). No es una licencia OSI |
+| `SkiaSharp` + `SkiaSharp.NativeAssets.Linux.NoDependencies` | 4.159.0 | Runtime | Miniaturas WebP de avatares y fotos de vehículos | Activa | Licencia MIT. El paquete `NoDependencies` incluye `libSkiaSharp.so` sin depender de `fontconfig`, así que la imagen Docker no necesita paquetes extra. Se descartó ImageSharp 4 porque exige clave de licencia en las compilaciones Release |
 
 ## 2. Dependencias de pruebas (`tests/G3AspNet.Tests/G3AspNet.Tests.csproj`)
 
@@ -73,6 +74,7 @@ La factura en PDF incrusta copias estáticas de esas dos familias, guardadas con
 | 2026-11-30 | AdminLTE | - | 4.10.4 | Componentes de los dashboards | |
 | 2026-11-30 | Chart.js | - | 4.6.2 | Gráfico del inicio de administración | |
 | 2026-11-30 | Bootstrap | 5.3.3 | 5.3.8 | Requisito de AdminLTE | |
+| 2026-12-09 | `SkiaSharp`, `SkiaSharp.NativeAssets.Linux.NoDependencies` | - | 4.159.0 | Miniaturas automáticas de las imágenes subidas | |
 
 ---
 

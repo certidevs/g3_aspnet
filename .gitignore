@@ -39,6 +39,7 @@ wwwroot/uploads/avatars/*
 !wwwroot/uploads/vehicles/
 wwwroot/uploads/vehicles/*
 !wwwroot/uploads/vehicles/.gitkeep
+!wwwroot/uploads/vehicles/demo-*.jpg
 
 # Logs and local environment files
 *.log

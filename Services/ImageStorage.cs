@@ -1,28 +1,39 @@
 using System.Globalization;
 using System.Text;
+using G3AspNet.Data;
+using G3AspNet.Models;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace G3AspNet.Services;
 
 /// <summary>
-/// Almacenamiento local sencillo para el aula. Se valida extensión, tamaño y firma;
-/// la base de datos solo conserva el nombre aleatorio generado por la aplicación.
+/// Almacenamiento de imágenes subidas. Se valida extensión, tamaño y firma, y se guarda con un nombre aleatorio.
+/// Cada imagen se escribe en <c>wwwroot/uploads</c> (caché servida como archivo estático) y, si hay base de datos,
+/// también en la tabla <c>StoredImages</c>: Cloud Run borra el disco al reiniciar o desplegar, así que la base
+/// es la copia que perdura y el disco se vuelve a rellenar desde ella cuando falta el archivo.
 /// </summary>
 public sealed class ImageStorage
 {
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+    private const string ThumbnailSuffix = ".thumb.webp";
+    private const string ThumbnailContentType = "image/webp";
+    private static readonly string[] AllExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
     private static readonly CultureInfo SpanishCulture = CultureInfo.GetCultureInfo("es-ES");
 
     private readonly string webRootPath;
     private readonly ImageStorageOptions options;
     private readonly ILogger<ImageStorage> logger;
+    private readonly IServiceScopeFactory? scopeFactory;
 
     public ImageStorage(
         IWebHostEnvironment environment,
         IOptions<ImageStorageOptions> options,
-        ILogger<ImageStorage> logger)
+        ILogger<ImageStorage> logger,
+        IServiceScopeFactory? scopeFactory = null)
     {
+        this.scopeFactory = scopeFactory;
         webRootPath = environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot");
         this.options = options.Value;
         this.logger = logger;
@@ -75,18 +86,277 @@ public sealed class ImageStorage
             return ImageUploadResult.Failure("No se pudo guardar la imagen. Inténtalo de nuevo.");
         }
 
+        byte[] content;
+        try
+        {
+            content = File.ReadAllBytes(path);
+        }
+        catch (IOException exception)
+        {
+            TryDelete(path);
+            logger.LogError(exception, "No se pudo leer la imagen recién guardada {Path}", path);
+            return ImageUploadResult.Failure("No se pudo guardar la imagen. Inténtalo de nuevo.");
+        }
+
+        if (!TryPersist(folder, fileName, content, ToMimeType(extension)))
+        {
+            TryDelete(path);
+            return ImageUploadResult.Failure("No se pudo guardar la imagen. Inténtalo de nuevo.");
+        }
+
+        // La miniatura se crea en el momento de la subida. Si falla, se volverá a intentar cuando alguien la pida.
+        CreateThumbnail(folder, fileName, content);
+
         return ImageUploadResult.Success(fileName);
+    }
+
+    /// <summary>
+    /// Busca en la base una imagen cuyo archivo ya no está en disco (por ejemplo, tras un reinicio de Cloud Run)
+    /// y la vuelve a escribir en disco para que las siguientes peticiones la sirvan como archivo estático.
+    /// </summary>
+    public async Task<StoredImage?> FindStoredAsync(string folderName, string fileName, CancellationToken cancellationToken = default)
+    {
+        if (scopeFactory is null || !IsSafeFileName(fileName) || !TryParseFolder(folderName, out var folder))
+        {
+            return null;
+        }
+
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var folderKey = GetFolderName(folder);
+        var image = await context.StoredImages
+            .AsNoTracking()
+            .FirstOrDefaultAsync(stored => stored.Folder == folderKey && stored.FileName == fileName, cancellationToken);
+
+        if (image is not null)
+        {
+            TryRestoreToDisk(folder, image);
+            return image;
+        }
+
+        // Miniatura que aún no existe (imagen anterior a las miniaturas o foto de ejemplo): se genera ahora.
+        return GetOriginalNameOfThumbnail(fileName) is { } baseName
+            ? await CreateMissingThumbnailAsync(context, folder, fileName, baseName, cancellationToken)
+            : null;
+    }
+
+    /// <summary>Nombre de la miniatura de una imagen: <c>abc123.jpg</c> → <c>abc123.thumb.webp</c>.</summary>
+    public static string GetThumbnailFileName(string fileName) =>
+        Path.GetFileNameWithoutExtension(fileName) + ThumbnailSuffix;
+
+    /// <summary>URL de la miniatura (WebP de 320 px como máximo). Se genera sola si todavía no existe.</summary>
+    public string? GetThumbnailUrl(string? fileName, ImageFolder folder = ImageFolder.Avatars) =>
+        IsSafeFileName(fileName) ? GetUrl(GetThumbnailFileName(fileName!), folder) : null;
+
+    private static string? GetOriginalNameOfThumbnail(string fileName) =>
+        fileName.EndsWith(ThumbnailSuffix, StringComparison.Ordinal) && fileName.Length > ThumbnailSuffix.Length
+            ? fileName[..^ThumbnailSuffix.Length]
+            : null;
+
+    private void CreateThumbnail(ImageFolder folder, string fileName, byte[] content)
+    {
+        var thumbnail = TryCreateThumbnailBytes(fileName, content);
+        if (thumbnail is null)
+        {
+            return;
+        }
+
+        var thumbnailName = GetThumbnailFileName(fileName);
+        WriteToDisk(folder, thumbnailName, thumbnail);
+        TryPersist(folder, thumbnailName, thumbnail, ThumbnailContentType);
+    }
+
+    private async Task<StoredImage?> CreateMissingThumbnailAsync(
+        ApplicationDbContext context,
+        ImageFolder folder,
+        string thumbnailName,
+        string baseName,
+        CancellationToken cancellationToken)
+    {
+        var folderKey = GetFolderName(folder);
+        var candidates = AllExtensions.Select(extension => baseName + extension).ToList();
+
+        StoredImage? original = null;
+        foreach (var candidate in candidates)
+        {
+            var path = Path.Combine(GetDirectory(folder), candidate);
+            if (File.Exists(path))
+            {
+                original = new StoredImage
+                {
+                    Folder = folderKey,
+                    FileName = candidate,
+                    ContentType = ToMimeType(Path.GetExtension(candidate)) ?? "application/octet-stream",
+                    Content = await File.ReadAllBytesAsync(path, cancellationToken)
+                };
+                break;
+            }
+        }
+
+        original ??= await context.StoredImages
+            .AsNoTracking()
+            .FirstOrDefaultAsync(stored => stored.Folder == folderKey && candidates.Contains(stored.FileName), cancellationToken);
+
+        if (original is null)
+        {
+            return null;
+        }
+
+        var thumbnail = TryCreateThumbnailBytes(original.FileName, original.Content);
+        if (thumbnail is null)
+        {
+            // No se pudo reducir: se sirve la imagen original para que no aparezca una imagen rota.
+            return original;
+        }
+
+        WriteToDisk(folder, thumbnailName, thumbnail);
+        TryPersist(folder, thumbnailName, thumbnail, ThumbnailContentType);
+        return new StoredImage
+        {
+            Folder = folderKey,
+            FileName = thumbnailName,
+            ContentType = ThumbnailContentType,
+            Content = thumbnail
+        };
+    }
+
+    private byte[]? TryCreateThumbnailBytes(string fileName, byte[] content)
+    {
+        try
+        {
+            var thumbnail = ImageThumbnailer.Create(content);
+            if (thumbnail is null)
+            {
+                logger.LogWarning("No se pudo crear la miniatura de {FileName}: formato no decodificable", fileName);
+            }
+
+            return thumbnail;
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            logger.LogWarning(exception, "No se pudo crear la miniatura de {FileName}", fileName);
+            return null;
+        }
+    }
+
+    private void WriteToDisk(ImageFolder folder, string fileName, byte[] content)
+    {
+        var directory = GetDirectory(folder);
+        try
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllBytes(Path.Combine(directory, fileName), content);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(exception, "No se pudo escribir {FileName} en disco", fileName);
+        }
+    }
+
+    private bool TryPersist(ImageFolder folder, string fileName, byte[] content, string? contentType)
+    {
+        if (scopeFactory is null)
+        {
+            return true;
+        }
+
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            context.StoredImages.Add(new StoredImage
+            {
+                Folder = GetFolderName(folder),
+                FileName = fileName,
+                ContentType = contentType ?? "application/octet-stream",
+                Content = content,
+                CreatedAt = DateTime.UtcNow
+            });
+            context.SaveChanges();
+            return true;
+        }
+        catch (Exception exception) when (exception is DbUpdateException or IOException or InvalidOperationException)
+        {
+            logger.LogError(exception, "No se pudo guardar la imagen {FileName} en la base de datos", fileName);
+            return false;
+        }
+    }
+
+    private void TryRestoreToDisk(ImageFolder folder, StoredImage image)
+    {
+        var directory = GetDirectory(folder);
+        var path = Path.Combine(directory, image.FileName);
+        try
+        {
+            Directory.CreateDirectory(directory);
+            if (!File.Exists(path))
+            {
+                File.WriteAllBytes(path, image.Content);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Sin disco escribible se sigue sirviendo desde la base.
+            logger.LogWarning(exception, "No se pudo copiar la imagen {FileName} a disco", image.FileName);
+        }
+    }
+
+    private void TryDeleteStored(ImageFolder folder, string fileName)
+    {
+        if (scopeFactory is null)
+        {
+            return;
+        }
+
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var folderKey = GetFolderName(folder);
+            var stored = context.StoredImages
+                .Where(image => image.Folder == folderKey && image.FileName == fileName)
+                .ToList();
+            if (stored.Count > 0)
+            {
+                context.StoredImages.RemoveRange(stored);
+                context.SaveChanges();
+            }
+        }
+        catch (Exception exception) when (exception is DbUpdateException or InvalidOperationException)
+        {
+            logger.LogWarning(exception, "No se pudo eliminar la imagen {FileName} de la base de datos", fileName);
+        }
+    }
+
+    private static bool TryParseFolder(string folderName, out ImageFolder folder)
+    {
+        foreach (var candidate in Enum.GetValues<ImageFolder>())
+        {
+            if (string.Equals(GetFolderName(candidate), folderName, StringComparison.Ordinal))
+            {
+                folder = candidate;
+                return true;
+            }
+        }
+
+        folder = default;
+        return false;
     }
 
     /// <summary>Elimina una imagen solo si su nombre no permite salir de la carpeta prevista.</summary>
     public void Delete(string? fileName, ImageFolder folder = ImageFolder.Avatars)
     {
-        if (!IsSafeFileName(fileName))
+        // Las fotos demo-* vienen con el proyecto y pueden estar compartidas: nunca se borran del disco.
+        if (!IsSafeFileName(fileName) || fileName!.StartsWith("demo-", StringComparison.Ordinal))
         {
             return;
         }
 
+        var thumbnailName = GetThumbnailFileName(fileName!);
         TryDelete(Path.Combine(GetDirectory(folder), fileName!));
+        TryDelete(Path.Combine(GetDirectory(folder), thumbnailName));
+        TryDeleteStored(folder, fileName!);
+        TryDeleteStored(folder, thumbnailName);
     }
 
     /// <summary>Construye la URL pública de una imagen guardada de forma segura.</summary>

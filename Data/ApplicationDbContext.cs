@@ -27,10 +27,21 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>, I
     /// <summary>Claves de Data Protection compartidas entre instancias (cookies y tokens antiforgery).</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
+    /// <summary>Imágenes subidas por los usuarios: sobreviven a los reinicios de Cloud Run.</summary>
+    public DbSet<StoredImage> StoredImages => Set<StoredImage>();
+
     /// <summary>Configura las columnas añadidas a Identity y las entidades del dominio.</summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<StoredImage>(entity =>
+        {
+            entity.Property(image => image.Folder).HasMaxLength(20);
+            entity.Property(image => image.FileName).HasMaxLength(260);
+            entity.Property(image => image.ContentType).HasMaxLength(50);
+            entity.HasIndex(image => new { image.Folder, image.FileName }).IsUnique();
+        });
 
         modelBuilder.Entity<ApplicationUser>(entity =>
         {
