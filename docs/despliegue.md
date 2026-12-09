@@ -78,6 +78,7 @@ El repositorio incluye el aprovisionamiento inicial ([`scripts/gcp-setup.sh`](..
 | Ejecución | Cloud Run Gen2 (`g3-aspnet`) | HTTPS automático, escalado a 0 (`min-instances=0`, `max-instances=3`), usuario no-root |
 | Base de datos | Cloud SQL PostgreSQL 16 (`g3-aspnet-pg`) | Persistencia transaccional y claves de Data Protection, conectado por Unix socket cifrado (Auth Proxy) |
 | Avatares | Cloud Storage (`<PROJECT_ID>-g3-avatars`) | Montado como volumen GCS FUSE en `/app/wwwroot/uploads/avatars`, sin acceso público directo |
+| Fotos de vehículos | Cloud SQL (tabla `StoredImages`) | Las fotos subidas se guardan también en la base, así no se pierden al reiniciar o desplegar. Las fotos de ejemplo (`demo-*.jpg`) van dentro de la imagen Docker |
 | Secretos | Secret Manager (`g3-aspnet-db-connection`, `g3-aspnet-demo-password`) | Inyecta `ConnectionStrings__DefaultConnection` y `SeedData__Password` en runtime sin exponer contraseñas en git ni en logs |
 | Identidad | Service Account `g3-aspnet-run` | Mínimo privilegio (`cloudsql.client`, `storage.objectUser` en el bucket y `secretmanager.secretAccessor` en los secretos) |
 

@@ -13,7 +13,7 @@
     <input asp-for="Id" type="hidden" />
     <div class="card-body p-4">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-        @if (ImageStorage.GetUrl(Model.CurrentAvatarFileName) is string avatarUrl)
+        @if (ImageStorage.GetThumbnailUrl(Model.CurrentAvatarFileName) is string avatarUrl)
         {
             <img class="avatar mb-3" src="@avatarUrl" alt="Avatar actual" />
         }

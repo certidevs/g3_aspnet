@@ -101,7 +101,7 @@
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    @if (ImageStorage.GetUrl(currentUser.AvatarFileName) is string avatarUrl)
+                                    @if (ImageStorage.GetThumbnailUrl(currentUser.AvatarFileName) is string avatarUrl)
                                     {
                                         <img class="avatar" src="@avatarUrl" alt="Avatar de @currentName" />
                                     }

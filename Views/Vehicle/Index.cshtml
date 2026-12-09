@@ -43,7 +43,7 @@ else
                         <td class="fw-semibold">@item.LicensePlate</td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                @if (ImageStorage.GetUrl(item.ImageFileName, ImageFolder.Vehicles) is string thumbUrl)
+                                @if (ImageStorage.GetThumbnailUrl(item.ImageFileName, ImageFolder.Vehicles) is string thumbUrl)
                                 {
                                     <img class="vehicle-thumb rounded border"
                                          src="@thumbUrl"

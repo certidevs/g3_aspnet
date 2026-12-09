@@ -70,7 +70,7 @@
                             <span asp-validation-for="OwnerId" class="text-danger"></span>
                         </div>
 
-                        @if (ImageStorage.GetUrl(Model.CurrentImageFileName, ImageFolder.Vehicles) is string currentImageUrl)
+                        @if (ImageStorage.GetThumbnailUrl(Model.CurrentImageFileName, ImageFolder.Vehicles) is string currentImageUrl)
                         {
                             <div class="col-12 d-flex flex-wrap align-items-center gap-3">
                                 <img class="vehicle-photo-preview rounded border"

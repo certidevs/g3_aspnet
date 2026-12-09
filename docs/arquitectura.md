@@ -59,7 +59,7 @@ Los controladores se enrutan con el patrón convencional:
 - ASP.NET Core Identity usa `ApplicationDbContext` para persistir usuarios y roles.
 - `VehicleAuthorizationHandler`, `RepairAuthorizationHandler` y `RepairPartAuthorizationHandler` son scoped.
 - `UserService` es scoped.
-- `ImageStorage` es singleton y recibe opciones desde la sección `FileUploads:Images`.
+- `ImageStorage` es singleton y recibe opciones desde la sección `FileUploads:Images`. Cada imagen subida se escribe en `wwwroot/uploads` y en la tabla `StoredImages`; si el archivo falta en disco (Cloud Run lo borra al reiniciar), la ruta `/uploads/{carpeta}/{archivo}` la sirve desde la base y la vuelve a copiar en disco. Al subir una imagen se crea también su miniatura (`<nombre>.thumb.webp`, 320 px como máximo, con `ImageThumbnailer` y SkiaSharp); si una imagen anterior no la tiene, se genera la primera vez que se pide. Los listados, el panel y los avatares usan la miniatura; el detalle del vehículo, la foto original.
 - `ImageStorageOptions`, `FormOptions`, el limitador de peticiones y las políticas `GestionTaller` y `SoloAdmin` se configuran al iniciar la aplicación.
 
 La autorización se explica en [Autenticación y roles](autenticacion-y-roles.md).

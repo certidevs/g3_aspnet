@@ -129,6 +129,7 @@ public static class DbInitializer
         if (profile.Equals("Production", StringComparison.OrdinalIgnoreCase))
         {
             await ProductionDemoSeed.SeedAsync(context, userManager, configuration, logger);
+            await DemoVehiclePhotos.AssignAsync(context);
             await WarnIfThereIsNoAdminAsync(userManager, logger);
             return;
         }
@@ -136,6 +137,7 @@ public static class DbInitializer
         if (!isNewDatabase)
         {
             logger.LogInformation("La base ya tiene cuentas: no se cargan los datos demo.");
+            await DemoVehiclePhotos.AssignAsync(context);
             return;
         }
 
@@ -208,6 +210,7 @@ public static class DbInitializer
         await EnsureVehiclesAsync(context, userManager);
         await EnsureSparePartsAsync(context);
         await EnsureRepairsAsync(context, userManager);
+        await DemoVehiclePhotos.AssignAsync(context);
     }
 
     private static async Task EnsureRoleAsync(RoleManager<IdentityRole> roleManager, string roleName)

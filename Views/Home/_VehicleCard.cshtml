@@ -12,7 +12,7 @@
         <h3 class="h6 mb-0" id="vehiculo-@(vehicle.Id)-titulo">
             <partial name="_VehicleTag" model="vehicle" />
         </h3>
-        @if (ImageStorage.GetUrl(vehicle.ImageFileName, ImageFolder.Vehicles) is string vehicleUrl)
+        @if (ImageStorage.GetThumbnailUrl(vehicle.ImageFileName, ImageFolder.Vehicles) is string vehicleUrl)
         {
             <img class="vehicle-thumb rounded border"
                  src="@vehicleUrl"

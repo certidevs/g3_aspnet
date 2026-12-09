@@ -23,7 +23,7 @@
                     <input asp-for="Email" type="email" class="form-control" autocomplete="email" spellcheck="false" />
                     <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
-                @if (ImageStorage.GetUrl(Model.CurrentAvatarFileName) is string avatarUrl)
+                @if (ImageStorage.GetThumbnailUrl(Model.CurrentAvatarFileName) is string avatarUrl)
                 {
                     <div class="mb-3 d-flex align-items-center gap-2">
                         <img class="avatar" src="@avatarUrl" alt="Avatar actual" />
