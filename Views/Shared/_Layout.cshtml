@@ -87,7 +87,10 @@
                                     }
                                     <li><a class='@(IsActive("Repairs") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("Repairs")" asp-controller="Repairs" asp-action="Index"><i class="fa-solid fa-gears fa-fw me-2" aria-hidden="true"></i>Reparaciones</a></li>
                                     <li><a class='@(IsActive("RepairParts") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("RepairParts")" asp-controller="RepairParts" asp-action="Index"><i class="fa-solid fa-screwdriver-wrench fa-fw me-2" aria-hidden="true"></i>Piezas usadas</a></li>
-                                    <li><a class='@(IsActive("SpareParts") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("SpareParts")" asp-controller="SpareParts" asp-action="Index"><i class="fa-solid fa-boxes-stacked fa-fw me-2" aria-hidden="true"></i>Recambios</a></li>
+                                    @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic))
+                                    {
+                                        <li><a class='@(IsActive("SpareParts") ? "dropdown-item active" : "dropdown-item")' aria-current="@Current("SpareParts")" asp-controller="SpareParts" asp-action="Index"><i class="fa-solid fa-boxes-stacked fa-fw me-2" aria-hidden="true"></i>Recambios</a></li>
+                                    }
                                 </ul>
                             </li>
                         }

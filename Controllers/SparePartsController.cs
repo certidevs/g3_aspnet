@@ -22,6 +22,7 @@ public class SparePartsController : Controller
 
     /// <summary>Lista todos los recambios ordenados por nombre (opcionalmente filtrando stock bajo).</summary>
     [HttpGet]
+    [Authorize(Policy = PolicyNames.GestionTaller)]
     public async Task<IActionResult> Index(bool lowStock = false)
     {
         var query = context.SpareParts.AsQueryable();
