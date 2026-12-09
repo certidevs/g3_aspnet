@@ -240,6 +240,10 @@ namespace G3AspNet.Migrations
                     b.Property<int>("FuelType")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ImageFileName")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)");
+
                     b.Property<string>("LicensePlate")
                         .IsRequired()
                         .HasMaxLength(10)

@@ -43,6 +43,8 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>, I
 
         modelBuilder.Entity<Vehicle>(entity =>
         {
+            entity.Property(v => v.ImageFileName).HasMaxLength(260);
+
             // Matrícula única
             entity.HasIndex(v => v.LicensePlate)
                   .IsUnique();

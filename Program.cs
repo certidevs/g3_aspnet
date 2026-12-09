@@ -145,11 +145,10 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
-builder.Services.Configure<ImageStorageOptions>(
-    builder.Configuration.GetSection("FileUploads:Images"));
-var maxImageSize = builder.Configuration.GetValue(
-    "FileUploads:Images:MaxFileSizeBytes",
-    5 * 1024 * 1024);
+var imageStorageSection = builder.Configuration.GetSection("FileUploads:Images");
+builder.Services.Configure<ImageStorageOptions>(imageStorageSection);
+var maxImageSize = (imageStorageSection.Get<ImageStorageOptions>() ?? new ImageStorageOptions())
+    .GetEffectiveMaxFileSizeBytes();
 builder.Services.Configure<FormOptions>(options =>
 {
     options.MultipartBodyLengthLimit = maxImageSize + (512 * 1024);

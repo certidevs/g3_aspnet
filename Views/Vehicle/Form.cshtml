@@ -1,5 +1,6 @@
 @model G3AspNet.ViewModels.Vehicles.VehicleFormViewModel
 @using G3AspNet.Models.Enum
+@inject ImageStorage ImageStorage
 @{
     // Id == 0 significa "vehículo nuevo"; cualquier otro Id es una edición.
     var isNew = Model.Id == 0;
@@ -10,7 +11,7 @@
     <div class="col-lg-8">
         <h1 class="h2 mb-4">@(isNew ? "Nuevo vehículo" : "Editar vehículo")</h1>
 
-        <form asp-action="Save" method="post">
+        <form asp-action="Save" method="post" enctype="multipart/form-data">
             @* Sin este campo oculto, al editar se enviaría Id = 0 y se crearía un vehículo duplicado. *@
             <input type="hidden" asp-for="Id" />
 
@@ -67,6 +68,30 @@
                                 <option value="">-- Selecciona propietario --</option>
                             </select>
                             <span asp-validation-for="OwnerId" class="text-danger"></span>
+                        </div>
+
+                        @if (ImageStorage.GetUrl(Model.CurrentImageFileName, ImageFolder.Vehicles) is string currentImageUrl)
+                        {
+                            <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                                <img class="vehicle-photo-preview rounded border"
+                                     src="@currentImageUrl"
+                                     alt="Imagen actual del vehículo @Model.LicensePlate"
+                                     loading="lazy"
+                                     decoding="async" />
+                                <div class="form-check">
+                                    <input asp-for="RemoveImage" class="form-check-input" />
+                                    <label asp-for="RemoveImage" class="form-check-label"></label>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="col-12">
+                            <label asp-for="Image" class="form-label"></label>
+                            <input asp-for="Image"
+                                   class="form-control"
+                                   accept="@ImageStorage.GetAcceptAttribute(ImageFolder.Vehicles)" />
+                            <span asp-validation-for="Image" class="text-danger"></span>
+                            <div class="form-text">@ImageStorage.GetConstraintsHelpText(ImageFolder.Vehicles)</div>
                         </div>
                     </div>
                 </div>

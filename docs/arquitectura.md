@@ -12,13 +12,13 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Base de datos](
 | `Controllers/` | Acciones MVC y respuestas HTTP. |
 | `Models/` | Entidades de Identity y del dominio, enums y nombres de roles. |
 | `ViewModels/` | Datos de formularios y páginas, agrupados por funcionalidad. |
-| `Services/` | Operaciones de usuario, avatares, facturas, consultas del inicio, hora y horario del taller. |
+| `Services/` | Operaciones de usuario, almacenamiento de imágenes (avatares y vehículos), facturas, consultas del inicio, hora y horario del taller. |
 | `Filters/` | Conversión de los conflictos al guardar en avisos. |
 | `Localization/` | Mensajes en español de Identity y de la validación de formularios. |
 | `Data/` | `ApplicationDbContext` e inicialización de la base y datos demo. |
 | `Utilities/` | Datos del usuario autenticado, textos de estados y trabajos, consultas compartidas, QR de 2FA y confirmación de reparaciones cerradas. |
 | `Views/` | Vistas Razor organizadas por controlador y recursos compartidos. |
-| `wwwroot/` | CSS, JavaScript, imágenes, librerías locales y avatares. |
+| `wwwroot/` | CSS, JavaScript, imágenes, librerías locales y subidas (`uploads/avatars`, `uploads/vehicles`). |
 | `tests/G3AspNet.Tests/` | Pruebas unitarias y de integración. |
 
 ## Solicitud HTTP y pipeline

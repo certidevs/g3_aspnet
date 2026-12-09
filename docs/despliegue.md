@@ -59,7 +59,7 @@ Las variables de un contenedor se pueden leer con `docker inspect`. Cuando hayas
 | Datos de ejemplo | Desactivados (`SeedData__Enabled=false`) |
 | Usuario | Sin privilegios (`$APP_UID`) |
 | Binarios | Propiedad de `root`, de solo lectura para la aplicación |
-| Carpetas con escritura | `/app/App_Data`, `/app/wwwroot/uploads/avatars` y las claves de Data Protection |
+| Carpetas con escritura | `/app/App_Data`, `/app/wwwroot/uploads/avatars`, `/app/wwwroot/uploads/vehicles` y las claves de Data Protection |
 | Comprobación de salud | Consulta `/health/live` cada 30 segundos (y `/health/ready` verifica la conexión a la base de datos) |
 | Claves de Data Protection | Persistidas en la tabla `DataProtectionKeys` de la base de datos |
 | Excluido | `tests/`, `docs/`, `scripts/`, `cloudbuild.yaml`, archivos de npm y de herramientas, y bases de datos locales |

@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<Vehicle>
+@inject ImageStorage ImageStorage
 @{
     ViewData["Title"] = "Vehículos";
     var canManage = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic);
@@ -40,7 +41,19 @@ else
                 {
                     <tr>
                         <td class="fw-semibold">@item.LicensePlate</td>
-                        <td>@item.Brand @item.Model</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (ImageStorage.GetUrl(item.ImageFileName, ImageFolder.Vehicles) is string thumbUrl)
+                                {
+                                    <img class="vehicle-thumb rounded border"
+                                         src="@thumbUrl"
+                                         alt=""
+                                         loading="lazy"
+                                         decoding="async" />
+                                }
+                                <span>@item.Brand @item.Model</span>
+                            </div>
+                        </td>
                         <td class="d-none d-md-table-cell">@item.Year</td>
                         <td class="d-none d-lg-table-cell">@Html.DisplayFor(modelItem => item.FuelType)</td>
                         <td class="d-none d-md-table-cell">@item.Mileage.ToString("N0") km</td>

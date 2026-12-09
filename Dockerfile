@@ -32,10 +32,11 @@ WORKDIR /app
 COPY --link --from=build /app/publish .
 
 # Únicas carpetas con escritura para el usuario app (APP_UID=1654, sin privilegios):
-# la base SQLite, los avatares y las claves que cifran las cookies y los tokens antiforgery.
+# la base SQLite, las imágenes subidas (avatares y vehículos) y las claves de Data Protection.
 RUN install -d -o $APP_UID -g $APP_UID \
     /app/App_Data \
     /app/wwwroot/uploads/avatars \
+    /app/wwwroot/uploads/vehicles \
     /home/app/.aspnet \
     /home/app/.aspnet/DataProtection-Keys
 

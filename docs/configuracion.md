@@ -15,8 +15,9 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 | `SeedData:Profile` | `Development` (por defecto) carga las cuentas locales básicas si no existe ningún usuario; `Production` carga el conjunto realista completo si aún no hay vehículos ni reparaciones (incluso si ya existe un administrador). |
 | `SeedData:Password` | Contraseña personalizada opcional cuando `SeedData:Profile=Production` (p. ej. `SeedData__Password` desde Secret Manager). Si se deja vacía, se usa la contraseña demo por defecto definida en `ProductionDemoSeed`. |
 | `AdminAccount:UserName`, `AdminAccount:Email`, `AdminAccount:Password` | Crean el [administrador inicial](base-de-datos-y-migraciones.md#administrador-inicial). No los guardes en archivos versionados. |
-| `FileUploads:Images:MaxFileSizeBytes` | Límite del tamaño de una imagen subida. |
-| `FileUploads:Images:AllowedExtensions` | Extensiones permitidas para las imágenes. |
+| `FileUploads:Images:MaxFileSizeBytes` | Límite global del tamaño de una imagen subida. |
+| `FileUploads:Images:AllowedExtensions` | Extensiones permitidas por defecto para las imágenes. |
+| `FileUploads:Images:Vehicles:MaxFileSizeBytes`, `AllowedExtensions` | Sobrescritura opcional de tamaño máximo y extensiones permitidas específicamente para las imágenes de vehículos (`ImageFolder.Vehicles`; también admite `Avatars`). |
 | `Invoice:VatRate` | Porcentaje de IVA que se suma en la factura. |
 | `Invoice:IssuerName`, `IssuerTaxId`, `IssuerAddress`, `IssuerPhone`, `IssuerEmail`, `IssuerRegistry` | Datos del taller que aparecen en la factura; los vacíos no se imprimen. |
 | `Invoice:PaymentMethod`, `Iban`, `PaymentTermsDays` | Forma de pago, IBAN (sin IBAN no se imprime el bloque «Datos de pago») y días hasta el vencimiento (0 = a la entrega). |

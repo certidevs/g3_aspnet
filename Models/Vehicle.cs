@@ -40,6 +40,9 @@ public class Vehicle
     [Display(Name = "Kilometraje")]
     public int Mileage { get; set; }
 
+    /// <summary>Nombre aleatorio de la imagen guardada en wwwroot/uploads/vehicles.</summary>
+    public string? ImageFileName { get; set; }
+
     [Required(ErrorMessage = "El propietario es obligatorio.")]
     [Display(Name = "Propietario")]
     public string OwnerId { get; set; } = string.Empty;
