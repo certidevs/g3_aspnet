@@ -18,6 +18,9 @@
                 <img class="vehicle-photo rounded border w-100"
                      src="@(vehicleImageUrl ?? Url.Content("~/images/vehiculo-sin-foto.svg"))"
                      alt="@(vehicleImageUrl is not null ? $"Vehículo {Model.LicensePlate} ({Model.Brand} {Model.Model})" : "Vehículo sin foto")"
+                     width="320"
+                     height="200"
+                     fetchpriority="high"
                      decoding="async" />
             </div>
             <div class="col-md-8">

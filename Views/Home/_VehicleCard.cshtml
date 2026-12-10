@@ -12,14 +12,13 @@
         <h3 class="h6 mb-0" id="vehiculo-@(vehicle.Id)-titulo">
             <partial name="_VehicleTag" model="vehicle" />
         </h3>
-        @if (ImageStorage.GetThumbnailUrl(vehicle.ImageFileName, ImageFolder.Vehicles) is string vehicleUrl)
-        {
-            <img class="vehicle-thumb rounded border"
-                 src="@vehicleUrl"
-                 alt=""
-                 loading="lazy"
-                 decoding="async" />
-        }
+        <img class="vehicle-thumb rounded border"
+             src="@(ImageStorage.GetThumbnailUrl(vehicle.ImageFileName, ImageFolder.Vehicles) ?? Url.Content("~/images/vehiculo-sin-foto.svg"))"
+             alt=""
+             width="96"
+             height="64"
+             loading="lazy"
+             decoding="async" />
     </div>
     <div class="card-body">
         @if (Model.Active.Count > 0)

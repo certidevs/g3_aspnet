@@ -1,4 +1,4 @@
-﻿@model RegisterViewModel
+@model RegisterViewModel
 @inject Microsoft.Extensions.Options.IOptions<WorkshopOptions> Workshop
 @{
     ViewData["Title"] = "Registro";
@@ -27,12 +27,12 @@
                         <input asp-for="DisplayName" class="form-control" autocomplete="name" enterkeyhint="next" />
                         <span asp-validation-for="DisplayName" class="text-danger"></span>
                     </div>
-                    <partial name="_PasswordRequirements" />
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label asp-for="Password" class="form-label"></label>
                             <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="passwordRequirements" enterkeyhint="next" />
                             <span asp-validation-for="Password" class="text-danger"></span>
+                            <partial name="_PasswordRequirements" />
                         </div>
                         <div class="col-md-6">
                             <label asp-for="ConfirmPassword" class="form-label"></label>

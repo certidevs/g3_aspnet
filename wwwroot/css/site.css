@@ -71,6 +71,36 @@ main p, main dd {
   font-size: .8rem;
   font-weight: 700;
 }
+/* Fotos de vehículos: miniatura mediana en listados y tarjetas, vista previa en el formulario y foto en el detalle.
+   Solo se fija el ancho; aspect-ratio reserva el alto antes de que llegue la imagen (sin saltos de diseño). */
+.vehicle-thumb {
+  --vehicle-thumb-size: 4.5rem;
+  inline-size: var(--vehicle-thumb-size);
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: var(--bs-tertiary-bg);
+}
+@media (min-width: 768px) {
+  .vehicle-thumb {
+    --vehicle-thumb-size: 6rem;
+  }
+}
+.vehicle-photo-preview {
+  inline-size: 7.5rem;
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: var(--bs-tertiary-bg);
+}
+.vehicle-photo {
+  block-size: auto;
+  aspect-ratio: 16 / 10;
+  max-height: 16rem;
+  object-fit: cover;
+}
 /* Defino el estilo de los enlaces */
 a{
     color:#a51c15;
@@ -1348,6 +1378,54 @@ footer .footer-legal a:focus-visible {
 
 .legal-page .legal-data dd {
   overflow-wrap: anywhere;
+}
+
+/* Nombres de cookie largos: solo se parten si de verdad no caben */
+.legal-page code {
+  overflow-wrap: break-word;
+}
+
+/* En móvil cada fila de las tablas legales pasa a ser una ficha: la cabecera va como etiqueta de cada celda */
+@media (max-width: 575.98px) {
+  main .table.legal-table > thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .legal-table,
+  .legal-table tbody,
+  .legal-table tr,
+  .legal-table td {
+    display: block;
+  }
+
+  .legal-table tr {
+    border-block-end: 1px solid var(--bs-border-color);
+    padding-block: .5rem;
+  }
+
+  .legal-table tr:last-child {
+    border-block-end: 0;
+  }
+
+  .legal-table td {
+    border: 0;
+    padding-block: .25rem;
+  }
+
+  .legal-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--bs-secondary-color);
+  }
 }
 
 /* Campos de formulario: 44 px de alto y esquinas a juego con los botones */

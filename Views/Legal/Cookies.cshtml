@@ -26,7 +26,7 @@
             aceptarlas.
         </p>
         <div class="table-responsive border rounded mb-3">
-            <table class="table align-middle mb-0">
+            <table class="table align-middle mb-0 legal-table">
                 <caption class="visually-hidden">Cookies y almacenamiento local que usa el sitio</caption>
                 <thead>
                     <tr>
@@ -37,34 +37,34 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td><code>G3AspNet.Auth</code></td>
-                        <td>Mantener tu sesión iniciada de forma segura.</td>
-                        <td>Hasta cerrar el navegador; si marcas «Recordarme», 8 horas desde tu última actividad.</td>
+                        <td data-label="Nombre"><code>G3AspNet.Auth</code></td>
+                        <td data-label="Para qué sirve">Mantener tu sesión iniciada de forma segura.</td>
+                        <td data-label="Duración">Hasta cerrar el navegador; si marcas «Recordarme», 8 horas desde tu última actividad.</td>
                     </tr>
                     <tr>
-                        <td><code>.AspNetCore.Antiforgery.*</code></td>
-                        <td>Proteger los formularios frente a envíos falsificados desde otras webs (CSRF).</td>
-                        <td>Hasta cerrar el navegador.</td>
+                        <td data-label="Nombre"><code>.AspNetCore.Antiforgery.*</code></td>
+                        <td data-label="Para qué sirve">Proteger los formularios frente a envíos falsificados desde otras webs (CSRF).</td>
+                        <td data-label="Duración">Hasta cerrar el navegador.</td>
                     </tr>
                     <tr>
-                        <td><code>.AspNetCore.Mvc.CookieTempDataProvider</code></td>
-                        <td>Mostrar el mensaje de confirmación tras guardar o borrar algo.</td>
-                        <td>Hasta que se muestra el mensaje.</td>
+                        <td data-label="Nombre"><code>.AspNetCore.Mvc.CookieTempDataProvider</code></td>
+                        <td data-label="Para qué sirve">Mostrar el mensaje de confirmación tras guardar o borrar algo.</td>
+                        <td data-label="Duración">Hasta que se muestra el mensaje.</td>
                     </tr>
                     <tr>
-                        <td><code>Identity.TwoFactorUserId</code></td>
-                        <td>Recordar quién está entrando mientras escribe el código de verificación en dos pasos.</td>
-                        <td>Unos minutos, hasta completar el acceso.</td>
+                        <td data-label="Nombre"><code>Identity.TwoFactorUserId</code></td>
+                        <td data-label="Para qué sirve">Recordar quién está entrando mientras escribe el código de verificación en dos pasos.</td>
+                        <td data-label="Duración">Unos minutos, hasta completar el acceso.</td>
                     </tr>
                     <tr>
-                        <td><code>Identity.TwoFactorRememberMe</code></td>
-                        <td>No volver a pedir el código de dos pasos en este navegador, si lo eliges al entrar.</td>
-                        <td>14 días.</td>
+                        <td data-label="Nombre"><code>Identity.TwoFactorRememberMe</code></td>
+                        <td data-label="Para qué sirve">No volver a pedir el código de dos pasos en este navegador, si lo eliges al entrar.</td>
+                        <td data-label="Duración">14 días.</td>
                     </tr>
                     <tr>
-                        <td><code>g3-theme</code> <span class="text-secondary small">(almacenamiento local, no es cookie)</span></td>
-                        <td>Recordar si prefieres el tema claro u oscuro.</td>
-                        <td>Hasta que lo borres o vuelvas al tema automático.</td>
+                        <td data-label="Nombre"><code>g3-theme</code> <span class="text-secondary small">(almacenamiento local, no es cookie)</span></td>
+                        <td data-label="Para qué sirve">Recordar si prefieres el tema claro u oscuro.</td>
+                        <td data-label="Duración">Hasta que lo borres o vuelvas al tema automático.</td>
                     </tr>
                 </tbody>
             </table>
