@@ -43,6 +43,7 @@ h1, h2, h3, h4, h5, h6,
 /* Defino el estilo de los enlaces */
 a{
     color:#a51c15;
+    
 }
 /* Defino el estilo de los botones */
 .alert-success{
@@ -64,7 +65,7 @@ a{
   --bs-btn-hover-bg: var(--g3-red-hover);
   --bs-btn-hover-border-color: var(--g3-red-hover);
   --bs-btn-hover-color: #ffffff;
-  --bs-btn-active-bg: #7a1510;
+  --bs-btn-active-bg: #bb2119;
   --bs-btn-active-border-color: #7a1510;
 }
 .btn-secondary {
