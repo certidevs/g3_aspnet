@@ -1342,6 +1342,42 @@ footer .nav-link {
   align-items: center;
 }
 
+/* Pie más compacto: menos alto que la barra superior para no competir con el contenido */
+footer > .navbar {
+  padding-block: 0.75rem;
+}
+
+/* Enlaces legales: segunda línea discreta, separada por una raya fina */
+footer .footer-legal {
+  border-block-start: 1px solid var(--bs-border-color);
+  padding-block-start: 0.5rem;
+}
+
+footer .footer-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--bs-secondary-color);
+}
+
+footer .footer-legal a:hover,
+footer .footer-legal a:focus-visible {
+  color: var(--bs-body-color);
+}
+
+/* Textos legales: líneas de lectura cómodas */
+.legal-page {
+  max-inline-size: 52rem;
+}
+
+.legal-page section {
+  margin-block-end: 2rem;
+}
+
+.legal-page .legal-data dd {
+  overflow-wrap: anywhere;
+}
+
 /* Campos de formulario: 44 px de alto y esquinas a juego con los botones */
 .form-control,
 .form-select {

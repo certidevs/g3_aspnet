@@ -163,8 +163,15 @@
                         {
                             <tr>
                                 <td>
-                                    <a asp-controller="SpareParts" asp-action="Details"
-                                       asp-route-id="@part.SparePartId">@part.SparePart.Name</a>
+                                    @if (isStaff)
+                                    {
+                                        <a asp-controller="SpareParts" asp-action="Details"
+                                           asp-route-id="@part.SparePartId">@part.SparePart.Name</a>
+                                    }
+                                    else
+                                    {
+                                        @part.SparePart.Name
+                                    }
                                     <span class="text-secondary small">(@part.SparePart.Brand)</span>
                                 </td>
                                 <td>@part.Quantity</td>

@@ -515,9 +515,11 @@ public static class DbInitializer
         r4.AddPart(parts["Neumático 205/55 R16"], 2);
         repairs.Add(r4);
 
-        // Toyota Yaris: una reparación recién abierta (sin horas ni piezas todavía) y su primera revisión.
-        repairs.Add(NewRepair(vehicles["9012GHI"], mechanic1, RepairType.OilChange, RepairStatus.Pending,
-            "Cambio de aceite pendiente de cita", 0, null, 15800, 0m, 45m));
+        // Toyota Yaris: un cambio de aceite en curso (así el mecánico de ejemplo tiene trabajo abierto) y su primera revisión.
+        var r5 = NewRepair(vehicles["9012GHI"], mechanic1, RepairType.OilChange, RepairStatus.InProgress,
+            "Cambio de aceite y filtro", 0, null, 15800, 0.5m, 45m);
+        r5.AddPart(parts["Filtro de aceite"], 1);
+        repairs.Add(r5);
 
         var r6 = NewRepair(vehicles["9012GHI"], mechanic1, RepairType.GeneralInspection, RepairStatus.Delivered,
             "Primera revisión del vehículo", 120, 119, 7600, 1.0m, 45m);

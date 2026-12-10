@@ -22,6 +22,40 @@ public sealed class AccountFlowTests : IClassFixture<AppFactory>
     }
 
     [Theory]
+    [InlineData("/legal/aviso-legal", "Aviso legal", "B87654321")]
+    [InlineData("/legal/privacidad", "Política de privacidad", "www.aepd.es")]
+    [InlineData("/legal/cookies", "Política de cookies", "G3AspNet.Auth")]
+    public async Task LegalPages_ArePublicAndShowTheRequiredData(string url, string title, string expected)
+    {
+        var response = await factory.CreateAnonymousClient().GetAsync(url);
+        var html = await response.HtmlAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(title, html);
+        Assert.Contains(expected, html);
+        Assert.Contains("Talleres Motor Central G3 S.L.", html);
+        Assert.DoesNotContain("pendiente de configurar", html);
+    }
+
+    [Fact]
+    public async Task Footer_LinksToLegalPages()
+    {
+        var html = await (await factory.CreateAnonymousClient().GetAsync("/")).HtmlAsync();
+
+        Assert.Contains("href=\"/legal/aviso-legal\"", html);
+        Assert.Contains("href=\"/legal/privacidad\"", html);
+        Assert.Contains("href=\"/legal/cookies\"", html);
+    }
+
+    [Fact]
+    public async Task Footer_ShowsCompanyLegalName()
+    {
+        var html = await (await factory.CreateAnonymousClient().GetAsync("/")).HtmlAsync();
+
+        Assert.Contains("Talleres Motor Central G3 S.L.", html);
+    }
+
+    [Theory]
     [InlineData("/vehicle")]
     [InlineData("/repairs")]
     [InlineData("/spareparts")]

@@ -43,14 +43,11 @@ else
                         <td class="fw-semibold">@item.LicensePlate</td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                @if (ImageStorage.GetThumbnailUrl(item.ImageFileName, ImageFolder.Vehicles) is string thumbUrl)
-                                {
-                                    <img class="vehicle-thumb rounded border"
-                                         src="@thumbUrl"
-                                         alt=""
-                                         loading="lazy"
-                                         decoding="async" />
-                                }
+                                <img class="vehicle-thumb rounded border"
+                                     src="@(ImageStorage.GetThumbnailUrl(item.ImageFileName, ImageFolder.Vehicles) ?? Url.Content("~/images/vehiculo-sin-foto.svg"))"
+                                     alt=""
+                                     loading="lazy"
+                                     decoding="async" />
                                 <span>@item.Brand @item.Model</span>
                             </div>
                         </td>

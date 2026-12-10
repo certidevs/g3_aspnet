@@ -76,7 +76,7 @@ else
             @if (isStaff)
             {
                 <button type="submit" form="restock-@item.Id" class="btn btn-sm btn-success"
-                        aria-label="Reponer stock de @item.Name">Reponer</button>
+                        aria-label="Reponer stock de @item.Name"><i class="fa-solid fa-boxes-stacked me-1" aria-hidden="true"></i>Reponer</button>
             }
             <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
                aria-label="Ver recambio @item.Name"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver</a>

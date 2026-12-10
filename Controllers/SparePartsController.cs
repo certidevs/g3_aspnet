@@ -43,6 +43,7 @@ public class SparePartsController : Controller
 
     /// <summary>Muestra un recambio y las reparaciones accesibles en las que se ha usado.</summary>
     [HttpGet]
+    [Authorize(Policy = PolicyNames.GestionTaller)]
     public async Task<IActionResult> Details(int id)
     {
         var sparePart = await context.SpareParts

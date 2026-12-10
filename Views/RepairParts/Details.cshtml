@@ -3,6 +3,7 @@
     ViewData["Title"] = $"Pieza usada #{Model.Id}";
     var canEdit = ViewBag.CanEdit as bool? ?? false;
     var canDelete = ViewBag.CanDelete as bool? ?? false;
+    var isStaff = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -18,7 +19,7 @@
             <dt class="col-sm-3">Vehículo</dt>
             <dd class="col-sm-9"><a asp-controller="Vehicle" asp-action="Details" asp-route-id="@Model.Repair.VehicleId">@Model.Repair.Vehicle.LicensePlate</a></dd>
             <dt class="col-sm-3">Recambio</dt>
-            <dd class="col-sm-9"><a asp-controller="SpareParts" asp-action="Details" asp-route-id="@Model.SparePartId">@Model.SparePart.Name</a> (@Model.SparePart.Brand, ref. @Model.SparePart.Reference)</dd>
+            <dd class="col-sm-9">@if (isStaff) { <a asp-controller="SpareParts" asp-action="Details" asp-route-id="@Model.SparePartId">@Model.SparePart.Name</a> } else { @Model.SparePart.Name } (@Model.SparePart.Brand, ref. @Model.SparePart.Reference)</dd>
             <dt class="col-sm-3">Cantidad</dt>
             <dd class="col-sm-9">@Model.Quantity</dd>
             <dt class="col-sm-3">Precio unitario</dt>

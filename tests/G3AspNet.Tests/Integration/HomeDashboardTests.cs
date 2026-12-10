@@ -177,7 +177,7 @@ public sealed class HomeDashboardTests : IDisposable
         Assert.DoesNotContain("href=\"tel:", html);
         Assert.DoesNotContain("wa.me", html);
         Assert.DoesNotContain("google.com/maps", html);
-        Assert.Contains("href=\"/SpareParts\"", html);
+        Assert.DoesNotContain("href=\"/SpareParts\"", html);
         Assert.Contains("Lunes a viernes", html);
     }
 

@@ -1,0 +1,98 @@
+@model G3AspNet.ViewModels.Legal.LegalInfoViewModel
+@{
+    ViewData["Title"] = "Política de cookies";
+}
+
+<article class="legal-page mx-auto">
+    <header class="mb-4">
+        <h1 class="h2 mb-1">Política de cookies</h1>
+        <p class="text-secondary mb-0">Última actualización: @Model.LastUpdatedText</p>
+    </header>
+
+    <section aria-labelledby="que-son">
+        <h2 class="h4" id="que-son">1. Qué son las cookies</h2>
+        <p>
+            Una cookie es un pequeño archivo que el sitio guarda en tu navegador para recordar información entre una
+            página y otra, por ejemplo que ya has iniciado sesión.
+        </p>
+    </section>
+
+    <section aria-labelledby="cuales">
+        <h2 class="h4" id="cuales">2. Qué cookies usamos</h2>
+        <p>
+            Este sitio <strong>solo usa cookies propias y técnicas</strong>, imprescindibles para que funcione. No usa
+            cookies de análisis, de publicidad ni de redes sociales. Por eso, según el artículo 22.2 de la LSSI-CE y la
+            Guía sobre el uso de las cookies de la AEPD, no necesitan tu consentimiento y no mostramos un banner para
+            aceptarlas.
+        </p>
+        <div class="table-responsive border rounded mb-3">
+            <table class="table align-middle mb-0">
+                <caption class="visually-hidden">Cookies y almacenamiento local que usa el sitio</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Para qué sirve</th>
+                        <th scope="col">Duración</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>G3AspNet.Auth</code></td>
+                        <td>Mantener tu sesión iniciada de forma segura.</td>
+                        <td>Hasta cerrar el navegador; si marcas «Recordarme», 8 horas desde tu última actividad.</td>
+                    </tr>
+                    <tr>
+                        <td><code>.AspNetCore.Antiforgery.*</code></td>
+                        <td>Proteger los formularios frente a envíos falsificados desde otras webs (CSRF).</td>
+                        <td>Hasta cerrar el navegador.</td>
+                    </tr>
+                    <tr>
+                        <td><code>.AspNetCore.Mvc.CookieTempDataProvider</code></td>
+                        <td>Mostrar el mensaje de confirmación tras guardar o borrar algo.</td>
+                        <td>Hasta que se muestra el mensaje.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Identity.TwoFactorUserId</code></td>
+                        <td>Recordar quién está entrando mientras escribe el código de verificación en dos pasos.</td>
+                        <td>Unos minutos, hasta completar el acceso.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Identity.TwoFactorRememberMe</code></td>
+                        <td>No volver a pedir el código de dos pasos en este navegador, si lo eliges al entrar.</td>
+                        <td>14 días.</td>
+                    </tr>
+                    <tr>
+                        <td><code>g3-theme</code> <span class="text-secondary small">(almacenamiento local, no es cookie)</span></td>
+                        <td>Recordar si prefieres el tema claro u oscuro.</td>
+                        <td>Hasta que lo borres o vuelvas al tema automático.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section aria-labelledby="terceros">
+        <h2 class="h4" id="terceros">3. Contenido de terceros</h2>
+        <p>
+            Las tipografías se descargan de Google Fonts. Esta descarga no instala cookies, pero Google recibe tu
+            dirección IP. Tienes más información en la <a asp-action="Privacidad" asp-fragment="transferencias">política
+            de privacidad</a>.
+        </p>
+    </section>
+
+    <section aria-labelledby="gestionar">
+        <h2 class="h4" id="gestionar">4. Cómo gestionarlas</h2>
+        <p>
+            Puedes ver y borrar las cookies desde la configuración de tu navegador. Si bloqueas las cookies técnicas de
+            este sitio no podrás iniciar sesión ni enviar formularios.
+        </p>
+    </section>
+
+    <section aria-labelledby="cambios">
+        <h2 class="h4" id="cambios">5. Cambios</h2>
+        <p>
+            Si en el futuro añadimos cookies que no sean técnicas, actualizaremos esta política y te pediremos el
+            consentimiento antes de instalarlas.
+        </p>
+    </section>
+</article>

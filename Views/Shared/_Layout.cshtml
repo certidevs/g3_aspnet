@@ -1,6 +1,7 @@
 ﻿@inject UserManager<ApplicationUser> UserManager
 @inject ImageStorage ImageStorage
 @inject WorkshopClock Clock
+@inject Microsoft.Extensions.Options.IOptions<WorkshopOptions> WorkshopSettings
 @{
     var currentUser = User.Identity?.IsAuthenticated == true
         ? await UserManager.GetUserAsync(User)
@@ -162,8 +163,8 @@
         <div class="navbar bg-body-tertiary">
             <div class="container flex-column flex-md-row gap-3">
                 <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold me-0" asp-controller="Home" asp-action="Index">
-                    <img src="~/images/logo-net-header.png" alt="" width="150" loading="lazy" decoding="async" class="taller-logo taller-logo-light img-fluid" />
-                    <img src="~/images/logo-net-header-dark.png" alt="" width="150" loading="lazy" decoding="async" class="taller-logo taller-logo-dark img-fluid" />
+                    <img src="~/images/logo-net-header.png" alt="" width="110" loading="lazy" decoding="async" class="taller-logo taller-logo-light img-fluid" />
+                    <img src="~/images/logo-net-header-dark.png" alt="" width="110" loading="lazy" decoding="async" class="taller-logo taller-logo-dark img-fluid" />
                     <span>TALLER .NET</span>
                 </a>
                 <nav aria-label="Pie de página">
@@ -172,7 +173,10 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item"><a class='@NavClass("Repairs")' aria-current="@Current("Repairs")" asp-controller="Repairs" asp-action="Index">Reparaciones</a></li>
-                            <li class="nav-item"><a class='@NavClass("SpareParts")' aria-current="@Current("SpareParts")" asp-controller="SpareParts" asp-action="Index">Recambios</a></li>
+                            @if (User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic))
+                            {
+                                <li class="nav-item"><a class='@NavClass("SpareParts")' aria-current="@Current("SpareParts")" asp-controller="SpareParts" asp-action="Index">Recambios</a></li>
+                            }
                         }
                         else
                         {
@@ -181,7 +185,20 @@
                         }
                     </ul>
                 </nav>
-                <span class="navbar-text small">© @Clock.Now.Year TALLER .NET</span>
+                <span class="navbar-text small text-center text-md-end">
+                    © @Clock.Now.Year TALLER .NET
+                    @if (!string.IsNullOrWhiteSpace(WorkshopSettings.Value.RazonSocial))
+                    {
+                        <br /><span class="text-secondary">@WorkshopSettings.Value.RazonSocial</span>
+                    }
+                </span>
+                <nav class="footer-legal w-100" aria-label="Información legal">
+                    <ul class="list-unstyled d-flex flex-wrap justify-content-center column-gap-3 mb-0 small">
+                        <li><a asp-controller="Legal" asp-action="AvisoLegal">Aviso legal</a></li>
+                        <li><a asp-controller="Legal" asp-action="Privacidad">Política de privacidad</a></li>
+                        <li><a asp-controller="Legal" asp-action="Cookies">Política de cookies</a></li>
+                    </ul>
+                </nav>
             </div>
         </div>
     </footer>
