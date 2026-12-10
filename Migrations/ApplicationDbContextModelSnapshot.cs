@@ -224,6 +224,44 @@ namespace G3AspNet.Migrations
                     b.ToTable("SpareParts");
                 });
 
+            modelBuilder.Entity("G3AspNet.Models.StoredImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)");
+
+                    b.Property<string>("Folder")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Folder", "FileName")
+                        .IsUnique();
+
+                    b.ToTable("StoredImages");
+                });
+
             modelBuilder.Entity("G3AspNet.Models.Vehicle", b =>
                 {
                     b.Property<int>("Id")
@@ -239,6 +277,10 @@ namespace G3AspNet.Migrations
 
                     b.Property<int>("FuelType")
                         .HasColumnType("integer");
+
+                    b.Property<string>("ImageFileName")
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)");
 
                     b.Property<string>("LicensePlate")
                         .IsRequired()

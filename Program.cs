@@ -145,11 +145,10 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
-builder.Services.Configure<ImageStorageOptions>(
-    builder.Configuration.GetSection("FileUploads:Images"));
-var maxImageSize = builder.Configuration.GetValue(
-    "FileUploads:Images:MaxFileSizeBytes",
-    5 * 1024 * 1024);
+var imageStorageSection = builder.Configuration.GetSection("FileUploads:Images");
+builder.Services.Configure<ImageStorageOptions>(imageStorageSection);
+var maxImageSize = (imageStorageSection.Get<ImageStorageOptions>() ?? new ImageStorageOptions())
+    .GetEffectiveMaxFileSizeBytes();
 builder.Services.Configure<FormOptions>(options =>
 {
     options.MultipartBodyLengthLimit = maxImageSize + (512 * 1024);
@@ -196,6 +195,21 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
+}).AllowAnonymous();
+
+// Imágenes subidas cuyo archivo ya no está en disco (Cloud Run lo borra al reiniciar): se sirven desde la base.
+// UseStaticFiles atiende antes las que sí están en disco, así que esta ruta solo se usa como respaldo.
+app.MapGet("/uploads/{folder}/{fileName}", async (string folder, string fileName, ImageStorage images, HttpContext http) =>
+{
+    var image = await images.FindStoredAsync(folder, fileName, http.RequestAborted);
+    if (image is null)
+    {
+        return Results.NotFound();
+    }
+
+    // El nombre es aleatorio y nunca se reutiliza: la imagen no cambia y se puede cachear.
+    http.Response.Headers.CacheControl = "public, max-age=604800";
+    return Results.File(image.Content, image.ContentType);
 }).AllowAnonymous();
 
 app.MapControllerRoute(

@@ -12,8 +12,8 @@
                 <p>Vas a eliminar la cuenta <strong>@name</strong>. Esta acción no se puede deshacer.</p>
                 <p class="small text-secondary">La aplicación no permite borrar tu propia cuenta ni dejar el sistema sin administradores.</p>
                 <form asp-action="Delete" asp-route-id="@Model.User.Id" method="post" class="d-flex gap-2">
-                    <button class="btn btn-danger" type="submit">Eliminar definitivamente</button>
-                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.User.Id">Cancelar</a>
+                    <button class="btn btn-danger" type="submit"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar definitivamente</button>
+                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.User.Id"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Cancelar</a>
                 </form>
             </div>
         </div>

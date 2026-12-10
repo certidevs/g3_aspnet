@@ -11,12 +11,17 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 | `Database:Provider` | Por defecto, `Sqlite`. Usa `PostgreSQL` o `Postgres` para activar Npgsql. |
 | `ConnectionStrings:DefaultConnection` | Ruta del archivo SQLite o cadena de conexión PostgreSQL. En local se usa `App_Data/g3.db`. |
 | `Database:RecreateOnStartup` | Borra y recrea la base al arrancar. `false` en `appsettings.json` y en la imagen Docker; `true` en `Development`. |
-| `SeedData:Enabled` | Carga las cuentas y datos demo en una base sin cuentas. `false` en `appsettings.json` y en la imagen Docker; `true` en `Development`. Los roles se crean siempre. |
+| `SeedData:Enabled` | Activa la carga de cuentas y datos demo al arrancar (`false` en `appsettings.json` y en `Dockerfile`; `true` en `Development` y en el despliegue de Cloud Run). Los roles se crean siempre. |
+| `SeedData:Profile` | `Development` (por defecto) carga las cuentas locales básicas si no existe ningún usuario; `Production` carga el conjunto realista completo si aún no hay vehículos ni reparaciones (incluso si ya existe un administrador). |
+| `SeedData:Password` | Contraseña personalizada opcional cuando `SeedData:Profile=Production` (p. ej. `SeedData__Password` desde Secret Manager). Si se deja vacía, se usa la contraseña demo por defecto definida en `ProductionDemoSeed`. |
 | `AdminAccount:UserName`, `AdminAccount:Email`, `AdminAccount:Password` | Crean el [administrador inicial](base-de-datos-y-migraciones.md#administrador-inicial). No los guardes en archivos versionados. |
-| `FileUploads:Images:MaxFileSizeBytes` | Límite del tamaño de una imagen subida. |
-| `FileUploads:Images:AllowedExtensions` | Extensiones permitidas para las imágenes. |
+| `FileUploads:Images:MaxFileSizeBytes` | Límite global del tamaño de una imagen subida. |
+| `FileUploads:Images:AllowedExtensions` | Extensiones permitidas por defecto para las imágenes. |
+| `FileUploads:Images:Vehicles:MaxFileSizeBytes`, `AllowedExtensions` | Sobrescritura opcional de tamaño máximo y extensiones permitidas específicamente para las imágenes de vehículos (`ImageFolder.Vehicles`; también admite `Avatars`). |
 | `Invoice:VatRate` | Porcentaje de IVA que se suma en la factura. |
-| `Invoice:IssuerName`, `Invoice:IssuerTaxId`, `Invoice:IssuerAddress` | Datos del taller que aparecen en la factura; los vacíos no se imprimen. |
+| `Invoice:IssuerName`, `IssuerTaxId`, `IssuerAddress`, `IssuerPhone`, `IssuerEmail`, `IssuerRegistry` | Datos del taller que aparecen en la factura; los vacíos no se imprimen. |
+| `Invoice:PaymentMethod`, `Iban`, `PaymentTermsDays` | Forma de pago, IBAN (sin IBAN no se imprime el bloque «Datos de pago») y días hasta el vencimiento (0 = a la entrega). |
+| `Invoice:FooterNote` | Texto legal del pie de la factura (garantía, RGPD). Vacío para omitirlo. |
 | `Dashboard:DiasRetraso` | Días que puede llevar abierta una reparación antes de marcarse con retraso. Por defecto, 5. |
 | `Taller:Telefono`, `Taller:WhatsApp`, `Taller:Direccion`, `Taller:MapaUrl` | Contacto que ve una cuenta sin vehículos. Lo vacío no se muestra; sin `MapaUrl` se busca la dirección en Google Maps. WhatsApp necesita el prefijo internacional. |
 | `Taller:Horario` | Filas del horario: `Etiqueta`, `Dias` (nombres en inglés), `Abre` y `Cierra` (`HH:mm`). Sin horas, esos días figura como cerrado. No admite horarios que pasen de medianoche. |

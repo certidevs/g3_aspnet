@@ -10,11 +10,11 @@
     <h1 class="h2 mb-0">@ViewData["Title"]</h1>
     @if (isNew)
     {
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Cancelar</a>
     }
     else
     {
-        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Cancelar</a>
     }
 </div>
 
@@ -74,19 +74,19 @@
             </div>
             <div class="col-md-4">
                 <label asp-for="MileageAtEntry" class="form-label">Kilometraje de entrada</label>
-                <input asp-for="MileageAtEntry" type="number" min="0" max="2000000" class="form-control" />
+                <input asp-for="MileageAtEntry" type="number" inputmode="numeric" min="0" max="2000000" class="form-control" />
                 <span asp-validation-for="MileageAtEntry" class="text-danger"></span>
             </div>
             <div class="col-md-4">
                 <label asp-for="LaborHours" class="form-label">Horas de mano de obra</label>
-                <input asp-for="LaborHours" type="number" step="any" min="0" max="1000" class="form-control" />
+                <input asp-for="LaborHours" type="number" inputmode="decimal" step="any" min="0" max="1000" class="form-control" />
                 <span asp-validation-for="LaborHours" class="text-danger"></span>
             </div>
             <div class="col-md-4">
                 <label asp-for="HourlyRate" class="form-label">Tarifa por hora (€)</label>
                 @if (isAdmin)
                 {
-                    <input asp-for="HourlyRate" type="number" step="any" min="0" max="1000" class="form-control" />
+                    <input asp-for="HourlyRate" type="number" inputmode="decimal" step="any" min="0" max="1000" class="form-control" />
                 }
                 else
                 {

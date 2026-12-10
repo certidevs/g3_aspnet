@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<Vehicle>
+@inject ImageStorage ImageStorage
 @{
     ViewData["Title"] = "Vehículos";
     var canManage = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Mechanic);
@@ -11,7 +12,7 @@
     </div>
     @if (canManage)
     {
-        <a class="btn btn-primary" asp-action="Create">Nuevo vehículo</a> 
+        <a class="btn btn-primary" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nuevo vehículo</a> 
     }
 </div>
 
@@ -21,9 +22,9 @@
 }
 else
 {
-    <div class="table-responsive border rounded">
+    <div class="table-responsive border rounded" tabindex="0" role="region" aria-labelledby="vehicles-table-caption">
         <table class="table table-hover align-middle mb-0">
-            <caption class="visually-hidden">Listado de vehículos</caption>
+            <caption id="vehicles-table-caption" class="visually-hidden">Listado de vehículos</caption>
             <thead class="table-light">
                 <tr>
                     <th scope="col">Matrícula</th>
@@ -40,7 +41,16 @@ else
                 {
                     <tr>
                         <td class="fw-semibold">@item.LicensePlate</td>
-                        <td>@item.Brand @item.Model</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img class="vehicle-thumb rounded border"
+                                     src="@(ImageStorage.GetThumbnailUrl(item.ImageFileName, ImageFolder.Vehicles) ?? Url.Content("~/images/vehiculo-sin-foto.svg"))"
+                                     alt=""
+                                     loading="lazy"
+                                     decoding="async" />
+                                <span>@item.Brand @item.Model</span>
+                            </div>
+                        </td>
                         <td class="d-none d-md-table-cell">@item.Year</td>
                         <td class="d-none d-lg-table-cell">@Html.DisplayFor(modelItem => item.FuelType)</td>
                         <td class="d-none d-md-table-cell">@item.Mileage.ToString("N0") km</td>
@@ -48,11 +58,11 @@ else
                         <td class="text-end text-nowrap">
                             <div class="btn-group" role="group" aria-label="Acciones">
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id"
-                                   aria-label="Ver vehículo @item.LicensePlate">Ver</a>
+                                   aria-label="Ver vehículo @item.LicensePlate"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver</a>
                                 @if (canManage)
                                 {
-                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar vehículo @item.LicensePlate">Editar</a>
-                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="ConfirmDelete" asp-route-id="@item.Id" aria-label="Eliminar vehículo @item.LicensePlate">Eliminar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id" aria-label="Editar vehículo @item.LicensePlate"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Editar</a>
+                                    <a class="d-none d-md-inline-block btn btn-sm btn-outline-danger" asp-action="ConfirmDelete" asp-route-id="@item.Id" aria-label="Eliminar vehículo @item.LicensePlate"><i class="fa-solid fa-trash me-1" aria-hidden="true"></i>Eliminar</a>
                                 }
                             </div>
                         </td>

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using G3AspNet.Models;
@@ -13,6 +14,16 @@ namespace G3AspNet.Tests.Integration;
 public static partial class TestSupport
 {
     public const string Password = "Prueba123!";
+
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void DisableInotifyFileWatchers()
+    {
+        // Linux limita por defecto fs.inotify.max_user_instances a 128; desactivar inotify en
+        // PhysicalFileProvider evita errores 500 al arrancar decenas de WebApplicationFactory en paralelo.
+        Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "1");
+    }
+#pragma warning restore CA2255
 
     /// <summary>Crea una cuenta propia de la prueba para no alterar las cuentas demo compartidas.</summary>
     public static async Task<ApplicationUser> CreateAccountAsync(this AppFactory factory, string role)

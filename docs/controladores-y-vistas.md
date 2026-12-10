@@ -43,7 +43,7 @@ Los recursos se sirven desde `wwwroot/`:
 - AdminLTE 4.10.4 (incluye el CSS de Bootstrap), el JavaScript de Bootstrap 5.3.8, Chart.js 4.6.2, jQuery 3.7.1, jQuery Validation 1.21.0 y Unobtrusive Validation 4.0.0, en `wwwroot/lib/`.
 - Font Awesome 6.7.2, en `wwwroot/lib/font-awesome/`.
 - Estilos propios en `wwwroot/css/site.css` y JavaScript en `wwwroot/js/site.js`; `dashboard.js` dibuja el gráfico del inicio de administración.
-- Imágenes de la aplicación e ilustraciones de error en `wwwroot/images/`; los avatares se guardan bajo `wwwroot/uploads/avatars/`.
+- Imágenes de la aplicación e ilustraciones de error en `wwwroot/images/`; las imágenes subidas se guardan bajo `wwwroot/uploads/avatars/` y `wwwroot/uploads/vehicles/`.
 - Las tipografías Oswald y Roboto se cargan desde Google Fonts.
 
 El tema claro/oscuro usa el atributo de tema de Bootstrap y guarda la preferencia en el almacenamiento local del navegador.

@@ -1,7 +1,8 @@
 namespace G3AspNet.Services;
 
-/// <summary>Carpetas de imágenes admitidas por esta plantilla común.</summary>
+/// <summary>Carpetas de imágenes admitidas por la aplicación.</summary>
 public enum ImageFolder
 {
-    Avatars
+    Avatars,
+    Vehicles
 }

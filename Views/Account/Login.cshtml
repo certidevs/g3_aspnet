@@ -18,13 +18,13 @@
                     
                     <div class="mb-3">
                         <label asp-for="Username" class="form-label"></label>
-                        <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
+                        <input asp-for="Username" class="form-control" autocomplete="username" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="next" autofocus />
                         <span asp-validation-for="Username" class="text-danger"></span>
                     </div>
                     <div class="mb-3">
                         <label asp-for="Password" class="form-label"></label>
                         <div class="input-group">
-                            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                            <input asp-for="Password" class="form-control" autocomplete="current-password" enterkeyhint="done" />
                     <button class="btn btn-toggle-password" type="button" id="togglePassword"
                             aria-controls="Password" aria-label="Mostrar contraseña" aria-pressed="false">
                         <i class="fa-eye fa-solid" id="togglePasswordIcon" aria-hidden="true"></i>
@@ -36,7 +36,7 @@
                         <input asp-for="RememberMe" class="form-check-input" />
                         <label asp-for="RememberMe" class="form-check-label"></label>
                     </div>
-                    <button class="btn btn-primary w-100" type="submit">Entrar</button>
+                    <button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-right-to-bracket me-1" aria-hidden="true"></i>Entrar</button>
                 </form>
                 <p class="small text-secondary mt-3 mb-0">¿No tienes cuenta? <a asp-action="Register">Regístrate</a>.</p>
             </div>

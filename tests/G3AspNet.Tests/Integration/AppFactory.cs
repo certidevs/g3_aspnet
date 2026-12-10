@@ -26,9 +26,23 @@ public class AppFactory : WebApplicationFactory<Program>
     public const string CustomerPassword = "Customer123!";
     public const string UserPassword = "User123!";
 
+    static AppFactory()
+    {
+        // Evita crear instancias inotify por cada WebApplicationFactory en Linux (límite por defecto: 128),
+        // lo que provocaba errores 500 en _Layout (asp-append-version) al ejecutar suites en paralelo.
+        Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "1");
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.ConfigureAppConfiguration((_, config) =>
+        {
+            foreach (var source in config.Sources.OfType<FileConfigurationSource>())
+            {
+                source.ReloadOnChange = false;
+            }
+        });
         // UseSetting llega a la configuración antes de que Program.cs lea la cadena de conexión.
         builder.UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={dbPath}");
         builder.UseSetting("SeedData:Enabled", "true");

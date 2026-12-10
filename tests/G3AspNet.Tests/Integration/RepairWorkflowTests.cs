@@ -439,8 +439,10 @@ public sealed class RepairWorkflowTests : IClassFixture<AppFactory>
         });
 
         var total = (await factory.GetRepairAsync(repair.Id)).TotalCost;
+        var detailHtml = await (await (await factory.AsMechanic()).GetAsync($"/repairs/details/{repair.Id}")).HtmlAsync();
 
         Assert.Equal(120m, total);
+        Assert.Contains("(sin IVA)", detailHtml);
     }
 
     // ---------- Baja ----------

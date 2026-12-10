@@ -17,15 +17,16 @@ public sealed class ImageStorageTests : IDisposable
 
     private readonly string root = Path.Combine(Path.GetTempPath(), $"g3-img-{Guid.NewGuid():N}");
 
-    private ImageStorage CreateStorage(long maxBytes = 5 * 1024 * 1024) => new(
+    private ImageStorage CreateStorage(long maxBytes = 5 * 1024 * 1024, ImageStorageOptions? customOptions = null) => new(
         new FakeEnvironment(root),
-        Options.Create(new ImageStorageOptions { MaxFileSizeBytes = maxBytes }),
+        Options.Create(customOptions ?? new ImageStorageOptions { MaxFileSizeBytes = maxBytes }),
         NullLogger<ImageStorage>.Instance);
 
     private static IFormFile File(byte[] content, string name) =>
         new FormFile(new MemoryStream(content), 0, content.Length, "avatar", name);
 
     private string AvatarDir => Path.Combine(root, "uploads", "avatars");
+    private string VehicleDir => Path.Combine(root, "uploads", "vehicles");
 
     [Theory]
     [InlineData("foto.png")]
@@ -174,6 +175,63 @@ public sealed class ImageStorageTests : IDisposable
     public void GetUrl_SafeName_ReturnsPublicPath()
     {
         Assert.Equal("/uploads/avatars/abc.png", CreateStorage().GetUrl("abc.png"));
+        Assert.Equal("/uploads/vehicles/abc.png", CreateStorage().GetUrl("abc.png", ImageFolder.Vehicles));
+    }
+
+    [Fact]
+    public void VehicleFolder_SavesBuildsUrlAndDeletesIndependentlyFromAvatars()
+    {
+        var storage = CreateStorage();
+
+        var saved = storage.Save(File(Png, "coche.png"), ImageFolder.Vehicles);
+
+        Assert.True(saved.Succeeded);
+        Assert.NotNull(saved.FileName);
+        Assert.True(System.IO.File.Exists(Path.Combine(VehicleDir, saved.FileName!)));
+        Assert.False(System.IO.File.Exists(Path.Combine(AvatarDir, saved.FileName!)));
+        Assert.Equal($"/uploads/vehicles/{saved.FileName}", storage.GetUrl(saved.FileName, ImageFolder.Vehicles));
+
+        // Borrar en la carpeta de avatares no afecta a la imagen del vehículo.
+        storage.Delete(saved.FileName, ImageFolder.Avatars);
+        Assert.True(System.IO.File.Exists(Path.Combine(VehicleDir, saved.FileName!)));
+
+        storage.Delete(saved.FileName, ImageFolder.Vehicles);
+        Assert.False(System.IO.File.Exists(Path.Combine(VehicleDir, saved.FileName!)));
+    }
+
+    [Fact]
+    public void FolderOverrides_ApplyToVehiclesWithoutChangingAvatarDefaults()
+    {
+        var options = new ImageStorageOptions
+        {
+            MaxFileSizeBytes = 1024,
+            AllowedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"],
+            Vehicles = new ImageFolderOptions
+            {
+                MaxFileSizeBytes = 4096,
+                AllowedExtensions = [".png", ".webp"]
+            }
+        };
+        var storage = CreateStorage(customOptions: options);
+        var largePng = new byte[2048];
+        Png.CopyTo(largePng, 0);
+
+        Assert.Equal(4096, options.GetEffectiveMaxFileSizeBytes());
+        Assert.Equal("image/png,image/webp", storage.GetAcceptAttribute(ImageFolder.Vehicles));
+        Assert.Equal("PNG o WEBP; máximo 4 KB.", storage.GetConstraintsHelpText(ImageFolder.Vehicles));
+
+        // 2 KB supera el límite global de avatares (1 KB), pero entra en el de vehículos (4 KB).
+        var avatarTooBig = storage.Save(File(largePng, "grande.png"), ImageFolder.Avatars);
+        var vehicleAllowed = storage.Save(File(largePng, "grande.png"), ImageFolder.Vehicles);
+        Assert.False(avatarTooBig.Succeeded);
+        Assert.Equal("La imagen no puede superar 1 KB.", avatarTooBig.Error);
+        Assert.True(vehicleAllowed.Succeeded);
+
+        // JPG sigue permitido en avatares, pero se rechaza en vehículos según su configuración.
+        Assert.True(storage.Save(File(Jpg, "foto.jpg"), ImageFolder.Avatars).Succeeded);
+        var vehicleDisallowedExt = storage.Save(File(Jpg, "foto.jpg"), ImageFolder.Vehicles);
+        Assert.False(vehicleDisallowedExt.Succeeded);
+        Assert.Equal("Solo se permiten imágenes PNG o WEBP.", vehicleDisallowedExt.Error);
     }
 
     public void Dispose()

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Vehículo sin foto">
+  <rect width="320" height="200" fill="#eef0f2"/>
+  <g fill="none" stroke="#9aa1a9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 128 L70 96 Q76 82 92 80 L200 78 Q214 78 224 88 L248 110 L266 116 Q276 120 276 130 L276 138 L58 138 Z"/>
+    <path d="M102 84 L96 108 L230 108 L212 90"/>
+    <line x1="160" y1="80" x2="160" y2="108"/>
+  </g>
+  <g fill="#eef0f2" stroke="#9aa1a9" stroke-width="8">
+    <circle cx="106" cy="140" r="20"/>
+    <circle cx="232" cy="140" r="20"/>
+  </g>
+  <text x="160" y="186" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#6c757d">Sin foto</text>
+</svg>

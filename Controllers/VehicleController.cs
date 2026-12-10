@@ -1,6 +1,7 @@
 ﻿using G3AspNet.Authorization;
 using G3AspNet.Data;
 using G3AspNet.Models;
+using G3AspNet.Services;
 using G3AspNet.Utilities;
 using G3AspNet.ViewModels.Vehicles;
 using Microsoft.AspNetCore.Authorization;
@@ -18,15 +19,18 @@ public class VehicleController : Controller
     private readonly ApplicationDbContext context;
     private readonly UserManager<ApplicationUser> userManager;
     private readonly IAuthorizationService authorizationService;
+    private readonly ImageStorage images;
 
     public VehicleController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        ImageStorage images)
     {
         this.context = context;
         this.userManager = userManager;
         this.authorizationService = authorizationService;
+        this.images = images;
     }
 
     /// <summary>
@@ -135,16 +139,35 @@ public class VehicleController : Controller
             Year = vehicle.Year,
             FuelType = vehicle.FuelType,
             Mileage = vehicle.Mileage,
-            OwnerId = vehicle.OwnerId
+            OwnerId = vehicle.OwnerId,
+            CurrentImageFileName = vehicle.ImageFileName
         });
     }
 
-    /// <summary>Guarda el formulario mediante DTO anti-overposting: crea o actualiza el vehículo.</summary>
+    /// <summary>Guarda el formulario mediante DTO anti-overposting: crea o actualiza el vehículo y su imagen opcional.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
     public async Task<IActionResult> Save(VehicleFormViewModel formModel)
     {
+        Vehicle? existing = null;
+        if (formModel.Id != 0)
+        {
+            existing = await context.Vehicles.FindAsync(formModel.Id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
+
+            var authResult = await authorizationService.AuthorizeAsync(User, existing, WorkshopOperations.Update);
+            if (!authResult.Succeeded)
+            {
+                return Forbid();
+            }
+
+            formModel.CurrentImageFileName = existing.ImageFileName;
+        }
+
         var licensePlate = formModel.LicensePlate?.Trim() ?? string.Empty;
         var plateInUse = await context.Vehicles
             .AnyAsync(other => other.LicensePlate.ToUpper() == licensePlate.ToUpper() && other.Id != formModel.Id);
@@ -169,8 +192,22 @@ public class VehicleController : Controller
             return View("Form", formModel);
         }
 
+        string? newImageFileName = null;
+        if (formModel.Image is not null)
+        {
+            var upload = images.Save(formModel.Image, ImageFolder.Vehicles);
+            if (!upload.Succeeded)
+            {
+                ModelState.AddModelError(nameof(VehicleFormViewModel.Image), upload.Error!);
+                await PopulateOwnersAsync(formModel.OwnerId);
+                return View("Form", formModel);
+            }
+
+            newImageFileName = upload.FileName;
+        }
+
         int savedId;
-        if (formModel.Id == 0)
+        if (existing is null)
         {
             var entity = new Vehicle
             {
@@ -181,26 +218,25 @@ public class VehicleController : Controller
                 Year = formModel.Year,
                 FuelType = formModel.FuelType,
                 Mileage = formModel.Mileage,
-                OwnerId = formModel.OwnerId
+                OwnerId = formModel.OwnerId,
+                ImageFileName = newImageFileName
             };
             context.Vehicles.Add(entity);
-            await context.SaveChangesAsync();
+            try
+            {
+                await context.SaveChangesAsync();
+            }
+            catch
+            {
+                images.Delete(newImageFileName, ImageFolder.Vehicles);
+                throw;
+            }
+
             savedId = entity.Id;
         }
         else
         {
-            var existing = await context.Vehicles.FindAsync(formModel.Id);
-            if (existing == null)
-            {
-                return NotFound();
-            }
-
-            var authResult = await authorizationService.AuthorizeAsync(User, existing, WorkshopOperations.Update);
-            if (!authResult.Succeeded)
-            {
-                return Forbid();
-            }
-
+            var oldImageFileName = existing.ImageFileName;
             existing.LicensePlate = licensePlate;
             existing.VIN = formModel.VIN.Trim();
             existing.Brand = formModel.Brand.Trim();
@@ -209,8 +245,23 @@ public class VehicleController : Controller
             existing.FuelType = formModel.FuelType;
             existing.Mileage = formModel.Mileage;
             existing.OwnerId = formModel.OwnerId;
+            existing.ImageFileName = newImageFileName ?? (formModel.RemoveImage ? null : oldImageFileName);
 
-            await context.SaveChangesAsync();
+            try
+            {
+                await context.SaveChangesAsync();
+            }
+            catch
+            {
+                images.Delete(newImageFileName, ImageFolder.Vehicles);
+                throw;
+            }
+
+            if (!string.Equals(oldImageFileName, existing.ImageFileName, StringComparison.Ordinal))
+            {
+                images.Delete(oldImageFileName, ImageFolder.Vehicles);
+            }
+
             savedId = existing.Id;
         }
 
@@ -218,7 +269,7 @@ public class VehicleController : Controller
         return RedirectToAction(nameof(Details), new { id = savedId });
     }
 
-    /// <summary>Elimina un vehículo, salvo que tenga reparaciones en su historial.</summary>
+    /// <summary>Elimina un vehículo y su imagen, salvo que tenga reparaciones en su historial.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.GestionTaller)]
@@ -243,8 +294,10 @@ public class VehicleController : Controller
             return RedirectToAction(nameof(Details), new { id });
         }
 
+        var imageFileName = vehicle.ImageFileName;
         context.Vehicles.Remove(vehicle);
         await context.SaveChangesAsync();
+        images.Delete(imageFileName, ImageFolder.Vehicles);
 
         TempData["Message"] = "Vehículo eliminado correctamente.";
         return RedirectToAction(nameof(Index));

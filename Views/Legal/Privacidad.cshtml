@@ -1,0 +1,177 @@
+@model G3AspNet.ViewModels.Legal.LegalInfoViewModel
+@{
+    ViewData["Title"] = "Política de privacidad";
+}
+
+<article class="legal-page mx-auto">
+    <header class="mb-4">
+        <h1 class="h2 mb-1">Política de privacidad</h1>
+        <p class="text-secondary mb-0">Última actualización: @Model.LastUpdatedText</p>
+    </header>
+
+    <p>
+        Aquí te explicamos qué datos personales tratamos cuando usas este sitio, para qué, durante cuánto tiempo y
+        qué derechos tienes. Lo hacemos conforme al Reglamento (UE) 2016/679 (RGPD) y a la Ley Orgánica 3/2018 de
+        Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).
+    </p>
+
+    <section aria-labelledby="responsable">
+        <h2 class="h4" id="responsable">1. Responsable del tratamiento</h2>
+        <dl class="row legal-data">
+            <dt class="col-sm-4">Responsable</dt><dd class="col-sm-8">@Model.LegalName (@Model.TradeName)</dd>
+            <dt class="col-sm-4">NIF</dt><dd class="col-sm-8">@Model.TaxId</dd>
+            <dt class="col-sm-4">Domicilio</dt><dd class="col-sm-8">@Model.Address</dd>
+            <dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">@Model.Phone</dd>
+            <dt class="col-sm-4">Contacto para privacidad</dt>
+            <dd class="col-sm-8">
+                @if (Model.HasEmail) { <a href="mailto:@Model.Email">@Model.Email</a> } else { @Model.Email }
+            </dd>
+        </dl>
+        <p>
+            Por el volumen y el tipo de datos que tratamos no estamos obligados a nombrar un delegado de protección de
+            datos. Para cualquier cuestión de privacidad escríbenos al correo indicado.
+        </p>
+    </section>
+
+    <section aria-labelledby="datos">
+        <h2 class="h4" id="datos">2. Qué datos tratamos</h2>
+        <ul>
+            <li><strong>Datos de tu cuenta:</strong> nombre de usuario, correo electrónico, nombre visible, contraseña (guardada cifrada de forma irreversible, nunca en claro), foto de perfil si la subes y, si la activas, la configuración de la verificación en dos pasos.</li>
+            <li><strong>Datos de contacto:</strong> el teléfono que nos facilites para avisarte de que tu vehículo está listo.</li>
+            <li><strong>Datos de tus vehículos:</strong> matrícula, número de bastidor (VIN), marca, modelo, año, combustible, kilometraje y fotos del vehículo.</li>
+            <li><strong>Datos de las reparaciones:</strong> descripción del trabajo, mecánico asignado, fechas, kilometraje de entrada, horas, piezas usadas, importes y facturas.</li>
+            <li><strong>Datos técnicos:</strong> la dirección IP y los datos de conexión que quedan en los registros del servidor, y las cookies descritas en la <a asp-action="Cookies">política de cookies</a>.</li>
+            <li><strong>Datos del personal del taller:</strong> nombre, usuario, correo y las reparaciones que tiene asignadas.</li>
+        </ul>
+        <p>No tratamos categorías especiales de datos (salud, ideología, etc.) y te pedimos que no las incluyas en las descripciones ni en las fotos.</p>
+    </section>
+
+    <section aria-labelledby="finalidades">
+        <h2 class="h4" id="finalidades">3. Para qué los usamos, con qué base legal y cuánto tiempo</h2>
+        <div class="table-responsive border rounded mb-3">
+            <table class="table align-middle mb-0">
+                <caption class="visually-hidden">Finalidades del tratamiento, base jurídica y plazo de conservación</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Finalidad</th>
+                        <th scope="col">Base jurídica (art. 6 RGPD)</th>
+                        <th scope="col">Conservación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Crear y gestionar tu cuenta y darte acceso al seguimiento de tus vehículos.</td>
+                        <td>Ejecución del contrato o de medidas precontractuales a petición tuya (art. 6.1.b).</td>
+                        <td>Mientras la cuenta esté activa. Tras la baja, bloqueada durante los plazos de prescripción legal y después se suprime.</td>
+                    </tr>
+                    <tr>
+                        <td>Recepción, diagnóstico y reparación de tus vehículos, y avisos sobre su estado.</td>
+                        <td>Ejecución del contrato de servicio de reparación (art. 6.1.b).</td>
+                        <td>Mientras dure la relación y, después, hasta 6 años para atender garantías y reclamaciones.</td>
+                    </tr>
+                    <tr>
+                        <td>Emitir facturas y llevar la contabilidad.</td>
+                        <td>Cumplimiento de obligaciones legales fiscales y mercantiles (art. 6.1.c).</td>
+                        <td>6 años, según el artículo 30 del Código de Comercio y la normativa tributaria.</td>
+                    </tr>
+                    <tr>
+                        <td>Gestionar el trabajo del personal del taller.</td>
+                        <td>Ejecución de la relación laboral (art. 6.1.b).</td>
+                        <td>Mientras dure la relación y los plazos legales posteriores.</td>
+                    </tr>
+                    <tr>
+                        <td>Proteger el sitio: limitar peticiones abusivas, bloquear accesos tras varios intentos fallidos y detectar incidentes.</td>
+                        <td>Interés legítimo en la seguridad de la información (art. 6.1.f y considerando 49 RGPD).</td>
+                        <td>Los registros técnicos se conservan un máximo de 30 días, salvo que sean necesarios para investigar un incidente.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            Los datos de cuenta, vehículo y reparación son necesarios para prestarte el servicio: si no nos los das, no
+            podremos gestionar tu reparación a través del sitio. No tomamos decisiones automatizadas ni elaboramos
+            perfiles con tus datos, y no los usamos para publicidad.
+        </p>
+    </section>
+
+    <section aria-labelledby="destinatarios">
+        <h2 class="h4" id="destinatarios">4. A quién se comunican</h2>
+        <p>No vendemos ni cedemos tus datos a terceros. Solo acceden a ellos:</p>
+        <ul>
+            <li><strong>El personal del taller</strong> que lo necesita para su trabajo: el administrador y el mecánico asignado a cada reparación.</li>
+            <li><strong>Proveedores que nos prestan servicios (encargados del tratamiento)</strong>, con contrato conforme al artículo 28 RGPD: Google Cloud, que aloja la aplicación, la base de datos y las imágenes en la región <em>europe-southwest1</em> (Madrid, España).</li>
+            <li><strong>Administraciones públicas</strong>, como la Agencia Tributaria, cuando una ley lo exija.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="transferencias">
+        <h2 class="h4" id="transferencias">5. Transferencias internacionales</h2>
+        <p>
+            Los datos de la aplicación se guardan en España. Para mostrar las tipografías, el navegador las descarga de
+            Google Fonts, un servicio de Google LLC (Estados Unidos); al hacerlo, Google recibe tu dirección IP. Esta
+            transferencia se ampara en la decisión de adecuación de la Comisión Europea sobre el Marco de Privacidad de
+            Datos UE-EE. UU. (Decisión de Ejecución (UE) 2023/1795), al estar Google LLC adherida a él.
+        </p>
+    </section>
+
+    <section aria-labelledby="derechos">
+        <h2 class="h4" id="derechos">6. Tus derechos</h2>
+        <p>Puedes ejercer en cualquier momento, sin coste, los derechos de:</p>
+        <ul>
+            <li><strong>Acceso:</strong> saber qué datos tuyos tratamos y obtener una copia.</li>
+            <li><strong>Rectificación:</strong> corregir datos inexactos. Muchos los puedes cambiar tú en <em>Mi perfil</em>.</li>
+            <li><strong>Supresión:</strong> pedir que borremos tus datos cuando ya no sean necesarios.</li>
+            <li><strong>Oposición</strong> al tratamiento basado en interés legítimo.</li>
+            <li><strong>Limitación</strong> del tratamiento en los casos que prevé el RGPD.</li>
+            <li><strong>Portabilidad:</strong> recibir los datos que nos diste en un formato estructurado y de uso común.</li>
+        </ul>
+        <p>
+            Escríbenos a
+            @if (Model.HasEmail) { <a href="mailto:@Model.Email">@Model.Email</a> } else { <span>el correo de contacto</span> }
+            o a nuestro domicilio, indicando el derecho que ejerces. Si tenemos dudas razonables sobre tu identidad
+            podremos pedirte información adicional. Te responderemos en el plazo de un mes, ampliable dos meses más en
+            casos complejos, avisándote antes.
+        </p>
+        <p>
+            Algunos datos (por ejemplo, las facturas) debemos conservarlos aunque pidas su supresión, mientras lo exija
+            la ley. En ese caso los mantendremos bloqueados, sin usarlos para otra cosa.
+        </p>
+        <p>
+            Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la Agencia Española de
+            Protección de Datos (C/ Jorge Juan, 6, 28001 Madrid ·
+            <a href="https://www.aepd.es" rel="noopener" target="_blank">www.aepd.es</a>).
+        </p>
+    </section>
+
+    <section aria-labelledby="seguridad">
+        <h2 class="h4" id="seguridad">7. Seguridad</h2>
+        <p>Aplicamos medidas técnicas y organizativas adecuadas al riesgo, entre ellas:</p>
+        <ul>
+            <li>Conexión cifrada (HTTPS) y cookies de sesión protegidas.</li>
+            <li>Contraseñas guardadas con un algoritmo de cifrado irreversible y verificación en dos pasos opcional.</li>
+            <li>Bloqueo temporal de la cuenta tras varios intentos de acceso fallidos.</li>
+            <li>Acceso por perfiles: cada cliente solo ve sus vehículos y cada mecánico, las reparaciones que tiene asignadas.</li>
+        </ul>
+        <p>
+            Si se produjera una brecha de seguridad que afecte a tus datos, la notificaremos a la AEPD en un plazo de
+            72 horas y te avisaremos cuando suponga un alto riesgo para ti.
+        </p>
+    </section>
+
+    <section aria-labelledby="menores">
+        <h2 class="h4" id="menores">8. Menores de edad</h2>
+        <p>
+            El sitio no está dirigido a menores de 14 años y no deben crear una cuenta (art. 7 LOPDGDD). Si detectamos
+            una cuenta de un menor de esa edad, la eliminaremos.
+        </p>
+    </section>
+
+    <section aria-labelledby="cambios">
+        <h2 class="h4" id="cambios">9. Cambios en esta política</h2>
+        <p>
+            Podemos actualizar esta política para adaptarla a cambios legales o del servicio. Publicaremos la nueva
+            versión en esta página con su fecha. Si el cambio afecta a cómo usamos tus datos, te lo comunicaremos por
+            correo electrónico antes de que se aplique.
+        </p>
+    </section>
+</article>

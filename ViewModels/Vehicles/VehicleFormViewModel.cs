@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using G3AspNet.Models.Enum;
+using Microsoft.AspNetCore.Http;
 
 namespace G3AspNet.ViewModels.Vehicles;
 
@@ -44,4 +45,12 @@ public sealed class VehicleFormViewModel
     [Required(ErrorMessage = "El propietario es obligatorio.")]
     [Display(Name = "Propietario")]
     public string OwnerId { get; set; } = string.Empty;
+
+    [Display(Name = "Imagen del vehículo")]
+    public IFormFile? Image { get; set; }
+
+    public string? CurrentImageFileName { get; set; }
+
+    [Display(Name = "Eliminar imagen actual")]
+    public bool RemoveImage { get; set; }
 }

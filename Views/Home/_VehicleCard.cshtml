@@ -2,15 +2,24 @@
 @using G3AspNet.Utilities
 @using G3AspNet.ViewModels.Home
 @inject WorkshopClock Clock
+@inject ImageStorage ImageStorage
 @model CustomerVehicle
 @{
     var vehicle = Model.Vehicle;
 }
 <section class="card card-outline card-primary h-100" id="vehiculo-@vehicle.Id" aria-labelledby="vehiculo-@(vehicle.Id)-titulo">
-    <div class="card-header">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
         <h3 class="h6 mb-0" id="vehiculo-@(vehicle.Id)-titulo">
             <partial name="_VehicleTag" model="vehicle" />
         </h3>
+        @if (ImageStorage.GetThumbnailUrl(vehicle.ImageFileName, ImageFolder.Vehicles) is string vehicleUrl)
+        {
+            <img class="vehicle-thumb rounded border"
+                 src="@vehicleUrl"
+                 alt=""
+                 loading="lazy"
+                 decoding="async" />
+        }
     </div>
     <div class="card-body">
         @if (Model.Active.Count > 0)
@@ -26,7 +35,7 @@
                             </p>
                         </div>
                         <a class="btn btn-sm btn-outline-secondary" asp-controller="Repairs" asp-action="Details"
-                           asp-route-id="@repair.Id" aria-label="Ver la reparación @repair.Id de @vehicle.LicensePlate">Ver reparación</a>
+                           asp-route-id="@repair.Id" aria-label="Ver la reparación @repair.Id de @vehicle.LicensePlate"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver reparación</a>
                     </div>
                     <partial name="_RepairSteps" model="repair.Status" />
                 </article>

@@ -1,0 +1,112 @@
+@model G3AspNet.ViewModels.Legal.LegalInfoViewModel
+@{
+    ViewData["Title"] = "Aviso legal";
+}
+
+<article class="legal-page mx-auto">
+    <header class="mb-4">
+        <h1 class="h2 mb-1">Aviso legal</h1>
+        <p class="text-secondary mb-0">Última actualización: @Model.LastUpdatedText</p>
+    </header>
+
+    <section aria-labelledby="titular">
+        <h2 class="h4" id="titular">1. Titular del sitio web</h2>
+        <p>
+            En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de servicios de la sociedad de la
+            información y de comercio electrónico (LSSI-CE), estos son los datos del titular de este sitio web:
+        </p>
+        <dl class="row legal-data">
+            <dt class="col-sm-4">Razón social</dt><dd class="col-sm-8">@Model.LegalName</dd>
+            <dt class="col-sm-4">Nombre comercial</dt><dd class="col-sm-8">@Model.TradeName</dd>
+            <dt class="col-sm-4">NIF</dt><dd class="col-sm-8">@Model.TaxId</dd>
+            <dt class="col-sm-4">Domicilio</dt><dd class="col-sm-8">@Model.Address</dd>
+            <dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">@Model.Phone</dd>
+            <dt class="col-sm-4">Correo electrónico</dt>
+            <dd class="col-sm-8">
+                @if (Model.HasEmail) { <a href="mailto:@Model.Email">@Model.Email</a> } else { @Model.Email }
+            </dd>
+            <dt class="col-sm-4">Datos registrales</dt><dd class="col-sm-8">@Model.Registry</dd>
+        </dl>
+    </section>
+
+    <section aria-labelledby="objeto">
+        <h2 class="h4" id="objeto">2. Objeto</h2>
+        <p>
+            Este sitio web informa sobre los servicios del taller y permite a sus clientes seguir el estado de las
+            reparaciones de sus vehículos, consultar el coste desglosado y descargar las facturas. El personal del
+            taller lo usa para gestionar vehículos, reparaciones y recambios.
+        </p>
+        <p>
+            La parte pública (portada, horario, contacto y textos legales) es de libre acceso. El resto exige una
+            cuenta de usuario.
+        </p>
+    </section>
+
+    <section aria-labelledby="uso">
+        <h2 class="h4" id="uso">3. Condiciones de uso</h2>
+        <p>Al usar el sitio te comprometes a:</p>
+        <ul>
+            <li>Facilitar datos verdaderos y mantenerlos al día.</li>
+            <li>Guardar tu contraseña en secreto y avisarnos si crees que alguien la conoce.</li>
+            <li>No intentar acceder a información de otros clientes ni a zonas a las que tu cuenta no da acceso.</li>
+            <li>No usar el sitio para fines ilícitos ni para dañar su funcionamiento.</li>
+        </ul>
+        <p>
+            Podemos suspender o dar de baja una cuenta que incumpla estas condiciones. Los presupuestos, plazos y
+            precios definitivos de cada reparación son los que acuerdes con el taller; la información del sitio sirve
+            para seguir el trabajo, no sustituye a la factura.
+        </p>
+    </section>
+
+    <section aria-labelledby="propiedad">
+        <h2 class="h4" id="propiedad">4. Propiedad intelectual e industrial</h2>
+        <p>
+            Los textos, el diseño, los logotipos y el código de este sitio pertenecen a @Model.LegalName o a sus
+            licenciantes. Puedes verlos e imprimirlos para tu uso personal, pero no reproducirlos, distribuirlos ni
+            transformarlos con fines comerciales sin autorización por escrito.
+        </p>
+        <p>
+            Las fotos de vehículos que subas siguen siendo tuyas. Nos autorizas a guardarlas y mostrarlas dentro de la
+            aplicación solo para gestionar tus reparaciones.
+        </p>
+    </section>
+
+    <section aria-labelledby="responsabilidad">
+        <h2 class="h4" id="responsabilidad">5. Responsabilidad</h2>
+        <p>
+            Trabajamos para que el sitio esté disponible y la información sea correcta, pero no podemos garantizar que
+            funcione sin interrupciones ni errores. No respondemos de los daños causados por un uso indebido del sitio,
+            por fallos de tu conexión o dispositivo, ni por causas ajenas a nuestro control.
+        </p>
+        <p>
+            Si el sitio enlaza a páginas de terceros (por ejemplo, mapas o mensajería), no somos responsables de su
+            contenido ni de sus prácticas de privacidad.
+        </p>
+    </section>
+
+    <section aria-labelledby="datos">
+        <h2 class="h4" id="datos">6. Protección de datos y cookies</h2>
+        <p>
+            Cómo tratamos tus datos personales se explica en la <a asp-action="Privacidad">política de privacidad</a>.
+            Las cookies que usa el sitio se detallan en la <a asp-action="Cookies">política de cookies</a>.
+        </p>
+    </section>
+
+    <section aria-labelledby="reclamaciones">
+        <h2 class="h4" id="reclamaciones">7. Reclamaciones</h2>
+        <p>
+            Puedes hacernos llegar cualquier queja o reclamación por los medios de contacto indicados arriba. El taller
+            dispone además de hojas de reclamaciones oficiales a disposición de los consumidores, según la normativa de
+            consumo de la Comunidad de Madrid.
+        </p>
+    </section>
+
+    <section aria-labelledby="ley">
+        <h2 class="h4" id="ley">8. Legislación aplicable y jurisdicción</h2>
+        <p>
+            Este aviso legal se rige por la legislación española. Para cualquier controversia, las partes se someten a
+            los juzgados y tribunales de Madrid, salvo que seas consumidor: en ese caso serán competentes los de tu
+            domicilio, como establece la normativa de protección de los consumidores.
+        </p>
+    </section>
+</article>

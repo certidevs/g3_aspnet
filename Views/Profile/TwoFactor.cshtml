@@ -5,7 +5,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h2 mb-0">Autenticación en dos pasos (2FA)</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Volver al perfil</a>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Volver al perfil</a>
 </div>
 
 <div class="card">
@@ -17,7 +17,7 @@
             </div>
             <form asp-action="DisableTwoFactor" method="post"
                   onsubmit="return confirm('¿Seguro que deseas desactivar el 2FA en tu cuenta?');">
-                <button type="submit" class="btn btn-outline-danger">Desactivar 2FA</button>
+                <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Desactivar 2FA</button>
             </form>
         }
         else
@@ -25,7 +25,7 @@
             @if (User.IsInRole(RoleNames.Admin))
             {
                 <div class="alert alert-warning">
-                    Recomendación de seguridad: las cuentas con rol <strong>Admin</strong> deben activar TOTP 2FA.
+                    Recomendación de seguridad: las cuentas con rol <strong>@RoleNames.DisplayName(RoleNames.Admin)</strong> deben activar TOTP 2FA.
                 </div>
             }
             <div class="row g-4">
@@ -36,12 +36,26 @@
                 <div class="col-md">
                     <p>Escanea el código QR con tu aplicación autenticadora (Google Authenticator, Microsoft Authenticator, Bitwarden, etc.) y escribe el código de 6 dígitos que te muestre.</p>
                     <p class="mb-2">¿No puedes escanearlo? Introduce esta clave secreta:</p>
-                    <div class="p-3 bg-body-secondary rounded mb-3">
-                        <code class="fs-6">@Model.SharedKey</code>
+                    <div class="p-3 bg-body-secondary rounded mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <code class="fs-6" id="totpSharedKey">@Model.SharedKey</code>
+                        <span class="copy-wrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary copy-button" command="--copy" commandfor="totpSharedKey" aria-label="Copiar clave secreta 2FA">
+                                <i class="fa-regular fa-copy" data-copy-icon aria-hidden="true"></i>
+                            </button>
+                            <span class="copy-tip" role="status"></span>
+                        </span>
                     </div>
                     <details class="small text-secondary mb-3">
                         <summary>Mostrar URI TOTP</summary>
-                        <code class="text-break">@Model.AuthenticatorUri</code>
+                        <div class="mt-2 d-flex flex-wrap align-items-center gap-2">
+                            <code class="text-break" id="totpAuthenticatorUri">@Model.AuthenticatorUri</code>
+                            <span class="copy-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary copy-button" command="--copy" commandfor="totpAuthenticatorUri" aria-label="Copiar URI TOTP">
+                                    <i class="fa-regular fa-copy" data-copy-icon aria-hidden="true"></i>
+                                </button>
+                                <span class="copy-tip" role="status"></span>
+                            </span>
+                        </div>
                     </details>
 
                     <form asp-action="EnableTwoFactor" method="post">
@@ -49,11 +63,11 @@
                         <div class="row g-3">
                             <div class="col-lg-7">
                                 <label asp-for="Code" class="form-label"></label>
-                                <input asp-for="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" />
+                                <input asp-for="Code" class="form-control" inputmode="numeric" pattern="[0-9]*" spellcheck="false" autocomplete="one-time-code" enterkeyhint="done" placeholder="123456" />
                                 <span asp-validation-for="Code" class="text-danger"></span>
                             </div>
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary">Activar 2FA</button>
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Activar 2FA</button>
                             </div>
                         </div>
                     </form>

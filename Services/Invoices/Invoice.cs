@@ -19,8 +19,18 @@ public sealed record Invoice(
     string CustomerEmail,
     string Vehicle,
     string RepairDescription,
-    IReadOnlyList<InvoiceLine> Lines)
+    IReadOnlyList<InvoiceLine> Lines,
+    int RepairId = 0,
+    DateTime? OperationDate = null,
+    string LicensePlate = "",
+    string Vin = "",
+    int VehicleYear = 0,
+    int Mileage = 0,
+    string Fuel = "")
 {
+    /// <summary>Vencimiento: la fecha de emisión más los días de plazo (0 = a la entrega).</summary>
+    public DateTime DueDate => IssueDate.AddDays(Math.Max(0, Issuer.PaymentTermsDays));
+
     /// <summary>Base imponible: suma de las líneas.</summary>
     public decimal TaxBase => Lines.Sum(line => line.Amount);
 
@@ -60,8 +70,7 @@ public sealed record Invoice(
 
         var vehicle = repair.Vehicle;
         var owner = vehicle.Owner;
-        var type = typeof(Models.Enum.RepairType).GetField(repair.RepairType.ToString())?
-            .GetCustomAttribute<DisplayAttribute>()?.Name ?? repair.RepairType.ToString();
+        var type = DisplayName(repair.RepairType);
 
         return new Invoice(
             Number: $"F-{issueDate:yyyy}-{repair.Id:D6}",
@@ -71,6 +80,16 @@ public sealed record Invoice(
             CustomerEmail: owner.Email ?? string.Empty,
             Vehicle: $"{vehicle.LicensePlate} · {vehicle.Brand} {vehicle.Model}",
             RepairDescription: $"{type}: {repair.Description}",
-            Lines: lines);
+            Lines: lines,
+            RepairId: repair.Id,
+            OperationDate: (repair.DeliveredAt ?? repair.CompletedAt)?.ToLocalTime(),
+            LicensePlate: vehicle.LicensePlate,
+            Vin: vehicle.VIN,
+            VehicleYear: vehicle.Year,
+            Mileage: repair.MileageAtEntry > 0 ? repair.MileageAtEntry : vehicle.Mileage,
+            Fuel: DisplayName(vehicle.FuelType));
     }
+
+    private static string DisplayName<TEnum>(TEnum value) where TEnum : struct, Enum =>
+        typeof(TEnum).GetField(value.ToString())?.GetCustomAttribute<DisplayAttribute>()?.Name ?? value.ToString();
 }

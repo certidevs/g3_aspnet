@@ -33,6 +33,7 @@ erDiagram
         int Year
         enum FuelType
         int Mileage
+        string ImageFileName
         string OwnerId FK
     }
 
@@ -114,6 +115,7 @@ Extiende `IdentityUser`. Los campos de Identity (contraseña, roles, bloqueo) no
 | `Year` | int | Entre 1950 y 2100 |
 | `FuelType` | enum | Ver [valores](#valores-de-los-enums) |
 | `Mileage` | int | Entre 0 y 2 000 000 |
+| `ImageFileName` | string | Opcional; máx. 260 caracteres (`wwwroot/uploads/vehicles`) |
 | `OwnerId` | string | Requerido; FK → `ApplicationUser.Id`. Al guardar se exige una cuenta con rol `Customer` |
 
 ### Repair

@@ -102,6 +102,13 @@ public static class InvoicePdf
                     {
                         brand.Item().Text(invoice.Issuer.IssuerAddress).FontColor(OnDark);
                     }
+
+                    var contact = string.Join(" · ", new[] { invoice.Issuer.IssuerPhone, invoice.Issuer.IssuerEmail }
+                        .Where(value => !string.IsNullOrWhiteSpace(value)));
+                    if (contact.Length > 0)
+                    {
+                        brand.Item().Text(contact).FontColor(OnDark);
+                    }
                 });
 
                 row.ConstantItem(140).AlignBottom().Svg(CarIllustration);
@@ -114,6 +121,10 @@ public static class InvoicePdf
                         .FontFamily(TitleFont).SemiBold().FontSize(13).FontColor(LightRed);
                     meta.Item().PaddingTop(4).AlignRight()
                         .Text($"Fecha: {invoice.IssueDate.ToString("dd/MM/yyyy", Spanish)}").FontColor(OnDark);
+                    if (invoice.RepairId > 0)
+                    {
+                        meta.Item().AlignRight().Text($"Orden de trabajo nº {invoice.RepairId:D6}").FontSize(8).FontColor(OnDark);
+                    }
                 });
             });
         });
@@ -158,7 +169,7 @@ public static class InvoicePdf
             {
                 row.Spacing(10);
                 row.RelativeItem(4).Element(card => Card(card, "Cliente", invoice.CustomerName, invoice.CustomerEmail));
-                row.RelativeItem(4).Element(card => Card(card, "Vehículo", invoice.Vehicle, null));
+                row.RelativeItem(4).Element(card => Card(card, "Vehículo", invoice.Vehicle, VehicleDetail(invoice)));
                 row.RelativeItem(3).Element(card => SideBorderCard(card).Column(total =>
                 {
                     total.Item().Text("TOTAL A PAGAR").Style(Label());
@@ -167,6 +178,8 @@ public static class InvoicePdf
                     total.Item().Text(amount).FontFamily(TitleFont).Bold().FontSize(amount.Length > 11 ? 16 : 20);
                 }));
             });
+
+            column.Item().Element(dates => ComposeDates(dates, invoice));
 
             column.Item().BorderTop(3).BorderColor(Red).Background(Soft).Padding(10).Column(repair =>
             {
@@ -178,7 +191,12 @@ public static class InvoicePdf
             column.Item().Element(table => ComposeTable(table, invoice));
 
             // ShowEntire evita que los totales queden partidos entre dos páginas.
-            column.Item().ShowEntire().AlignRight().Width(240).Element(totals => ComposeTotals(totals, invoice));
+            column.Item().ShowEntire().Row(row =>
+            {
+                row.Spacing(14);
+                row.RelativeItem().Element(payment => ComposePayment(payment, invoice));
+                row.ConstantItem(240).Element(totals => ComposeTotals(totals, invoice));
+            });
         });
     }
 
@@ -215,9 +233,10 @@ public static class InvoicePdf
             table.ColumnsDefinition(columns =>
             {
                 columns.RelativeColumn();
-                columns.ConstantColumn(65);
+                columns.ConstantColumn(68);
+                columns.ConstantColumn(66);
+                columns.ConstantColumn(40);
                 columns.ConstantColumn(80);
-                columns.ConstantColumn(85);
             });
 
             // La cabecera se repite si la factura ocupa varias páginas.
@@ -226,6 +245,7 @@ public static class InvoicePdf
                 header.Cell().Element(HeaderCell).Text("CONCEPTO");
                 header.Cell().Element(HeaderCell).AlignRight().Text("CANTIDAD");
                 header.Cell().Element(HeaderCell).AlignRight().Text("PRECIO");
+                header.Cell().Element(HeaderCell).AlignRight().Text("IVA");
                 header.Cell().Element(HeaderCell).AlignRight().Text("IMPORTE");
             });
 
@@ -234,6 +254,7 @@ public static class InvoicePdf
                 table.Cell().Element(BodyCell).Text(line.Concept);
                 table.Cell().Element(BodyCell).AlignRight().Text(line.Quantity.ToString("0.##", Spanish));
                 table.Cell().Element(BodyCell).AlignRight().Text(Money(line.UnitPrice));
+                table.Cell().Element(BodyCell).AlignRight().Text($"{invoice.Issuer.VatRate.ToString("0.##", Spanish)} %");
                 table.Cell().Element(BodyCell).AlignRight().Text(Money(line.Amount)).Bold();
             }
         });
@@ -244,6 +265,61 @@ public static class InvoicePdf
 
         static IContainer BodyCell(IContainer cell) =>
             cell.BorderBottom(1).BorderColor(Line).PaddingVertical(6).PaddingHorizontal(8);
+    }
+
+    private static string VehicleDetail(Invoice invoice)
+    {
+        var parts = new List<string>();
+        if (invoice.VehicleYear > 0) parts.Add($"Año {invoice.VehicleYear}");
+        if (invoice.Mileage > 0) parts.Add($"{invoice.Mileage.ToString("N0", Spanish)} km");
+        if (!string.IsNullOrWhiteSpace(invoice.Fuel)) parts.Add(invoice.Fuel);
+        if (!string.IsNullOrWhiteSpace(invoice.Vin)) parts.Add($"Bastidor {invoice.Vin}");
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>Fechas de emisión, operación y vencimiento, como exige una factura.</summary>
+    private static void ComposeDates(IContainer container, Invoice invoice)
+    {
+        string Date(DateTime date) => date.ToString("dd/MM/yyyy", Spanish);
+        var due = invoice.Issuer.PaymentTermsDays > 0 ? Date(invoice.DueDate) : "A la entrega";
+
+        container.Border(1).BorderColor(Line).Row(row =>
+        {
+            DateCell(row, "Fecha de emisión", Date(invoice.IssueDate), last: false);
+            DateCell(row, "Fecha de la operación", Date(invoice.OperationDate ?? invoice.IssueDate), last: false);
+            DateCell(row, "Vencimiento", due, last: false);
+            DateCell(row, "Forma de pago", invoice.Issuer.PaymentMethod, last: true);
+        });
+
+        static void DateCell(RowDescriptor row, string label, string value, bool last) =>
+            row.RelativeItem().Element(cell => last ? cell : cell.BorderRight(1).BorderColor(Line))
+                .Padding(8).Column(column =>
+                {
+                    column.Item().Text(label.ToUpper(Spanish)).Style(Label()).FontSize(7);
+                    column.Item().Text(value).Bold();
+                });
+    }
+
+    /// <summary>Datos para pagar y observaciones; si no hay nada que mostrar, deja el hueco vacío.</summary>
+    private static void ComposePayment(IContainer container, Invoice invoice)
+    {
+        var issuer = invoice.Issuer;
+        if (string.IsNullOrWhiteSpace(issuer.Iban))
+        {
+            return;
+        }
+
+        container.BorderLeft(4).BorderColor(Red).Background(Soft).Padding(10).Column(column =>
+        {
+            column.Item().Text("DATOS DE PAGO").Style(Label());
+            column.Item().Text(issuer.PaymentMethod).Bold();
+            column.Item().Text(text =>
+            {
+                text.Span("IBAN: ").FontColor(Muted);
+                text.Span(issuer.Iban).SemiBold();
+            });
+            column.Item().Text($"Concepto: {invoice.Number}").FontColor(Muted).FontSize(9);
+        });
     }
 
     /// <summary>Bloque oscuro de la portada con el importe final destacado.</summary>
@@ -276,9 +352,16 @@ public static class InvoicePdf
         container.Column(column =>
         {
             column.Item().Height(StripeHeight).Svg(size => Svg(size.Width, size.Height, Stripes(size.Width, 0, size.Height)));
+            if (!string.IsNullOrWhiteSpace(invoice.Issuer.FooterNote))
+            {
+                column.Item().PaddingTop(5).Text(invoice.Issuer.FooterNote).FontSize(7).FontColor(Muted);
+            }
+
             column.Item().PaddingTop(5).DefaultTextStyle(style => style.FontSize(8).FontColor(Muted)).Row(row =>
             {
-                row.RelativeItem().Text(invoice.Issuer.IssuerName);
+                var registry = invoice.Issuer.IssuerRegistry;
+                row.RelativeItem().Text(string.IsNullOrWhiteSpace(registry)
+                    ? invoice.Issuer.IssuerName : $"{invoice.Issuer.IssuerName} · {registry}");
                 row.AutoItem().Text(text =>
                 {
                     text.Span("Página ");

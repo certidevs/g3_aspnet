@@ -21,7 +21,7 @@
                 <tr role="row">
                     <th scope="col" role="columnheader">Vehículo</th>
                     <th class="d-none d-md-table-cell" scope="col" role="columnheader">Trabajo</th>
-                    <th class="d-none d-md-table-cell" scope="col" role="columnheader">Apertura</th>
+                    <th class="d-none d-xxl-table-cell" scope="col" role="columnheader">Apertura</th>
                     <th scope="col" role="columnheader">Estado</th>
                     <th scope="col" class="text-end" role="columnheader">Acciones</th>
                 </tr>
@@ -38,10 +38,13 @@
                                 <partial name="_OpenedAt" model="repair" />
                             </div>
                         </td>
-                        <td class="d-none d-md-table-cell" role="cell">@repair.WorkSummary()</td>
-                        <td class="d-none d-md-table-cell text-nowrap" role="cell"><partial name="_OpenedAt" model="repair" /></td>
+                        <td class="d-none d-md-table-cell" role="cell">
+                            @repair.WorkSummary()
+                            <div class="d-xxl-none small text-secondary"><partial name="_OpenedAt" model="repair" /></div>
+                        </td>
+                        <td class="d-none d-xxl-table-cell text-nowrap" role="cell"><partial name="_OpenedAt" model="repair" /></td>
                         <td role="cell"><partial name="_StatusBadge" model="repair.Status" /></td>
-                        <td role="cell">
+                        <td role="cell" class="text-end text-nowrap">
                             <div class="acciones-fila">
                                 <partial name="_MechanicActions" model="repair" />
                                 <a class="btn btn-sm btn-outline-secondary dash-icon-btn" href="@url"

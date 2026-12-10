@@ -31,11 +31,15 @@ coverage/
 appsettings.Local.json
 secrets.json
 
-# Avatares subidos localmente
+# Imágenes subidas localmente (avatares y vehículos)
 wwwroot/uploads/*
 !wwwroot/uploads/avatars/
 wwwroot/uploads/avatars/*
 !wwwroot/uploads/avatars/.gitkeep
+!wwwroot/uploads/vehicles/
+wwwroot/uploads/vehicles/*
+!wwwroot/uploads/vehicles/.gitkeep
+!wwwroot/uploads/vehicles/demo-*.jpg
 
 # Logs and local environment files
 *.log

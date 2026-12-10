@@ -28,7 +28,7 @@ public sealed class HomeDashboardTests : IDisposable
 
     private static int Counter(string html, string label)
     {
-        var match = Regex.Match(html, $@"<h3>(\d+)</h3>\s*<p>{Regex.Escape(label)}</p>");
+        var match = Regex.Match(html, $@"<p class=""h3"">(\d+)</p>\s*<p>{Regex.Escape(label)}</p>");
         Assert.True(match.Success, $"No aparece la cifra «{label}».");
         return int.Parse(match.Groups[1].Value);
     }
@@ -68,6 +68,7 @@ public sealed class HomeDashboardTests : IDisposable
 
         Assert.Contains("Nuestros servicios", html);
         Assert.Contains("Crear cuenta", html);
+        Assert.Contains("fetchpriority=\"high\"", html);
         Assert.DoesNotContain("Hola,", html);
         Assert.Empty(LinkedRepairs(html));
     }
@@ -176,7 +177,7 @@ public sealed class HomeDashboardTests : IDisposable
         Assert.DoesNotContain("href=\"tel:", html);
         Assert.DoesNotContain("wa.me", html);
         Assert.DoesNotContain("google.com/maps", html);
-        Assert.Contains("href=\"/SpareParts\"", html);
+        Assert.DoesNotContain("href=\"/SpareParts\"", html);
         Assert.Contains("Lunes a viernes", html);
     }
 

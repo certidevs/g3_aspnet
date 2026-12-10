@@ -22,12 +22,13 @@ public sealed class SparePartFlowTests : IClassFixture<AppFactory>
     };
 
     [Fact]
-    public async Task AnyAuthenticatedUser_CanBrowseSpareParts()
+    public async Task Customer_CannotBrowseSparePartsNorSeeStock()
     {
-        var response = await (await factory.AsCustomer()).GetAsync("/spareparts");
+        var part = await factory.CreateSparePartAsync();
+        var customer = await factory.AsCustomer();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Filtro de aceite", await response.HtmlAsync());
+        Assert.NotEqual(HttpStatusCode.OK, (await customer.GetAsync("/spareparts")).StatusCode);
+        Assert.NotEqual(HttpStatusCode.OK, (await customer.GetAsync($"/spareparts/details/{part.Id}")).StatusCode);
     }
 
     [Fact]

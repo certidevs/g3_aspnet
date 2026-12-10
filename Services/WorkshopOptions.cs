@@ -5,6 +5,9 @@ namespace G3AspNet.Services;
 /// </summary>
 public sealed class WorkshopOptions
 {
+    /// <summary>Nombre legal de la empresa que lleva el taller; se muestra en el pie de página.</summary>
+    public string RazonSocial { get; set; } = "";
+
     /// <summary>Teléfono tal como se quiere leer, por ejemplo «+34 910 000 000».</summary>
     public string Telefono { get; set; } = "";
 

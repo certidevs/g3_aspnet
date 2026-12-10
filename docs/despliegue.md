@@ -2,7 +2,7 @@
 
 El repositorio incluye un `Dockerfile` multi-stage: restaura y publica con la imagen SDK de .NET 10 y ejecuta el resultado con el runtime de ASP.NET Core 10.
 
-Documentos relacionados: [Configuración](configuracion.md) · [Base de datos y migraciones](base-de-datos-y-migraciones.md) · [Problemas frecuentes](problemas-frecuentes.md).
+Documentos relacionados: [Guía de producción sin tecnicismos](guia-produccion.md) · [Configuración](configuracion.md) · [Base de datos y migraciones](base-de-datos-y-migraciones.md) · [Problemas frecuentes](problemas-frecuentes.md).
 
 ## Ejecutar con Docker
 
@@ -59,12 +59,16 @@ Las variables de un contenedor se pueden leer con `docker inspect`. Cuando hayas
 | Datos de ejemplo | Desactivados (`SeedData__Enabled=false`) |
 | Usuario | Sin privilegios (`$APP_UID`) |
 | Binarios | Propiedad de `root`, de solo lectura para la aplicación |
-| Carpetas con escritura | `/app/App_Data`, `/app/wwwroot/uploads/avatars` y las claves de Data Protection |
+| Carpetas con escritura | `/app/App_Data`, `/app/wwwroot/uploads/avatars`, `/app/wwwroot/uploads/vehicles` y las claves de Data Protection |
 | Comprobación de salud | Consulta `/health/live` cada 30 segundos (y `/health/ready` verifica la conexión a la base de datos) |
 | Claves de Data Protection | Persistidas en la tabla `DataProtectionKeys` de la base de datos |
 | Excluido | `tests/`, `docs/`, `scripts/`, `cloudbuild.yaml`, archivos de npm y de herramientas, y bases de datos locales |
 
 ## Despliegue en Google Cloud Platform (Cloud Run + Cloud SQL + Cloud Storage)
+
+![Arquitectura en Producción de TALLER .NET en Google Cloud](img/arquitectura-gcp-taller.jpg)
+
+> Para una explicación general orientada a presentación y equipo sin jerga técnica, consulta la [Guía de funcionamiento en producción](guia-produccion.md).
 
 El repositorio incluye el aprovisionamiento inicial ([`scripts/gcp-setup.sh`](../scripts/gcp-setup.sh)) y el pipeline de construcción y despliegue ([`cloudbuild.yaml`](../cloudbuild.yaml)) para ejecutar el contenedor en **Google Cloud Run (Gen2)** en la región `europe-southwest1` (Madrid) con persistencia real:
 
@@ -74,8 +78,9 @@ El repositorio incluye el aprovisionamiento inicial ([`scripts/gcp-setup.sh`](..
 | Ejecución | Cloud Run Gen2 (`g3-aspnet`) | HTTPS automático, escalado a 0 (`min-instances=0`, `max-instances=3`), usuario no-root |
 | Base de datos | Cloud SQL PostgreSQL 16 (`g3-aspnet-pg`) | Persistencia transaccional y claves de Data Protection, conectado por Unix socket cifrado (Auth Proxy) |
 | Avatares | Cloud Storage (`<PROJECT_ID>-g3-avatars`) | Montado como volumen GCS FUSE en `/app/wwwroot/uploads/avatars`, sin acceso público directo |
-| Secretos | Secret Manager (`g3-aspnet-db-connection`) | Inyecta `ConnectionStrings__DefaultConnection` en runtime sin exponer contraseñas en git ni en logs |
-| Identidad | Service Account `g3-aspnet-run` | Mínimo privilegio (`cloudsql.client`, `storage.objectUser` en el bucket y `secretmanager.secretAccessor` en el secreto) |
+| Fotos de vehículos | Cloud SQL (tabla `StoredImages`) | Las fotos subidas se guardan también en la base, así no se pierden al reiniciar o desplegar. Las fotos de ejemplo (`demo-*.jpg`) van dentro de la imagen Docker |
+| Secretos | Secret Manager (`g3-aspnet-db-connection`, `g3-aspnet-demo-password`) | Inyecta `ConnectionStrings__DefaultConnection` y `SeedData__Password` en runtime sin exponer contraseñas en git ni en logs |
+| Identidad | Service Account `g3-aspnet-run` | Mínimo privilegio (`cloudsql.client`, `storage.objectUser` en el bucket y `secretmanager.secretAccessor` en los secretos) |
 
 ### 1. Aprovisionamiento inicial (una sola vez)
 
@@ -106,9 +111,17 @@ gcloud builds submit --config cloudbuild.yaml .
 
 Cloud Build compila la imagen con BuildKit reutilizando caché de Artifact Registry, sube una etiqueta inmutable (`$BUILD_ID`) y despliega una nueva revisión en Cloud Run con `Database__Provider=PostgreSQL` y `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
 
-### 3. Crear el primer administrador
+### 3. Datos demo realistas en producción y administrador
 
-Mantén `SeedData__Enabled=false`. Para inicializar la cuenta, prepara en Secret Manager un secreto con la contraseña, concede acceso de lectura a la identidad del servicio y configura la revisión de Cloud Run con `AdminAccount__Password` como referencia a una versión del secreto. Define `AdminAccount__UserName` y `AdminAccount__Email` para esa misma revisión. Tras verificar el acceso y activar 2FA, retira las tres variables de la configuración. La cuenta persiste en Cloud SQL.
+`cloudbuild.yaml` despliega con `SeedData__Enabled=true` y `SeedData__Profile=Production`. Si la base aún no contiene vehículos ni reparaciones (aunque ya exista tu cuenta `Admin` previa), al arrancar se cargan automáticamente las 12 cuentas realistas, 13 vehículos con matrículas españolas DGT, 18 recambios OEM y 24 órdenes de trabajo junto con los datos fiscales y de contacto de `appsettings.Production.json`. Por defecto las cuentas usan `ProductionDemoSeed.DefaultPassword`, y si existe el secreto `g3-aspnet-demo-password` (creado opcionalmente con `scripts/gcp-setup.sh`) toma ese valor automáticamente:
+
+Para consultar la contraseña generada para las cuentas demo de producción (listadas en [Demostración](demo.md#cuentas-realistas-de-producción)):
+
+```bash
+gcloud secrets versions access latest --secret=g3-aspnet-demo-password --project="$(gcloud config get-value project)"
+```
+
+Si prefieres operar sin datos demo, despliega o actualiza el servicio con `SeedData__Enabled=false` y define el primer administrador mediante `AdminAccount__UserName`, `AdminAccount__Email` y `AdminAccount__Password` desde Secret Manager. Tras verificar el acceso y activar 2FA, retira las tres variables `AdminAccount__*`.
 
 ### 4. Comprobación, control de costes y rollback
 

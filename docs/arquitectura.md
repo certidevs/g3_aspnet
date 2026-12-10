@@ -12,13 +12,13 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Base de datos](
 | `Controllers/` | Acciones MVC y respuestas HTTP. |
 | `Models/` | Entidades de Identity y del dominio, enums y nombres de roles. |
 | `ViewModels/` | Datos de formularios y páginas, agrupados por funcionalidad. |
-| `Services/` | Operaciones de usuario, avatares, facturas, consultas del inicio, hora y horario del taller. |
+| `Services/` | Operaciones de usuario, almacenamiento de imágenes (avatares y vehículos), facturas, consultas del inicio, hora y horario del taller. |
 | `Filters/` | Conversión de los conflictos al guardar en avisos. |
 | `Localization/` | Mensajes en español de Identity y de la validación de formularios. |
 | `Data/` | `ApplicationDbContext` e inicialización de la base y datos demo. |
 | `Utilities/` | Datos del usuario autenticado, textos de estados y trabajos, consultas compartidas, QR de 2FA y confirmación de reparaciones cerradas. |
 | `Views/` | Vistas Razor organizadas por controlador y recursos compartidos. |
-| `wwwroot/` | CSS, JavaScript, imágenes, librerías locales y avatares. |
+| `wwwroot/` | CSS, JavaScript, imágenes, librerías locales y subidas (`uploads/avatars`, `uploads/vehicles`). |
 | `tests/G3AspNet.Tests/` | Pruebas unitarias y de integración. |
 
 ## Solicitud HTTP y pipeline
@@ -59,7 +59,7 @@ Los controladores se enrutan con el patrón convencional:
 - ASP.NET Core Identity usa `ApplicationDbContext` para persistir usuarios y roles.
 - `VehicleAuthorizationHandler`, `RepairAuthorizationHandler` y `RepairPartAuthorizationHandler` son scoped.
 - `UserService` es scoped.
-- `ImageStorage` es singleton y recibe opciones desde la sección `FileUploads:Images`.
+- `ImageStorage` es singleton y recibe opciones desde la sección `FileUploads:Images`. Cada imagen subida se escribe en `wwwroot/uploads` y en la tabla `StoredImages`; si el archivo falta en disco (Cloud Run lo borra al reiniciar), la ruta `/uploads/{carpeta}/{archivo}` la sirve desde la base y la vuelve a copiar en disco. Al subir una imagen se crea también su miniatura (`<nombre>.thumb.webp`, 320 px como máximo, con `ImageThumbnailer` y SkiaSharp); si una imagen anterior no la tiene, se genera la primera vez que se pide. Los listados, el panel y los avatares usan la miniatura; el detalle del vehículo, la foto original.
 - `ImageStorageOptions`, `FormOptions`, el limitador de peticiones y las políticas `GestionTaller` y `SoloAdmin` se configuran al iniciar la aplicación.
 
 La autorización se explica en [Autenticación y roles](autenticacion-y-roles.md).

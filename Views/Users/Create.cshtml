@@ -5,7 +5,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h2 mb-0">Nuevo usuario</h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+    <a class="btn btn-outline-secondary" asp-action="Index"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Cancelar</a>
 </div>
 
 <form method="post" enctype="multipart/form-data" class="card">
@@ -14,26 +14,26 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label asp-for="Username" class="form-label"></label>
-                <input asp-for="Username" class="form-control" />
+                <input asp-for="Username" class="form-control" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" />
                 <span asp-validation-for="Username" class="text-danger"></span>
             </div>
             <div class="col-md-6">
                 <label asp-for="DisplayName" class="form-label"></label>
-                <input asp-for="DisplayName" class="form-control" />
+                <input asp-for="DisplayName" class="form-control" autocomplete="off" />
                 <span asp-validation-for="DisplayName" class="text-danger"></span>
             </div>
             <div class="col-md-6">
                 <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
+                <input asp-for="Email" type="email" class="form-control" autocomplete="off" spellcheck="false" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
             <div class="col-md-3">
                 <label asp-for="Role" class="form-label"></label>
                 <select asp-for="Role" class="form-select">
-                    <option value="@RoleNames.User">@RoleNames.User</option>
-                    <option value="@RoleNames.Customer">@RoleNames.Customer</option>
-                    <option value="@RoleNames.Mechanic">@RoleNames.Mechanic</option>
-                    <option value="@RoleNames.Admin">@RoleNames.Admin</option>
+                    <option value="@RoleNames.User">@RoleNames.DisplayName(RoleNames.User)</option>
+                    <option value="@RoleNames.Customer">@RoleNames.DisplayName(RoleNames.Customer)</option>
+                    <option value="@RoleNames.Mechanic">@RoleNames.DisplayName(RoleNames.Mechanic)</option>
+                    <option value="@RoleNames.Admin">@RoleNames.DisplayName(RoleNames.Admin)</option>
                 </select>
             </div>
             <div class="col-md-3 d-flex align-items-end">
@@ -59,7 +59,7 @@
             </div>
         </div>
     </div>
-    <div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit">Crear usuario</button></div>
+    <div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-user-plus me-1" aria-hidden="true"></i>Crear usuario</button></div>
 </form>
 
 @section Scripts {

@@ -112,4 +112,16 @@ public sealed class ProfileFlowTests : IClassFixture<AppFactory>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ModernWebMarkup_IncludesColorSchemeSkipLinkDialogAndCopyButton()
+    {
+        var html = await (await (await factory.AsCustomer()).GetAsync("/profile/twofactor")).HtmlAsync();
+
+        Assert.Contains("name=\"color-scheme\" content=\"light dark\"", html);
+        Assert.Contains("href=\"#contenido-principal\"", html);
+        Assert.Contains("<dialog id=\"confirmDialog\"", html);
+        Assert.Contains("command=\"--copy\"", html);
+        Assert.Contains("commandfor=\"totpSharedKey\"", html);
+    }
 }
