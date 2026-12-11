@@ -105,13 +105,29 @@ main p, main dd {
 a{
     color:#a51c15;
 }
-/* Defino el estilo de los botones */
-.alert-success{
-    --bs-alert-bg: #e9b8b5;
-    --bs-alert-color:  #7a1510;
-    --bs-alert-border: #7a1510;
+/* Confirmaciones (success): neutras, con franja negra (blanca en el tema oscuro) y sin rojo,
+   para que no se confundan con los errores. Usan variables de Bootstrap, así que se adaptan solas a cada tema. */
+.alert-success {
+  --bs-alert-bg: var(--bs-tertiary-bg);
+  --bs-alert-color: var(--bs-body-color);
+  --bs-alert-border-color: var(--bs-border-color);
+  border-inline-start: 4px solid var(--bs-body-color);
 }
 
+/* Errores: el rojo de marca queda reservado para ellos */
+.alert-danger {
+  --bs-alert-bg: #fbe3e1;
+  --bs-alert-color: #7a1510;
+  --bs-alert-border-color: #f1aeaa;
+  border-inline-start: 4px solid var(--g3-red);
+}
+
+[data-bs-theme="dark"] .alert-danger {
+  --bs-alert-bg: #3a1411;
+  --bs-alert-color: #ffb4ae;
+  --bs-alert-border-color: #7a2a24;
+  border-inline-start-color: var(--g3-red-on-dark);
+}
 /* Botones */
 .btn {
   --bs-btn-padding-x: 1.5rem;
