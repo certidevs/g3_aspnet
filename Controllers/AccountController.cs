@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using G3AspNet.Models;
+using G3AspNet.Services.Observability;
 using G3AspNet.ViewModels.Account;
 
 namespace G3AspNet.Controllers;
@@ -13,15 +14,18 @@ public sealed class AccountController : Controller
     private readonly UserManager<ApplicationUser> userManager;
     private readonly SignInManager<ApplicationUser> signInManager;
     private readonly ILogger<AccountController> logger;
+    private readonly TallerTelemetry telemetry;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        ILogger<AccountController> logger)
+        ILogger<AccountController> logger,
+        TallerTelemetry telemetry)
     {
         this.userManager = userManager;
         this.signInManager = signInManager;
         this.logger = logger;
+        this.telemetry = telemetry;
     }
 
     [HttpGet]
@@ -52,6 +56,7 @@ public sealed class AccountController : Controller
         if (user is null || !user.IsActive)
         {
             logger.LogWarning("Intento de inicio de sesión fallido para identificador {Identifier}.", identifier);
+            telemetry.Login(LoginOutcome.Failed, "password");
             ModelState.AddModelError(string.Empty, "El usuario o la contraseña no son válidos.");
             return View(model);
         }
@@ -65,12 +70,14 @@ public sealed class AccountController : Controller
         if (result.Succeeded)
         {
             logger.LogInformation("Inicio de sesión correcto para usuario {UserId}.", user.Id);
+            telemetry.Login(LoginOutcome.Success, "password");
             return RedirectToLocal(model.ReturnUrl);
         }
 
         if (result.RequiresTwoFactor)
         {
             logger.LogInformation("Usuario {UserId} requiere verificación 2FA.", user.Id);
+            telemetry.Login(LoginOutcome.TwoFactorRequired, "password");
             return RedirectToAction(nameof(LoginWith2fa), new
             {
                 returnUrl = model.ReturnUrl,
@@ -81,11 +88,13 @@ public sealed class AccountController : Controller
         if (result.IsLockedOut)
         {
             logger.LogWarning("Cuenta {UserId} bloqueada temporalmente por demasiados intentos fallidos.", user.Id);
+            telemetry.Login(LoginOutcome.LockedOut, "password");
             ModelState.AddModelError(string.Empty, "La cuenta se ha bloqueado temporalmente por demasiados intentos.");
             return View(model);
         }
 
         logger.LogWarning("Contraseña incorrecta para usuario {UserId}.", user.Id);
+        telemetry.Login(LoginOutcome.Failed, "password");
         ModelState.AddModelError(string.Empty, "El usuario o la contraseña no son válidos.");
         return View(model);
     }
@@ -132,17 +141,20 @@ public sealed class AccountController : Controller
         if (result.Succeeded)
         {
             logger.LogInformation("Inicio de sesión 2FA correcto para usuario {UserId}.", user.Id);
+            telemetry.Login(LoginOutcome.Success, "2fa");
             return RedirectToLocal(model.ReturnUrl);
         }
 
         if (result.IsLockedOut)
         {
             logger.LogWarning("Cuenta {UserId} bloqueada durante verificación 2FA.", user.Id);
+            telemetry.Login(LoginOutcome.LockedOut, "2fa");
             ModelState.AddModelError(string.Empty, "La cuenta se ha bloqueado temporalmente por demasiados intentos.");
             return View(model);
         }
 
         logger.LogWarning("Código 2FA inválido para usuario {UserId}.", user.Id);
+        telemetry.Login(LoginOutcome.Failed, "2fa");
         ModelState.AddModelError(string.Empty, "El código de verificación no es válido.");
         return View(model);
     }

@@ -2,7 +2,9 @@
 using G3AspNet.Data;
 using G3AspNet.Models;
 using G3AspNet.Models.Enum;
+using System.Diagnostics;
 using G3AspNet.Services.Invoices;
+using G3AspNet.Services.Observability;
 using G3AspNet.Utilities;
 using G3AspNet.ViewModels.Repairs;
 using Microsoft.AspNetCore.Authorization;
@@ -160,7 +162,10 @@ public class RepairsController : Controller
 
     /// <summary>Descarga en PDF la factura de una reparación cerrada a la que se tenga acceso.</summary>
     [HttpGet]
-    public async Task<IActionResult> Invoice(int id, [FromServices] IOptions<InvoiceOptions> options)
+    public async Task<IActionResult> Invoice(
+        int id,
+        [FromServices] IOptions<InvoiceOptions> options,
+        [FromServices] TallerTelemetry telemetry)
     {
         var repair = await context.Repairs
             .AsNoTracking()
@@ -188,7 +193,19 @@ public class RepairsController : Controller
         }
 
         var invoice = Services.Invoices.Invoice.FromRepair(repair, options.Value);
-        return File(InvoicePdf.Generate(invoice), "application/pdf", $"factura-{invoice.Number}.pdf");
+
+        // Generar el PDF es lo más costoso de la petición: tramo propio en la traza y métrica de duración.
+        byte[] pdf;
+        using (var activity = TallerTelemetry.ActivitySource.StartActivity("Generar factura PDF"))
+        {
+            activity?.SetTag("taller.repair.id", repair.Id);
+            activity?.SetTag("taller.invoice.number", invoice.Number);
+            var started = Stopwatch.GetTimestamp();
+            pdf = InvoicePdf.Generate(invoice);
+            telemetry.InvoiceGenerated(Stopwatch.GetElapsedTime(started));
+        }
+
+        return File(pdf, "application/pdf", $"factura-{invoice.Number}.pdf");
     }
 
     /// <summary>Muestra el formulario para dar de alta una nueva reparación.</summary>

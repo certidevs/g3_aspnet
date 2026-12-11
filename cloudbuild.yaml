@@ -67,7 +67,7 @@ steps:
           --add-volume="name=avatars,type=cloud-storage,bucket=${PROJECT_ID}-g3-avatars" \
           --add-volume-mount="volume=avatars,mount-path=/app/wwwroot/uploads/avatars" \
           --update-secrets="$${SECRETS}" \
-          --update-env-vars="Database__Provider=PostgreSQL,ASPNETCORE_FORWARDEDHEADERS_ENABLED=true,TZ=Europe/Madrid,Database__RecreateOnStartup=false,SeedData__Enabled=true,SeedData__Profile=Production" \
+          --update-env-vars="Database__Provider=PostgreSQL,ASPNETCORE_FORWARDEDHEADERS_ENABLED=true,TZ=Europe/Madrid,Database__RecreateOnStartup=false,SeedData__Enabled=true,SeedData__Profile=Production,Observability__GoogleCloudProjectId=${PROJECT_ID}" \
           --port=8080 \
           --cpu=1 \
           --memory=512Mi \

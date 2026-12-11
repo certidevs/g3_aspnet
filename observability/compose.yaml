@@ -1,0 +1,17 @@
+# Panel de .NET Aspire para ver trazas, métricas y logs en local.
+#   docker compose -f observability/compose.yaml up -d
+#   Panel:  http://localhost:18888
+#   La app envía OTLP a localhost:4317 con el perfil "http-observabilidad" (Properties/launchSettings.json).
+# Sin autenticación: solo para desarrollo en tu equipo; los puertos se publican solo en 127.0.0.1.
+services:
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
+    container_name: g3-aspire-dashboard
+    ports:
+      - "127.0.0.1:18888:18888" # interfaz web
+      - "127.0.0.1:4317:18889"  # receptor OTLP/gRPC
+      - "127.0.0.1:4318:18890"  # receptor OTLP/HTTP
+    environment:
+      DASHBOARD__FRONTEND__AUTHMODE: Unsecured
+      DASHBOARD__OTLP__AUTHMODE: Unsecured
+    restart: unless-stopped

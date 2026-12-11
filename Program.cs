@@ -14,9 +14,13 @@ using G3AspNet.Localization;
 using G3AspNet.Models;
 using G3AspNet.Services;
 using G3AspNet.Services.Invoices;
+using G3AspNet.Services.Observability;
 using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Trazas, métricas y logs con OpenTelemetry (docs/observabilidad.md).
+builder.AddObservability();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("No se ha configurado la conexión DefaultConnection.");
@@ -25,7 +29,7 @@ var isPostgreSql = databaseProvider.Equals("PostgreSQL", StringComparison.Ordina
     || databaseProvider.Equals("Postgres", StringComparison.OrdinalIgnoreCase);
 
 // DbContext es scoped: una petición HTTP usa la misma unidad de trabajo de EF Core.
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<ApplicationDbContext>((services, options) =>
 {
     if (isPostgreSql)
     {
@@ -35,6 +39,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     {
         options.UseSqlite(connectionString);
     }
+
+    // Métricas de negocio (altas, cambios de estado, stock bajo) a partir de lo que se guarda.
+    options.AddInterceptors(services.GetRequiredService<TallerMetricsInterceptor>());
 });
 
 // Persiste las claves que cifran cookies y tokens antiforgery en la base de datos

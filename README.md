@@ -34,7 +34,7 @@ dotnet test G3AspNet.sln -c Release --no-build
 | Usar el taller | [Guía funcional](docs/guia-funcional.md), [permisos por rol](docs/autenticacion-y-roles.md) y [pruebas manuales](docs/guia-pruebas-web.md) |
 | Presentar el proyecto | [Demo en directo](docs/demo.md) y [material de presentación](docs/presentacion-adecco.md) |
 | Desarrollar | [Arquitectura MVC](docs/arquitectura.md), [controladores y vistas](docs/controladores-y-vistas.md), [modelo de datos](docs/diagrama-er.md) y [reparaciones](docs/documentacion-tecnica-reparaciones.md) |
-| Desplegar | [Guía clara de producción](docs/guia-produccion.md), [Docker y Google Cloud](docs/despliegue.md) y [persistencia y migraciones](docs/base-de-datos-y-migraciones.md) |
+| Desplegar | [Guía clara de producción](docs/guia-produccion.md), [Docker y Google Cloud](docs/despliegue.md), [persistencia y migraciones](docs/base-de-datos-y-migraciones.md) y [observabilidad](docs/observabilidad.md) |
 | Contribuir | [Flujo de trabajo](CONTRIBUTING.md), [IDE](docs/IDE-SETUP.md), [dependencias](docs/DEPENDENCIAS.md) y [pruebas y CI](docs/testing-y-ci.md) |
 
 ASP.NET Core MVC sirve las vistas Razor. Identity gestiona las cuentas y EF Core accede a SQLite o PostgreSQL según la configuración. Las cuentas de ejemplo están destinadas a una instalación local aislada.
