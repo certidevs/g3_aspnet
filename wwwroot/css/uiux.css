@@ -1,0 +1,108 @@
+/* ==========================================================================
+   uiux.css · Pulido visual ligero sobre site.css
+   No cambia la identidad (rojo, negro y blanco; Oswald + Roboto): solo añade
+   detalles de marca y aire. Se carga después de site.css en _Layout.
+   ========================================================================== */
+
+/* 1. Filete rojo sobre la cabecera: firma de marca en todas las pantallas */
+.site-header {
+  border-block-start: 3px solid var(--g3-red);
+}
+
+/* 2. Pie con franja de bandera a cuadros (sustituye a la raya gris superior) */
+footer.border-top {
+  border-top: 0 !important;
+}
+
+footer::before {
+  content: "";
+  display: block;
+  block-size: .75rem;
+  background: repeating-conic-gradient(#151515 0 25%, #ffffff 0 50%) 0 0 / .75rem .75rem;
+  border-block-start: 3px solid var(--g3-red);
+}
+
+[data-bs-theme="dark"] footer::before {
+  background-image: repeating-conic-gradient(#0e0e0e 0 25%, #6c757d 0 50%);
+}
+
+/* 3. Tablas: más margen en la primera y la última columna para que matrículas
+      y botones no queden pegados al borde (solo escritorio y tableta) */
+@media (min-width: 768px) {
+  main .table > :not(caption) > * > :first-child {
+    padding-inline-start: .9rem;
+  }
+
+  main .table > :not(caption) > * > :last-child {
+    padding-inline-end: .9rem;
+  }
+
+  /* Grupo de acciones (Ver · Editar · Eliminar): mismo borde y sin saltos de línea */
+  main .table .btn-group {
+    flex-wrap: nowrap;
+    border-radius: var(--bs-btn-border-radius);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06);
+  }
+}
+
+/* Fila bajo el ratón: además del tinte, un filete rojo a la izquierda */
+main .table-hover > tbody > tr:hover > :first-child {
+  box-shadow: inset 3px 0 0 var(--g3-red), inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
+}
+
+/* 4. Inicio de sesión: panel de marca junto al formulario (pantallas grandes) */
+@media (min-width: 992px) {
+  .auth-split {
+    --bs-gutter-x: 0;
+    padding-block-start: 1rem;
+  }
+
+  .auth-split > [class*="col-"] > .card {
+    block-size: 100%;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .auth-split > [class*="col-"] > .card > .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.auth-brand {
+  border-start-start-radius: .75rem;
+  border-end-start-radius: .75rem;
+  overflow: hidden;
+  box-shadow: 0 .5rem 1.25rem rgb(0 0 0 / .12);
+}
+
+.auth-brand-title {
+  font-family: var(--g3-font-title);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.auth-brand-list li {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding-block: .3rem;
+  color: rgba(255, 255, 255, .85);
+}
+
+.auth-brand-list i {
+  color: #ff5a4f;
+}
+
+.auth-brand img {
+  padding-inline: 1.5rem;
+}
+
+@media (forced-colors: active) {
+  footer::before {
+    background: CanvasText;
+  }
+}
