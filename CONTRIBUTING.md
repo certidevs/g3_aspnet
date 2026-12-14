@@ -116,8 +116,8 @@ Si cambias el comportamiento visible, actualiza el documento que corresponda:
 
 | Cambio | Documento |
 |---|---|
-| Mensaje para empresas, guion o diapositivas | [Presentación externa](docs/presentacion-adecco.md), [guion de 45 minutos](docs/guion-presentacion-adecco.md), [guion de 9 diapositivas](docs/guion-9-diapositivas-adecco.md), [esquema de diapositivas](docs/diapositivas-presentacion-adecco.md), [Marp](docs/diapositivas-presentacion-adecco.marp.md) |
-| Permisos o reglas de negocio | [Guía funcional](docs/guia-funcional.md), [guías por rol](docs/guias-por-rol/README.md) y [pruebas manuales](docs/guia-pruebas-web.md) |
+| Mensaje para empresas, guion o diapositivas | [Presentación externa](docs/presentacion-adecco.md), [guion de 45 minutos](docs/guion-presentacion-adecco.md), [esquema de diapositivas](docs/diapositivas-presentacion-adecco.md), [Marp](docs/diapositivas-presentacion-adecco.marp.md) |
+| Permisos o reglas de negocio | [Guía funcional](docs/guia-funcional.md) y [pruebas manuales](docs/guia-pruebas-web.md) |
 | Entidades, campos o enums | [Modelo de datos](docs/diagrama-er.md) |
 | Cuentas o datos de ejemplo | [Demostración](docs/demo.md) |
 | Arquitectura, controladores o vistas | [Arquitectura](docs/arquitectura.md), [Controladores y vistas](docs/controladores-y-vistas.md) |

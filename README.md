@@ -37,8 +37,8 @@ Las pruebas han pasado si el resumen final indica `Con error: 0` (en inglés, `F
 | Quiero… | Por dónde empezar |
 |---|---|
 | Ejecutar por primera vez | [Primeros pasos](docs/primeros-pasos.md), [configuración](docs/configuracion.md) y [problemas frecuentes](docs/problemas-frecuentes.md) |
-| Usar el taller | [Guías por rol](docs/guias-por-rol/README.md), [guía funcional](docs/guia-funcional.md), [permisos por rol](docs/autenticacion-y-roles.md) y [pruebas manuales](docs/guia-pruebas-web.md) |
-| Presentar el proyecto | [Demo en directo](docs/demo.md), [guion de 9 diapositivas](docs/guion-9-diapositivas-adecco.md) y [material de presentación](docs/presentacion-adecco.md) |
+| Usar el taller | [Guía funcional](docs/guia-funcional.md), [permisos por rol](docs/autenticacion-y-roles.md) y [pruebas manuales](docs/guia-pruebas-web.md) |
+| Presentar el proyecto | [Demo en directo](docs/demo.md), [guion de presentación](docs/guion-presentacion-adecco.md) y [material de presentación](docs/presentacion-adecco.md) |
 | Desarrollar | [Arquitectura MVC](docs/arquitectura.md), [controladores y vistas](docs/controladores-y-vistas.md), [modelo de datos](docs/diagrama-er.md), [reparaciones](docs/documentacion-tecnica-reparaciones.md) y [sistema de diseño](DESIGN.md) |
 | Desplegar | [Guía de producción sin tecnicismos](docs/guia-produccion.md), [Docker y Google Cloud](docs/despliegue.md), [persistencia y migraciones](docs/base-de-datos-y-migraciones.md) y [observabilidad](docs/observabilidad.md) |
 | Contribuir | [Flujo de trabajo](CONTRIBUTING.md), [IDE](docs/IDE-SETUP.md), [dependencias](docs/DEPENDENCIAS.md) y [pruebas e integración continua](docs/testing-y-ci.md) |
