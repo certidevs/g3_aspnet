@@ -1,14 +1,14 @@
-# Outline de diapositivas y notas del orador
+# Esquema de diapositivas y notas del orador
 
-Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-presentacion-adecco.marp.md) y el [guion de 45 minutos](guion-presentacion-adecco.md). **Bullets** = lo que ve la sala; **Notas** = lo que dices.
+Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-presentacion-adecco.marp.md) y el [guion de 45 minutos](guion-presentacion-adecco.md). **Puntos** = lo que ve la sala; **Notas** = lo que dices.
 
 ---
 
-## Slide 1 — TALLER .NET
+## Diapositiva 1 — TALLER .NET
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - Gestión de taller mecánico en la web
 - Clientes, reparaciones y almacén
@@ -18,11 +18,11 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 2 — El reto en el taller
+## Diapositiva 2 — El reto en el taller
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Información repartida entre recepción, mecánico y almacén
 - Poca visibilidad para el cliente
@@ -32,11 +32,11 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 3 — Nuestra respuesta
+## Diapositiva 3 — Nuestra respuesta
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Un solo sistema web
 - Roles: administrador, mecánico, cliente
@@ -46,11 +46,11 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 4 — Quién está detrás
+## Diapositiva 4 — Quién está detrás
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Grupo 3 — equipo de desarrollo
 - Formación práctica en producto real
@@ -60,11 +60,11 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 5 — Competencias que trabajamos
+## Diapositiva 5 — Competencias que trabajamos
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - .NET 10 y ASP.NET Core MVC
 - Datos con Entity Framework Core
@@ -74,25 +74,25 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 6 — Arquitectura en una vista
+## Diapositiva 6 — Arquitectura en una vista
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Interfaz web (Bootstrap + Razor)
 - Lógica de negocio en el servidor
-- Base de datos relacional (SQLite en la demo)
+- Base de datos relacional (SQLite en local, PostgreSQL en la nube)
 
 **Notas:** Sin diagrama de carpetas. Tres cajas bastan.
 
 ---
 
-## Slide 7 — Actores del sistema
+## Diapositiva 7 — Actores del sistema
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Admin — usuarios y operación completa
 - Mechanic — taller día a día
@@ -103,11 +103,11 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 8 — Modelo de datos (simplificado)
+## Diapositiva 8 — Modelo de datos (simplificado)
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Usuario → vehículos → reparaciones
 - Reparaciones consumen recambios (stock)
@@ -117,25 +117,25 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 9 — Demo: empezamos
+## Diapositiva 9 — Demo: empezamos
 
 **Tiempo:** 1 min (transición)
 
-**Bullets:**
+**Puntos:**
 
 - Sesión en vivo en localhost
 - Cuentas de desarrollo (no producción)
-- ~20 minutos de recorrido
+- Unos 20 minutos de recorrido
 
 **Notas:** Cambiar al navegador. Tema claro.
 
 ---
 
-## Slide 10 — Demo: el cliente informado
+## Diapositiva 10 — Demo: el cliente informado
 
 **Tiempo:** (en vivo, parte B)
 
-**Bullets:**
+**Puntos:**
 
 - Solo sus vehículos
 - Detalle con coste y piezas
@@ -145,25 +145,25 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 11 — Demo: el mecánico y el almacén
+## Diapositiva 11 — Demo: el mecánico y el almacén
 
 **Tiempo:** (en vivo, parte C)
 
-**Bullets:**
+**Puntos:**
 
 - Reparación nueva
 - Pieza consumida → stock actualizado
 - Aviso si no hay stock
 
-**Notas:** Momento más “técnico-visual” de la sesión.
+**Notas:** Es el momento más visual y técnico de la sesión.
 
 ---
 
-## Slide 12 — Demo: precio histórico
+## Diapositiva 12 — Demo: precio histórico
 
 **Tiempo:** (en vivo, parte D)
 
-**Bullets:**
+**Puntos:**
 
 - El catálogo puede subir de precio
 - Las reparaciones pasadas conservan el importe de entonces
@@ -172,11 +172,11 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 13 — (Pausa / preguntas breves)
+## Diapositiva 13 — (Pausa / preguntas breves)
 
 **Tiempo:** 0–2 min
 
-**Bullets:**
+**Puntos:**
 
 - ¿Alguna duda del recorrido?
 
@@ -184,11 +184,11 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 14 — Integridad de los datos
+## Diapositiva 14 — Integridad de los datos
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - No se borra un vehículo con historial
 - No se borra un recambio ya usado
@@ -198,51 +198,51 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 15 — Cómo se calcula el coste
+## Diapositiva 15 — Cómo se calcula el coste
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - Horas × tarifa + piezas
-- Se calcula al consultar, no “a ojo”
+- Se calcula al consultar, no «a ojo»
 
 **Notas:** Opcional: fórmula en guía funcional.
 
 ---
 
-## Slide 16 — Stock automático
+## Diapositiva 16 — Stock automático
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - Alta, edición y baja de piezas mueven el almacén
 - Cantidades con límites razonables
 
-**Notas:** Refuerza pilar “almacén conectado”.
+**Notas:** Refuerza el pilar «almacén conectado».
 
 ---
 
-## Slide 17 — Calidad y método
+## Diapositiva 17 — Calidad y método
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - Tests automatizados
 - Integración continua en GitHub
 - Pull requests y documentación
 
-**Notas:** Badge CI del README.
+**Notas:** Insignia de CI del README.
 
 ---
 
-## Slide 18 — Madurez hoy
+## Diapositiva 18 — Madurez hoy
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Prototipo funcional avanzado
 - Entorno de formación y demo
@@ -252,57 +252,58 @@ Estructura alineada con [diapositivas-presentacion-adecco.marp.md](diapositivas-
 
 ---
 
-## Slide 19 — Roadmap hacia un piloto
+## Diapositiva 19 — Hoja de ruta hacia un piloto
 
 **Tiempo:** 2 min
 
-**Bullets:**
+**Puntos:**
 
 - Ensayar la restauración de una copia de seguridad
-- Cita y presupuesto del cliente
-- Reposición de stock
-- Piloto con empresa colaboradora
+- Cita previa y presupuesto del cliente
+- Reposición de stock con historial de entradas
+- Licencia y acuerdos con la empresa colaboradora
+- Piloto controlado con un taller real
 
-**Notas:** Seis hitos en dossier; no leer todos si falta tiempo.
+**Notas:** Los mismos cinco hitos del dossier. Si falta tiempo, quédate con los tres primeros.
 
 ---
 
-## Slide 20 — Colaboración con empresas
+## Diapositiva 20 — Colaboración con empresas
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - Usuarios de prueba (recepción, mecánico, cliente)
-- Feedback en semanas, sin ERP obligatorio
+- Comentarios en 4–6 semanas, sin integrar su ERP
 - RGPD y hosting en fase piloto
 
 **Notas:** Puerta abierta a Fundación Adecco como facilitador.
 
 ---
 
-## Slide 21 — Resumen
+## Diapositiva 21 — Resumen
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - Digitalización concreta del taller
-- Equipo con stack actual de mercado
+- Equipo con tecnologías actuales del mercado
 - Listos para siguiente fase con socio
 
 **Notas:** Una frase memorable por persona del equipo (opcional).
 
 ---
 
-## Slide 22 — Gracias / contacto
+## Diapositiva 22 — Gracias / contacto
 
 **Tiempo:** 1 min
 
-**Bullets:**
+**Puntos:**
 
 - Repositorio: certidevs/g3_aspnet
-- Documentación y demo en el wiki
+- Documentación y demo en la wiki
 - Preguntas
 
 **Notas:** QR o URL corta si lo tenéis preparado.

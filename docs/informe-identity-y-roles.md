@@ -1,7 +1,9 @@
 # Informe histórico del 16 de noviembre de 2026: ASP.NET Core Identity y roles
 
-Fecha de revisión: 16 de noviembre de 2026.  
-**Archivo histórico.** Las conclusiones, los permisos y las carencias que se enumeran a continuación corresponden a la revisión de esa fecha. Para trabajar con la aplicación actual, consulta [Autenticación y roles](autenticacion-y-roles.md) y [Pruebas y CI](testing-y-ci.md).
+Fecha de revisión: 16 de noviembre de 2026.
+
+**Archivo histórico.** Las conclusiones, los permisos y las carencias que se enumeran a continuación corresponden a la revisión de esa fecha. Para trabajar con la aplicación actual, consulta [Autenticación y roles](autenticacion-y-roles.md) y [Pruebas e integración continua](testing-y-ci.md).
+
 Documentos relacionados: [Autenticación y roles (resumen)](autenticacion-y-roles.md) · [Guía funcional](guia-funcional.md) · [Arquitectura](arquitectura.md) · [Base de datos](base-de-datos-y-migraciones.md) · [Demostración](demo.md).
 
 Este informe describe cómo está montada la autenticación, cómo se definen y asignan los roles, dónde se aplican y qué huecos deja el código respecto al modelo de negocio del taller. Refleja el comportamiento observado, no una propuesta de diseño productivo.
@@ -14,7 +16,7 @@ No hay políticas de autorización (`AddAuthorization`, handlers, claims propios
 
 1. Atributos `[Authorize]` / `[Authorize(Roles = ...)]` en controladores.
 2. Comprobaciones `User.IsInRole(...)` dentro de consultas (visibilidad de vehículos y reparaciones).
-3. `UserManager` / `RoleManager` en registro, administración de cuentas y seed.
+3. `UserManager` / `RoleManager` en registro, administración de cuentas y carga de datos demo.
 
 La autorización es **fuerte** en administración de usuarios y en la escritura de vehículos. Es **débil o nula** en reparaciones, piezas usadas y recambios: basta con estar autenticado (o, en recambios, ni siquiera eso). En la práctica se asume **un rol por cuenta**, aunque Identity permite varios.
 
@@ -26,8 +28,8 @@ La autorización es **fuerte** en administración de usuarios y en la escritura 
 | Contexto | `Data/ApplicationDbContext.cs` | `IdentityDbContext<ApplicationUser>`: tablas Identity + dominio |
 | Usuario de aplicación | `Models/ApplicationUser.cs` | Extiende `IdentityUser` (nombre visible, avatar, activo, relaciones) |
 | Nombres de rol | `Models/RoleNames.cs` | Constantes `Admin`, `User`, `Customer`, `Mechanic` |
-| Seed | `Data/DbInitializer.cs` | Crea roles, cuentas demo y datos del taller |
-| Login / registro / logout | `Controllers/AccountController.cs` | `UserManager` + `SignInManager` |
+| Datos demo | `Data/DbInitializer.cs` | Crea roles, cuentas demo y datos del taller |
+| Inicio de sesión, registro y cierre de sesión | `Controllers/AccountController.cs` | `UserManager` + `SignInManager` |
 | Perfil | `Controllers/ProfileController.cs` | Datos propios y cambio de contraseña |
 | Administración | `Controllers/UsersController.cs` + `Services/UserService.cs` | CRUD de cuentas y cambio de rol (solo `Admin`) |
 | Id de sesión | `Utilities/ClaimsPrincipalExtensions.cs` | `ClaimTypes.NameIdentifier` |
@@ -35,7 +37,7 @@ La autorización es **fuerte** en administración de usuarios y en la escritura 
 
 Paquete: `Microsoft.AspNetCore.Identity.EntityFrameworkCore` (alineado con EF Core 10). No hay UI de Identity scaffolding (`Identity.UI`); las vistas de cuenta son propias.
 
-## 3. Arranque y pipeline
+## 3. Arranque y canalización
 
 `Program.cs` registra:
 
@@ -44,7 +46,7 @@ Paquete: `Microsoft.AspNetCore.Identity.EntityFrameworkCore` (alineado con EF Co
 - `ConfigureApplicationCookie`.
 - `UserService` como scoped.
 
-Orden del pipeline (relevante para seguridad):
+Orden de la canalización (pipeline), relevante para la seguridad:
 
 ```text
 HTTPS → estáticos → routing → autenticación → autorización → ruta MVC
@@ -56,7 +58,7 @@ Al arrancar se llama a `DbInitializer.InitializeAsync`. Ese inicializador **borr
 
 ## 4. Modelo de usuario
 
-`ApplicationUser` hereda de `IdentityUser`. Identity aporta identificador, login, email, hash de contraseña, stamp de seguridad, bloqueo y las relaciones con roles. La aplicación añade:
+`ApplicationUser` hereda de `IdentityUser`. Identity aporta identificador, nombre de usuario, correo electrónico, hash de contraseña, sello de seguridad, bloqueo y las relaciones con roles. La aplicación añade:
 
 | Campo | Propósito |
 |---|---|
@@ -79,17 +81,18 @@ Opciones en `AddIdentity`:
 
 | Área | Valor |
 |---|---|
-| Email | Único (`RequireUniqueEmail`) |
+| Correo electrónico | Único (`RequireUniqueEmail`) |
 | Contraseña | Mínimo 8 caracteres, un dígito y un carácter no alfanumérico; no exige mayúscula ni minúscula |
 | Bloqueo | Activo para cuentas nuevas; 5 fallos; 10 minutos |
 
-El login usa `PasswordSignInAsync(..., lockoutOnFailure: true)`. Si Identity marca `IsLockedOut`, la vista muestra un mensaje de bloqueo temporal.
+El inicio de sesión usa `PasswordSignInAsync(..., lockoutOnFailure: true)`. Si Identity marca `IsLockedOut`, la vista muestra un mensaje de bloqueo temporal.
 
-No hay confirmación real de email (`EmailConfirmed = true` al crear). No hay 2FA, recuperación pública de contraseña ni proveedores externos.
+No hay confirmación real del correo electrónico (`EmailConfirmed = true` al crear). No hay 2FA, recuperación pública de contraseña ni proveedores externos.
 
 ## 6. Cookie y revalidación de sesión
 
-```35:57:Program.cs
+```csharp
+// Program.cs (fragmento del 16 de noviembre de 2026)
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/account/login";
@@ -110,7 +113,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 Efectos:
 
-- Ruta no autenticada protegida → redirección a login (con `returnUrl` local).
+- Ruta no autenticada protegida → redirección al inicio de sesión (con `returnUrl` local).
 - Autenticado sin el rol exigido → `/account/accessdenied`.
 - Cuenta borrada o `IsActive = false` → el principal se rechaza aunque la cookie siga en el navegador.
 - `SlidingExpiration`: la cookie se renueva con el uso.
@@ -128,7 +131,7 @@ Definidos en `RoleNames` para no repetir literales:
 | `Customer` | `Customer` | Propietario de vehículos; visibilidad restringida |
 | `User` | `User` | Cuenta genérica; es el único rol del registro público |
 
-Se crean con `RoleManager<IdentityRole>.CreateAsync(new IdentityRole(roleName))` si no existen. No hay jerarquía: un `Admin` no “incluye” a `Mechanic` salvo que el código lo trate explícitamente (en vehículos, `StaffRoles` es la concatenación `Admin,Mechanic`; en reparaciones, el filtro de cliente se anula si el usuario también es Admin o Mechanic).
+Se crean con `RoleManager<IdentityRole>.CreateAsync(new IdentityRole(roleName))` si no existen. No hay jerarquía: un `Admin` no «incluye» a `Mechanic` salvo que el código lo trate explícitamente (en vehículos, `StaffRoles` es la concatenación `Admin,Mechanic`; en reparaciones, el filtro de cliente se anula si el usuario también es Admin o Mechanic).
 
 No existen políticas con nombre (`Authorize(Policy = ...)`). Tampoco hay un enum de permisos.
 
@@ -136,7 +139,7 @@ No existen políticas con nombre (`Authorize(Policy = ...)`). Tampoco hay un enu
 
 Con `SeedData:Enabled`, `DbInitializer` crea los cuatro roles y cuentas de ejemplo. Los nombres de usuario están documentados en [Demostración](demo.md). Las contraseñas viven solo en el inicializador y no se reproducen aquí.
 
-Cuentas seed:
+Cuentas de ejemplo:
 
 - 1 administrador (`admin`)
 - 1 usuario genérico (`user`)
@@ -152,12 +155,12 @@ Esas cuentas alimentan vehículos y reparaciones (el dueño es un `Customer`; el
 `AccountController.Login` (GET/POST, `[AllowAnonymous]`):
 
 1. Valida el `LoginViewModel` (usuario y contraseña).
-2. Resuelve la cuenta por nombre o por email.
-3. Si no existe o `IsActive` es falso, devuelve el mismo error genérico (no distingue “usuario desconocido” de “inactivo”).
+2. Resuelve la cuenta por nombre o por correo electrónico.
+3. Si no existe o `IsActive` es falso, devuelve el mismo error genérico (no distingue «usuario desconocido» de «inactivo»).
 4. `SignInManager.PasswordSignInAsync` con `RememberMe` y bloqueo.
 5. Éxito → redirección local; bloqueo → mensaje específico; resto → error genérico.
 
-El login **no** pide rol. El rol viaja en las claims de la cookie que Identity emite al firmar.
+El inicio de sesión **no** pide rol. El rol viaja en las claims de la cookie que Identity emite al firmar.
 
 ### 9.2 Registro público
 
@@ -171,15 +174,15 @@ GET carga `RegisterViewModel` y `CargarRoles`. POST:
 
 `RolesPermitidos` es solo `RoleNames.User`. Hay una línea comentada `RoleNames.Mecanico` (nombre incorrecto; la constante real es `Mechanic`). `Admin` no está en esa lista, de modo que un POST manipulado con `Rol=Admin` se rechaza en servidor.
 
-La vista `Views/Account/Register.cshtml` muestra un `<select>` de rol. Con la lista actual, la única opción útil es `User`. La guía funcional dice que el registro “no permite elegir otro”; el código sí muestra el desplegable, pero el servidor solo acepta `User`.
+La vista `Views/Account/Register.cshtml` muestra un `<select>` de rol. Con la lista actual, la única opción útil es `User`. La guía funcional dice que el registro «no permite elegir otro»; el código sí muestra el desplegable, pero el servidor solo acepta `User`.
 
 ### 9.3 Cierre de sesión
 
-POST autenticado `Logout` → `SignOutAsync` → login con `loggedOut=true`.
+POST autenticado `Logout` → `SignOutAsync` → inicio de sesión con `loggedOut=true`.
 
 ### 9.4 Perfil
 
-`ProfileController` exige autenticación. Usa `User.GetRequiredUserId()` (claim `NameIdentifier`). El usuario edita nombre visible, email y avatar, y puede cambiar la contraseña con `ChangePasswordAsync` (exige la actual). No puede cambiarse el rol ni `IsActive`.
+`ProfileController` exige autenticación. Usa `User.GetRequiredUserId()` (claim `NameIdentifier`). El usuario edita nombre visible, correo electrónico y avatar, y puede cambiar la contraseña con `ChangePasswordAsync` (exige la actual). No puede cambiarse el rol ni `IsActive`.
 
 ### 9.5 Administración de usuarios
 
@@ -191,7 +194,7 @@ Reglas de `UserService`:
 - Editar: no puedes quitarte el rol `Admin` ni desactivar tu propia cuenta; reset de contraseña con token de Identity si el admin rellena `NewPassword`; sincronización a un único rol.
 - Borrar: no puedes borrar tu propia cuenta; no se borra al último `Admin`; si Identity borra bien, se elimina el fichero de avatar.
 
-Las vistas `Views/Users/Create.cshtml` y `Edit.cshtml` solo listan opciones `User` y `Admin`. `Customer` y `Mechanic` no aparecen en el formulario, aunque existen en Identity y el servicio aceptaría cualquier rol que `RoleExistsAsync` confirme. Resultado: un admin **no puede**, desde la UI actual, promocionar un `User` a `Customer` o `Mechanic` sin manipular el POST o usar el seed.
+Las vistas `Views/Users/Create.cshtml` y `Edit.cshtml` solo listan opciones `User` y `Admin`. `Customer` y `Mechanic` no aparecen en el formulario, aunque existen en Identity y el servicio aceptaría cualquier rol que `RoleExistsAsync` confirme. Resultado: un admin **no puede**, desde la UI actual, promocionar un `User` a `Customer` o `Mechanic` sin manipular el POST o usar los datos demo.
 
 ## 10. Autorización por área
 
@@ -200,8 +203,8 @@ Las vistas `Views/Users/Create.cshtml` y `Edit.cshtml` solo listan opciones `Use
 | Área | Autenticación | Roles en atributo | Filtro de datos |
 |---|---|---|---|
 | Inicio (`Home`) | No | — | — |
-| Login / registro / access denied | Anónimo | — | — |
-| Logout / perfil | Sí | Cualquiera autenticado | Solo la cuenta de la cookie |
+| Inicio de sesión, registro y acceso denegado | Anónimo | — | — |
+| Cierre de sesión y perfil | Sí | Cualquiera autenticado | Solo la cuenta de la cookie |
 | Usuarios | Sí | Solo `Admin` | Todas las cuentas |
 | Vehículos: lectura | Sí | Cualquiera autenticado | `Customer` → solo `OwnerId` propio |
 | Vehículos: Create/Edit/Save/Delete | Sí | `Admin` o `Mechanic` | Sin filtro extra de propietario |
@@ -216,7 +219,7 @@ Las vistas `Views/Users/Create.cshtml` y `Edit.cshtml` solo listan opciones `Use
 private const string StaffRoles = RoleNames.Admin + "," + RoleNames.Mechanic;
 ```
 
-Identity interpreta esa cadena como “cualquiera de esos roles”.
+Identity interpreta esa cadena como «cualquiera de esos roles».
 
 ### 10.2 Visibilidad de vehículos
 
@@ -243,11 +246,11 @@ El desplegable de propietario en el alta/edición de vehículo se llena con `Get
 
 `RepairPartsController` solo exige `[Authorize]`. `SparePartsController` es el ejemplo pedagógico del curso y **no** declara autorización: el catálogo y su CRUD son públicos.
 
-Esto coincide con las notas de la [matriz funcional](guia-funcional.md#permisos-por-perfil). El comportamiento de “cliente solo consulta” está a medias: se cumple en listados de vehículos y en Index/Details de reparaciones, no en el resto del taller.
+Esto coincide con las notas de la [matriz funcional](guia-funcional.md#permisos-por-perfil). El comportamiento de «cliente solo consulta» está a medias: se cumple en listados de vehículos y en Index/Details de reparaciones, no en el resto del taller.
 
 ### 10.4 Interfaz
 
-`_Layout.cshtml` inyecta `UserManager<ApplicationUser>` para pintar avatar y nombre. El menú de administración aparece solo con `User.IsInRole(RoleNames.Admin)`. El menú Taller (vehículos, reparaciones, piezas usadas, recambios) es visible para todos, autenticados o no; las rutas protegidas redirigen a login al pulsar.
+`_Layout.cshtml` inyecta `UserManager<ApplicationUser>` para pintar avatar y nombre. El menú de administración aparece solo con `User.IsInRole(RoleNames.Admin)`. El menú Taller (vehículos, reparaciones, piezas usadas, recambios) es visible para todos, autenticados o no; las rutas protegidas redirigen al inicio de sesión al pulsar.
 
 ## 11. Persistencia Identity
 
@@ -266,11 +269,11 @@ SQLite local; cada arranque recrea el fichero. No hay migración que preserve us
 
 ```mermaid
 flowchart TD
-    Req["Solicitud HTTP"] --> Authn{"Cookie G3AspNet.Auth?"}
+    Req["Solicitud HTTP"] --> Authn{"¿Cookie G3AspNet.Auth?"}
     Authn -->|No| Anon{"¿Acción anónima?"}
     Anon -->|Sí| Run["Ejecutar"]
     Anon -->|No| Login["/account/login"]
-    Authn -->|Sí| Active{"Usuario existe y IsActive?"}
+    Authn -->|Sí| Active{"¿Usuario existe y IsActive?"}
     Active -->|No| Reject["Rechazo del principal"]
     Active -->|Sí| RoleAttr{"¿[Authorize Roles]?"}
     RoleAttr -->|Rol no coincide| Denied["/account/accessdenied"]
@@ -281,7 +284,7 @@ flowchart TD
 
 ## 13. Pruebas
 
-No hay tests de integración de Identity, ni de `[Authorize]`, ni de `UserService`. El único test cercano es `LoginViewModelTests`: valida anotaciones del view model de login y comprueba que no exige rol. El registro, el seed de roles y las reglas del último administrador no están cubiertos.
+No hay pruebas de integración de Identity, ni de `[Authorize]`, ni de `UserService`. La única prueba cercana es `LoginViewModelTests`: valida anotaciones del view model de inicio de sesión y comprueba que no exige rol. El registro, la creación de roles y las reglas del último administrador no están cubiertos.
 
 ## 14. Inconsistencias y riesgos (ámbito académico)
 
@@ -289,7 +292,7 @@ No hay tests de integración de Identity, ni de `[Authorize]`, ni de `UserServic
 2. **Admin UI incompleta.** Crear/editar usuario no ofrece `Customer` ni `Mechanic`, roles que el dominio necesita para dueños y mecánicos asignados.
 3. **Un rol en UI, N en Identity.** Identity admite varios roles; la app los aplana al primero. Un usuario con `Customer` y `Admin` vería todos los vehículos filtrados como cliente y, a la vez, el panel de administración.
 4. **Reparaciones y piezas.** Autenticación sin rol ni filtro de propietario en escritura: cualquier `User` o `Customer` puede mutar órdenes y stock.
-5. **Recambios públicos.** CRUD sin login.
+5. **Recambios públicos.** CRUD sin iniciar sesión.
 6. **Base recreada.** No hay continuidad de cuentas; `EnsureDeleted` hace inviable un despliegue serio con este inicializador.
 7. **Cuentas demo.** Contraseñas fijas en código; `SeedData:Enabled` no se apaga solo fuera de Development.
 8. **Sin políticas.** Cada controlador duplica reglas; no hay un único mapa de permisos ejecutable.
@@ -337,4 +340,4 @@ appsettings.json                          # SeedData:Enabled
 
 ---
 
-Este informe describe el código a 16 de noviembre de 2026. Si cambian atributos `[Authorize]`, el registro público o el seed, hay que actualizar también la [guía funcional](guia-funcional.md) y el resumen [autenticacion-y-roles.md](autenticacion-y-roles.md).
+Este informe describe el código a 16 de noviembre de 2026. Si cambian atributos `[Authorize]`, el registro público o los datos demo, hay que actualizar también la [guía funcional](guia-funcional.md) y el resumen [autenticacion-y-roles.md](autenticacion-y-roles.md).

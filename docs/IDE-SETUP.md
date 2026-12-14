@@ -1,4 +1,4 @@
-# Preparar el entorno de C# para G3 ASP.NET
+# Preparar el entorno de C# para TALLER .NET
 
 Esta guía instala **Visual Studio Code**, la extensión **C# Dev Kit**, el **SDK de .NET 10** y Git en Windows, macOS o Linux. El SDK incluye el entorno necesario para desarrollar y ejecutar aplicaciones ASP.NET Core; no hace falta instalar SQLite ni Entity Framework por separado.
 

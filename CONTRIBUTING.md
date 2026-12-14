@@ -11,7 +11,6 @@ En los [issues del proyecto](https://github.com/certidevs/g3_aspnet/issues), ind
 Una tarea, una rama. Los cambios llegan a `main` mediante pull request.
 El flujo está dibujado en [`flujo-ramas-pull-request.excalidraw`](flujo-ramas-pull-request.excalidraw).
 
-
 ```mermaid
 flowchart LR
     A["0. main al día<br/>git switch main<br/>git pull"] --> B["1. Crear rama<br/>git switch -c mi-rama"]
@@ -77,9 +76,9 @@ git merge main
 El historial usa prefijos al estilo Conventional Commits, como `feat:` y `docs:`.
 Escribe un mensaje breve que explique qué cambia.
 
-## Integración continua
+## Integración continua (CI)
 
-Cada pull request hacia `main` ejecuta el workflow [`build-and-test.yml`](.github/workflows/build-and-test.yml).
+Cada pull request hacia `main` ejecuta el flujo de trabajo (workflow) [`build-and-test.yml`](.github/workflows/build-and-test.yml).
 Restaura, compila en Release y lanza las pruebas. Comprueba que pasa antes de pedir revisión.
 
 Para reproducirlo en local:
@@ -107,12 +106,7 @@ dotnet test G3AspNet.sln --configuration Release --no-build
 
 ## Cambios en el modelo de datos
 
-Sigue el [procedimiento de migraciones PostgreSQL](docs/base-de-datos-y-migraciones.md#cambiar-el-modelo).
-
-1. Modifica la entidad en [`Models/`](Models).
-2. Configura la relación y su `OnDelete` en [`ApplicationDbContext`](Data/ApplicationDbContext.cs).
-3. Añade filas de ejemplo en [`DbInitializer`](Data/DbInitializer.cs).
-4. Actualiza el [modelo de datos](docs/diagrama-er.md).
+Sigue el [procedimiento para cambiar el modelo](docs/base-de-datos-y-migraciones.md#cambiar-el-modelo): entidad, relación y `OnDelete`, datos de ejemplo, pruebas, diagrama ER y migración PostgreSQL.
 
 La configuración local recrea SQLite al arrancar. Si el cambio afecta a datos existentes, explica en la PR el impacto y cómo lo has probado.
 
@@ -122,22 +116,24 @@ Si cambias el comportamiento visible, actualiza el documento que corresponda:
 
 | Cambio | Documento |
 |---|---|
-| Mensaje para empresas, guion o diapositivas | [Presentación externa](docs/presentacion-adecco.md), [guion](docs/guion-presentacion-adecco.md), [outline](docs/diapositivas-presentacion-adecco.md), [Marp](docs/diapositivas-presentacion-adecco.marp.md) |
-| Permisos o reglas de negocio | [Guía funcional](docs/guia-funcional.md) |
+| Mensaje para empresas, guion o diapositivas | [Presentación externa](docs/presentacion-adecco.md), [guion de 45 minutos](docs/guion-presentacion-adecco.md), [guion de 9 diapositivas](docs/guion-9-diapositivas-adecco.md), [esquema de diapositivas](docs/diapositivas-presentacion-adecco.md), [Marp](docs/diapositivas-presentacion-adecco.marp.md) |
+| Permisos o reglas de negocio | [Guía funcional](docs/guia-funcional.md), [guías por rol](docs/guias-por-rol/README.md) y [pruebas manuales](docs/guia-pruebas-web.md) |
 | Entidades, campos o enums | [Modelo de datos](docs/diagrama-er.md) |
 | Cuentas o datos de ejemplo | [Demostración](docs/demo.md) |
 | Arquitectura, controladores o vistas | [Arquitectura](docs/arquitectura.md), [Controladores y vistas](docs/controladores-y-vistas.md) |
-| Configuración, base de datos o despliegue | [Configuración](docs/configuracion.md), [Base de datos y migraciones](docs/base-de-datos-y-migraciones.md), [Despliegue](docs/despliegue.md) |
-| Ejecución, pruebas o integración continua | [Primeros pasos](docs/primeros-pasos.md), [Testing y CI](docs/testing-y-ci.md) |
+| Configuración, base de datos o despliegue | [Configuración](docs/configuracion.md), [Base de datos y migraciones](docs/base-de-datos-y-migraciones.md), [Despliegue](docs/despliegue.md), [Guía de producción](docs/guia-produccion.md) |
+| Logs, trazas o métricas | [Observabilidad](docs/observabilidad.md) |
+| Estilos, colores o componentes visuales | [Sistema de diseño](DESIGN.md) |
+| Ejecución, pruebas o integración continua | [Primeros pasos](docs/primeros-pasos.md), [Pruebas e integración continua](docs/testing-y-ci.md) |
 | Paquetes | [Dependencias](docs/DEPENDENCIAS.md) |
 | Módulo de reparaciones | [Documentación técnica](docs/documentacion-tecnica-reparaciones.md) |
 | Configuración, ejecución o estructura | [README](README.md) |
 
 ## Wiki
 
-El [wiki del proyecto](https://github.com/certidevs/g3_aspnet/wiki) se genera a partir de estos documentos.
-El workflow [`sync-wiki.yml`](.github/workflows/sync-wiki.yml) lo actualiza en cada cambio de `README.md`, `CONTRIBUTING.md` o `docs/` que llegue a `main`.
+La [wiki del proyecto](https://github.com/certidevs/g3_aspnet/wiki) se genera a partir de estos documentos.
+El workflow [`sync-wiki.yml`](.github/workflows/sync-wiki.yml) la actualiza en cada cambio de `README.md`, `CONTRIBUTING.md` o `docs/` que llegue a `main`.
 
-- No edites el wiki a mano: los cambios se sobrescriben. Edita el archivo del repositorio.
+- No edites la wiki a mano: los cambios se sobrescriben. Edita el archivo del repositorio.
 - Para publicar un documento nuevo, añádelo al diccionario `PAGES` de [`scripts/build-wiki.py`](scripts/build-wiki.py).
-- Un documento eliminado del repositorio no se borra del wiki. Bórralo allí a mano.
+- Un documento eliminado del repositorio no se borra de la wiki. Bórralo allí a mano.

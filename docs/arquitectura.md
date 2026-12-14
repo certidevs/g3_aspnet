@@ -8,11 +8,11 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Base de datos](
 
 | Carpeta | Responsabilidad |
 |---|---|
-| `Authorization/` | Nombres de políticas, operaciones del taller y handlers por recurso. |
+| `Authorization/` | Nombres de políticas, operaciones del taller y manejadores de autorización por recurso (handlers). |
 | `Controllers/` | Acciones MVC y respuestas HTTP. |
 | `Models/` | Entidades de Identity y del dominio, enums y nombres de roles. |
 | `ViewModels/` | Datos de formularios y páginas, agrupados por funcionalidad. |
-| `Services/` | Operaciones de usuario, almacenamiento de imágenes (avatares y vehículos), facturas, consultas del inicio, hora y horario del taller. |
+| `Services/` | Operaciones de usuario, almacenamiento de imágenes (avatares y vehículos), facturas, consultas del inicio, hora y horario del taller, y [observabilidad](observabilidad.md). |
 | `Filters/` | Conversión de los conflictos al guardar en avisos. |
 | `Localization/` | Mensajes en español de Identity y de la validación de formularios. |
 | `Data/` | `ApplicationDbContext` e inicialización de la base y datos demo. |
@@ -21,13 +21,13 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Base de datos](
 | `wwwroot/` | CSS, JavaScript, imágenes, librerías locales y subidas (`uploads/avatars`, `uploads/vehicles`). |
 | `tests/G3AspNet.Tests/` | Pruebas unitarias y de integración. |
 
-## Solicitud HTTP y pipeline
+## Solicitud HTTP y canalización
 
 ```mermaid
 flowchart LR
     Browser["Navegador"] --> Status["Páginas de estado 4xx/5xx"]
     Status --> Redirect["Redirección HTTPS"]
-    Redirect --> Static{"Archivo estático?"}
+    Redirect --> Static{"¿Archivo estático?"}
     Static -->|Sí| Assets["wwwroot"]
     Static -->|No| Routing["Routing"]
     Routing --> Authentication["Autenticación"]
@@ -42,9 +42,9 @@ flowchart LR
     Assets --> Response
 ```
 
-- Fuera de `Development`, el pipeline añade el manejador de excepciones (`/Home/Error`) y HSTS.
+- Fuera de `Development`, la canalización (pipeline) añade el manejador de excepciones (`/Home/Error`) y HSTS (HTTP Strict Transport Security), que obliga al navegador a usar HTTPS.
 - `UseStatusCodePagesWithReExecute` completa las respuestas 4xx y 5xx sin contenido con `/Home/ErrorStatus/{código}`.
-- Los formularios POST se protegen mediante un filtro global de antiforgery.
+- Un filtro global antifalsificación (antiforgery) protege los formularios POST.
 - La política por defecto (`FallbackPolicy`) exige sesión iniciada. Las páginas públicas se marcan con `[AllowAnonymous]`.
 
 Los controladores se enrutan con el patrón convencional:

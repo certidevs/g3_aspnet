@@ -50,7 +50,7 @@ Gestión de taller mecánico en la web
 
 - Interfaz web (Bootstrap + Razor)
 - Lógica de negocio en el servidor
-- Base de datos relacional (SQLite en la demo)
+- Base de datos relacional (SQLite en local, PostgreSQL en la nube)
 
 ---
 
@@ -77,7 +77,7 @@ Usuario → vehículos → reparaciones → piezas → recambios
 
 - Aplicación en entorno de desarrollo
 - Cuentas de ejemplo — ver `docs/demo.md`
-- Recorrido ~20 minutos
+- Recorrido de unos 20 minutos
 
 ---
 
@@ -136,7 +136,7 @@ Se calcula al consultar cada reparación
 
 - Tests automatizados (xUnit)
 - Integración continua en GitHub Actions
-- Pull requests y documentación en el wiki
+- Pull requests y documentación en la wiki
 
 ---
 
@@ -148,20 +148,20 @@ Se calcula al consultar cada reparación
 
 ---
 
-## Roadmap hacia un piloto
+## Hoja de ruta hacia un piloto
 
 1. Ensayar la restauración de una copia de seguridad
-2. Despliegue seguro con HTTPS
-3. Cita previa y presupuesto
-4. Reposición de stock
-5. Licencia y piloto con empresa colaboradora
+2. Cita previa y presupuesto del cliente
+3. Reposición de stock con historial de entradas
+4. Licencia y acuerdos con la empresa colaboradora
+5. Piloto controlado con un taller real
 
 ---
 
 ## Colaboración con empresas
 
 - Usuarios de prueba: recepción, mecánico, cliente
-- Feedback en 4–6 semanas
+- Comentarios en 4–6 semanas
 - Privacidad y hosting definidos en fase piloto
 
 ---
@@ -169,7 +169,7 @@ Se calcula al consultar cada reparación
 ## Resumen
 
 - Digitalización concreta del taller
-- Equipo con stack actual de mercado
+- Equipo con tecnologías actuales del mercado
 - Siguiente paso: piloto controlado
 
 ---

@@ -1,6 +1,6 @@
 # Problemas frecuentes
 
-Errores habituales al ejecutar o usar la aplicación, con su causa y su solución.
+Errores habituales al ejecutar o usar la aplicación: su causa, su solución y cómo comprobar que se ha resuelto.
 
 Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Configuración](configuracion.md) · [Autenticación y roles](autenticacion-y-roles.md).
 
@@ -8,14 +8,17 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Configuración]
 
 ### El puerto 5107 está ocupado
 
-Otra aplicación usa el puerto. Cierra el proceso o cambia `applicationUrl` en [`Properties/launchSettings.json`](../Properties/launchSettings.json).
+Otra aplicación usa el puerto. Para saber cuál, ejecuta `ss -ltnp | grep 5107` en Linux o `netstat -ano | findstr 5107` en Windows.
+Cierra ese proceso o cambia `applicationUrl` en [`Properties/launchSettings.json`](../Properties/launchSettings.json).
+Al arrancar de nuevo, la consola muestra `Now listening on:` con la dirección elegida.
 En Docker el puerto es el `8080`.
 
 ### `dotnet` no encuentra el SDK
 
 [`global.json`](../global.json) exige el SDK `10.0.100` o una versión posterior de la misma línea.
 No admite versiones preliminares.
-Comprueba tu versión con `dotnet --list-sdks` e instala el SDK 10 si falta. La [guía de IDE](IDE-SETUP.md) explica cómo.
+Comprueba tus versiones con `dotnet --list-sdks` e instala el SDK 10 si falta. La [guía de IDE](IDE-SETUP.md) explica cómo.
+Dentro de la carpeta del repositorio, `dotnet --version` debe mostrar una versión `10.0`.
 
 ### Con el perfil `https` el navegador avisa del certificado
 
@@ -25,7 +28,7 @@ Falta confiar en el certificado de desarrollo:
 dotnet dev-certs https --trust
 ```
 
-El perfil `http` no lo necesita.
+Recarga la página: el aviso desaparece. El perfil `http` no lo necesita.
 
 ### En Docker no puedo mantener la sesión
 
@@ -33,7 +36,7 @@ La imagen se ejecuta en `Production`, donde la cookie de sesión exige HTTPS. Us
 
 ### No hay ningún administrador
 
-Fuera de `Development` no se cargan las cuentas demo. Define `AdminAccount__UserName`, `AdminAccount__Email` y `AdminAccount__Password` y reinicia; consulta [Administrador inicial](base-de-datos-y-migraciones.md#administrador-inicial).
+Fuera de `Development` las cuentas demo solo se cargan si `SeedData:Enabled` está activado, como en el despliegue de Cloud Run. Si no, define `AdminAccount__UserName`, `AdminAccount__Email` y `AdminAccount__Password` y reinicia; consulta [Administrador inicial](base-de-datos-y-migraciones.md#administrador-inicial). Después, inicia sesión con esa cuenta para comprobarlo.
 
 ### La aplicación no arranca y menciona el administrador inicial
 
@@ -51,13 +54,13 @@ Comprueba el proveedor efectivo y conserva una copia antes de intervenir. SQLite
 
 ### No puedo iniciar sesión
 
-- Comprueba el usuario (o email) y la contraseña. Las cuentas de ejemplo están en [Demostración](demo.md).
+- Comprueba el usuario (o el correo electrónico) y la contraseña. Las cuentas de ejemplo están en [Demostración](demo.md).
 - Tras 5 intentos fallidos, la cuenta se bloquea 15 minutos. En `Development`, reiniciar la aplicación también la desbloquea, porque la base se recrea.
 - Una cuenta desactivada por un administrador pierde la sesión.
 
 ### Aparece «Demasiadas peticiones» (429)
 
-Login, verificación 2FA y registro admiten 10 envíos por minuto e IP. Espera un minuto.
+El inicio de sesión, la verificación en dos pasos y el registro admiten 10 envíos por minuto e IP. Espera un minuto y vuelve a intentarlo.
 
 ### He perdido el acceso a la app autenticadora
 
@@ -118,7 +121,7 @@ Dos peticiones han cambiado a la vez el mismo stock o la misma reparación. No s
 
 ### Las fechas salen con una o dos horas de menos en Docker
 
-El contenedor usa UTC. Arráncalo con `-e TZ=Europe/Madrid`.
+El contenedor usa UTC. Arráncalo con `-e TZ=Europe/Madrid` y comprueba que la fecha de apertura de una reparación nueva coincide con tu hora.
 
 ### «No hay stock suficiente»
 

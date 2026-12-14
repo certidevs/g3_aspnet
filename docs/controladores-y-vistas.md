@@ -15,7 +15,8 @@ Documentos relacionados: [Arquitectura](arquitectura.md) · [Autenticación y ro
 | `VehicleController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `ConfirmDelete`, `Delete` | Gestión de vehículos. |
 | `RepairsController` | `Index`, `Details`, `Create`, `Edit`, `Delete`, `Start`, `WaitForParts`, `Complete`, `Deliver`, `AddPart`, `RemovePart`, `Invoice` | Reparaciones, cambios de estado y piezas. Los cambios de estado admiten un `returnUrl` local para volver al inicio. `Index` admite los filtros `open=true` (abiertas) y `status` (por estado), siempre dentro de lo que puede ver la cuenta. `Deliver` registra `DeliveredAt`. |
 | `RepairPartsController` | `Index`, `Details`, `Create`, `Edit`, `Delete` | Líneas de piezas usadas. |
-| `SparePartsController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `Delete`, `Restock` | Catálogo de recambios. `Index` admite `lowStock=true` y `Restock` suma unidades al stock. |
+| `SparePartsController` | `Index`, `Details`, `Create`, `Edit`, `Save`, `Delete`, `Restock` | Catálogo de recambios, solo para `Admin` y `Mechanic`. `Index` admite `lowStock=true` y `Restock` suma unidades al stock. |
+| `LegalController` | `AvisoLegal`, `Privacidad`, `Cookies` | Páginas legales públicas, enlazadas desde el pie. |
 
 Las políticas y la autorización por recurso se detallan en [Autenticación y roles](autenticacion-y-roles.md). El módulo de reparaciones tiene su propia [documentación técnica](documentacion-tecnica-reparaciones.md).
 
@@ -42,7 +43,7 @@ Los recursos se sirven desde `wwwroot/`:
 
 - AdminLTE 4.10.4 (incluye el CSS de Bootstrap), el JavaScript de Bootstrap 5.3.8, Chart.js 4.6.2, jQuery 3.7.1, jQuery Validation 1.21.0 y Unobtrusive Validation 4.0.0, en `wwwroot/lib/`.
 - Font Awesome 6.7.2, en `wwwroot/lib/font-awesome/`.
-- Estilos propios en `wwwroot/css/site.css` y JavaScript en `wwwroot/js/site.js`; `dashboard.js` dibuja el gráfico del inicio de administración.
+- Estilos propios en `wwwroot/css/site.css` y `wwwroot/css/uiux.css` (retoques de marca, ver [Pulido visual](uiux.md)), y JavaScript en `wwwroot/js/site.js`; `dashboard.js` dibuja el gráfico del inicio de administración.
 - Imágenes de la aplicación e ilustraciones de error en `wwwroot/images/`; las imágenes subidas se guardan bajo `wwwroot/uploads/avatars/` y `wwwroot/uploads/vehicles/`.
 - Las tipografías Oswald y Roboto se cargan desde Google Fonts.
 

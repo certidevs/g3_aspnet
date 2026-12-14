@@ -1,10 +1,11 @@
-# GRUPO 3 - TALLER .NET
+# Planificación del Grupo 3 · TALLER .NET
 
 > Registro histórico de planificación. Para conocer el comportamiento actual, consulta la [guía funcional](guia-funcional.md).
 
-> Estado revisado el 26/11/2026 sobre la rama `main` (commit `b61dc49`). El proyecto de pruebas queda fuera de este planning.
-> Actualizado el 26/11/2026: E6 y E8 corregidos.
-> Actualizado el 27/11/2026: E1, E2, E3, E4, E5, E7, E9, E10, E11, E12, E13, E15 y E16 corregidos; la base se conserva fuera de desarrollo; QR de 2FA y registro sin desplegable de rol, hechos.
+> Estado revisado el 26 de noviembre de 2026 sobre la rama `main` (commit `b61dc49`). El proyecto de pruebas queda fuera de esta planificación.
+> Actualizado el 26 de noviembre de 2026: E6 y E8 corregidos.
+> Actualizado el 27 de noviembre de 2026: E1, E2, E3, E4, E5, E7, E9, E10, E11, E12, E13, E15 y E16 corregidos; la base se conserva fuera de desarrollo; QR de 2FA y registro sin desplegable de rol, hechos.
+> Actualizado el 11 de diciembre de 2026: E14 corregido.
 > Las funcionalidades del apartado 4 y el reparto del apartado 6 son una **propuesta** pendiente de acordar en el equipo.
 
 ## 1. Resumen
@@ -13,18 +14,18 @@
 
 Aplicación web para gestionar un taller mecánico: clientes y sus vehículos, reparaciones desde que se abren hasta que se entregan, almacén de recambios y un área privada donde cada cliente consulta lo suyo.
 
-Stack: .NET 10, ASP.NET Core MVC con Razor, Entity Framework Core con SQLite, ASP.NET Core Identity y Bootstrap.
+Tecnologías: .NET 10, ASP.NET Core MVC con Razor, Entity Framework Core con SQLite, ASP.NET Core Identity y Bootstrap.
 
 ### Roles de usuario y qué puede hacer cada uno
 
-Sin iniciar sesión solo se accede a la portada, el login y el registro.
+Sin iniciar sesión solo se accede a la portada, el inicio de sesión y el registro.
 
 | Rol | Qué puede hacer hoy |
 |---|---|
 | `Admin` | Gestiona cuentas y roles. Gestiona vehículos, recambios y todas las reparaciones. Es el único que asigna mecánico y tarifa, entrega vehículos, elimina reparaciones y cambia el precio de una pieza usada. Para modificar o eliminar una reparación cerrada (completada o entregada) o sus piezas debe confirmarlo. |
 | `Mechanic` | Gestiona vehículos y recambios. Ve y trabaja solo sus reparaciones asignadas: crea, edita, cambia de estado y añade o quita piezas mientras no estén cerradas. |
-| `Customer` | Consulta sus vehículos, sus reparaciones, las piezas usadas en ellas y el catálogo de recambios. No modifica nada del taller. |
-| `User` | Rol que recibe quien se registra. Gestiona su perfil y puede consultar el catálogo. No tiene vehículos hasta que un `Admin` le cambia el rol a `Customer`. |
+| `Customer` | Consulta sus vehículos, sus reparaciones y las piezas usadas en ellas, y descarga sus facturas. No modifica nada del taller ni ve el catálogo de recambios. |
+| `User` | Rol que recibe quien se registra. Gestiona su perfil y ve cómo contactar con el taller. No tiene vehículos hasta que un `Admin` le cambia el rol a `Customer`. |
 
 Todos los roles pueden editar su perfil y avatar, cambiar la contraseña, activar 2FA y cambiar el tema.
 
@@ -32,7 +33,7 @@ Todos los roles pueden editar su perfil y avatar, cambiar la contraseña, activa
 
 - Iván López ([irilopa](https://github.com/irilopa))
 - Rafa Gamero ([Rafa-Gamero](https://github.com/Rafa-Gamero))
-- Ricardo ([ricardohsm1996](https://github.com/ricardohsm1996))
+- Ricardo Horcajo ([ricardohsm1996](https://github.com/ricardohsm1996))
 - Rubén García ([rubogar](https://github.com/rubogar))
 
 ## 2. Qué tenemos hecho
@@ -41,8 +42,8 @@ La aplicación compila sin errores ni avisos y arranca con datos de ejemplo.
 
 **Cuentas y seguridad**
 
-- Registro, login con usuario o email, logout y página de acceso denegado.
-- Bloqueo tras 5 intentos fallidos y límite de peticiones en login y registro.
+- Registro, inicio de sesión con usuario o correo electrónico, cierre de sesión y página de acceso denegado.
+- Bloqueo tras 5 intentos fallidos y límite de peticiones en el inicio de sesión y el registro.
 - Verificación en dos pasos (TOTP).
 - Perfil con avatar (validado por extensión, tamaño y contenido) y cambio de contraseña.
 - Administración de usuarios: búsqueda, alta, edición, rol, activar/desactivar y baja. Protege la cuenta propia y al último administrador.
@@ -52,7 +53,7 @@ La aplicación compila sin errores ni avisos y arranca con datos de ejemplo.
 
 - CRUD de vehículos con propietario, matrícula única e historial de reparaciones.
 - CRUD de reparaciones con tipo, descripción, kilometraje, horas y tarifa.
-- Flujo de estados: Pendiente → En progreso ⇄ Esperando repuestos; En progreso → Completada → Entregada. Para completar hay que haber apuntado horas.
+- Flujo de estados: Pendiente → En progreso ⇄ Esperando recambios; En progreso → Completada → Entregada. Para completar hay que haber apuntado horas.
 - CRUD de recambios con referencia única, stock y stock mínimo, y aviso visual de stock bajo.
 - Piezas por reparación, desde el detalle o desde «Piezas usadas», con ajuste automático de stock y precio histórico.
 - Coste total calculado (mano de obra + piezas).
@@ -62,7 +63,7 @@ La aplicación compila sin errores ni avisos y arranca con datos de ejemplo.
 **Interfaz y entrega**
 
 - Portada pública con cifras del taller, colores corporativos y tema claro u oscuro.
-- Datos de ejemplo, Dockerfile, integración continua, documentación y wiki.
+- Datos de ejemplo, Dockerfile, integración continua, documentación y wiki sincronizada.
 
 ## 3. Errores y cosas a medias
 
@@ -80,7 +81,7 @@ No hay errores al compilar ni al arrancar. E1 a E7 se han reproducido ejecutando
 | E6 | ✅ Corregido | ~~Un vehículo admite un VIN de un solo carácter y un propietario que no es cliente (esto último, manipulando la petición).~~ El VIN exige 17 caracteres válidos y el propietario debe ser un cliente. | `VehicleController` (`Save`), `VehicleFormViewModel` |
 | E7 | ✅ Corregido | ~~Algunos mensajes de validación y de Identity salen en inglés.~~ Los avisos de formularios, de Identity y del navegador salen en español. | Registro, usuarios, perfil |
 | E8 | ✅ Corregido | ~~Un `Admin` puede editar horas y tarifa de una reparación completada o entregada, y cambia el coste ya cerrado.~~ Ahora solo puede hacerlo confirmando la acción. | `RepairsController`, `RepairPartsController`, `Views/Shared/_ClosedRepairConfirmation.cshtml` |
-| E9 | ✅ Corregido | ~~La imagen Docker usa `Production` pero carga las cuentas de demostración.~~ El seed y la recreación de la base solo están activos en desarrollo; los roles y el administrador inicial no dependen del seed. | `appsettings*.json`, `DbInitializer`, `Dockerfile` |
+| E9 | ✅ Corregido | ~~La imagen Docker usa `Production` pero carga las cuentas de demostración.~~ La carga de datos demo y la recreación de la base solo están activas en desarrollo; los roles y el administrador inicial no dependen de los datos demo. | `appsettings*.json`, `DbInitializer`, `Dockerfile` |
 | E10 | ✅ Corregido | ~~La documentación no coincide con el código: dice puerto `10000` (el Dockerfile usa `8080`), bloqueo de 10 minutos (son 15) y una matriz de permisos antigua.~~ Documentación actualizada. | `README.md`, `docs/` |
 
 ### Cosas a medias
@@ -88,10 +89,10 @@ No hay errores al compilar ni al arrancar. E1 a E7 se han reproducido ejecutando
 - ~~**Filtro de stock bajo:** el listado de recambios no ofrece el botón.~~ ✅ Hecho.
 - **Entrega:** la fecha se guarda y se ve en el detalle de la reparación; falta en el historial del vehículo.
 - **Kilometraje:** abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
-- **Portada:** promete presupuesto y que el cliente registre una reparación con prioridad; ninguna de las dos cosas existe.
+- **Portada:** invita al cliente a registrar una reparación con prioridad, pero no existe esa funcionalidad.
 - ~~**Registro:** muestra un desplegable de rol con una única opción.~~ ✅ Eliminado. Las pruebas de `AccountFlowTests` ya comprueban que la cuenta solo recibe el rol `User`.
 - **2FA:** ✅ ya muestra código QR; faltan los códigos de recuperación.
-- **Nombres:** conviven «TALLER .NET» y «G3 ASP.NET», y «Esperando repuestos» con «Esperando recambios».
+- ~~**Nombres:** conviven «TALLER .NET» y «G3 ASP.NET», y «Esperando repuestos» con «Esperando recambios».~~ ✅ La aplicación usa solo «TALLER .NET» y «Esperando recambios».
 
 ## 4. Qué falta de lógica de negocio para MVP
 
@@ -197,7 +198,7 @@ Cada persona corrige primero sus errores y después desarrolla su funcionalidad.
 ## 7. Si sobra tiempo
 
 - Migraciones de EF Core para actualizar el esquema sin perder datos.
-- Avisos por correo al cliente (cita aceptada, presupuesto, vehículo listo) y confirmación de email real.
+- Avisos por correo al cliente (cita aceptada, presupuesto, vehículo listo) y confirmación real del correo electrónico.
 - Factura en PDF con IVA.
 - Panel con indicadores: ingresos, reparaciones por mecánico y recambios más usados.
 - Calendario de citas y carga de trabajo por mecánico.
@@ -216,9 +217,9 @@ Cada persona corrige primero sus errores y después desarrolla su funcionalidad.
 
 ## 9. Resultado de las pruebas en vivo
 
-Pruebas del 26/11/2026 en una copia local, con Chromium y entorno `Development`. No se probaron HTTPS, Docker, el modo producción ni otros navegadores.
+Pruebas del 26 de noviembre de 2026 en una copia local, con Chromium y entorno `Development`. No se probaron HTTPS, Docker, el modo producción ni otros navegadores.
 
-Funcionan los permisos por rol, el flujo completo de una reparación, el control de stock, el precio histórico, la protección del historial, el bloqueo de cuentas, el límite de peticiones, el login con 2FA y el cierre de sesión al desactivar una cuenta o cambiar su rol.
+Funcionan los permisos por rol, el flujo completo de una reparación, el control de stock, el precio histórico, la protección del historial, el bloqueo de cuentas, el límite de peticiones, el inicio de sesión con 2FA y el cierre de sesión al desactivar una cuenta o cambiar su rol.
 
 ### Errores nuevos
 
@@ -227,7 +228,7 @@ Funcionan los permisos por rol, el flujo completo de una reparación, el control
 | E11 | ✅ Corregido | ~~En modo oscuro el menú queda en negro sobre gris oscuro y casi no se lee, también en móvil.~~ El menú y el logotipo se leen en modo oscuro. | `wwwroot/css/site.css` (`.navbar`) | Rubén |
 | E12 | ✅ Corregido | ~~El historial del vehículo muestra a un mecánico enlaces a reparaciones de otros; al abrirlos recibe «acceso denegado».~~ Un mecánico solo ve en el historial sus reparaciones asignadas. | `Controllers/VehicleController.cs` (`Details`) | Rafa |
 | E13 | ✅ Corregido | ~~Al activar 2FA, la aplicación cierra la sesión pasados un par de minutos. Falta refrescarla; revisar también la desactivación.~~ La sesión actual se refresca al configurar la 2FA. | `Controllers/ProfileController.cs` (`EnableTwoFactor`) | Iván |
-| E14 | Media | Los mensajes de éxito salen en tonos rojos y los listados vacíos en rojo intenso; parecen errores. | `wwwroot/css/site.css` (`.alert-success`, `.alert-info`) | Rubén |
+| E14 | ✅ Corregido | ~~Los mensajes de éxito salen en tonos rojos y los listados vacíos en rojo intenso; parecen errores.~~ Los avisos de éxito son verdes y los informativos, neutros. | `wwwroot/css/site.css` (`.alert-success`, `.alert-info`) | Rubén |
 | E15 | ✅ Corregido | ~~Los errores 404 y 429 muestran la página genérica del navegador, sin explicación ni menú.~~ Hay páginas de error propias. | `Program.cs` | Iván |
 | E16 | ✅ Corregido | ~~Al crear un recambio, «Marca» es obligatoria aunque el modelo no la marca así, y el aviso sale en inglés.~~ La marca es opcional. | `ViewModels/SpareParts/SparePartFormViewModel.cs` | Ricardo |
 
@@ -238,4 +239,4 @@ Funcionan los permisos por rol, el flujo completo de una reparación, el control
 - **E3:** el formulario muestra las 09:26 y el detalle las 10:26.
 - **E7:** siguen apareciendo mensajes en inglés.
 - **E8:** reproducido y ya corregido. Antes, `Admin` cambiaba las horas de una reparación entregada sin aviso (de 141,80 € a 524,30 €); ahora debe confirmarlo. Corrección confirmada y cubierta por pruebas automáticas.
-- **Kilometraje:** se admite una entrada de 5 km en un vehículo con 1.000 km.
+- **Kilometraje:** se admite una entrada de 5 km en un vehículo con 1000 km.

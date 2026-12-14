@@ -13,7 +13,7 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 | `Database:RecreateOnStartup` | Borra y recrea la base al arrancar. `false` en `appsettings.json` y en la imagen Docker; `true` en `Development`. |
 | `SeedData:Enabled` | Activa la carga de cuentas y datos demo al arrancar (`false` en `appsettings.json` y en `Dockerfile`; `true` en `Development` y en el despliegue de Cloud Run). Los roles se crean siempre. |
 | `SeedData:Profile` | `Development` (por defecto) carga las cuentas locales básicas si no existe ningún usuario; `Production` carga el conjunto realista completo si aún no hay vehículos ni reparaciones (incluso si ya existe un administrador). |
-| `SeedData:Password` | Contraseña personalizada opcional cuando `SeedData:Profile=Production` (p. ej. `SeedData__Password` desde Secret Manager). Si se deja vacía, se usa la contraseña demo por defecto definida en `ProductionDemoSeed`. |
+| `SeedData:Password` | Contraseña personalizada opcional cuando `SeedData:Profile=Production` (por ejemplo, `SeedData__Password` desde Secret Manager). Si se deja vacía, se usa la contraseña demo por defecto definida en `ProductionDemoSeed`. |
 | `AdminAccount:UserName`, `AdminAccount:Email`, `AdminAccount:Password` | Crean el [administrador inicial](base-de-datos-y-migraciones.md#administrador-inicial). No los guardes en archivos versionados. |
 | `FileUploads:Images:MaxFileSizeBytes` | Límite global del tamaño de una imagen subida. |
 | `FileUploads:Images:AllowedExtensions` | Extensiones permitidas por defecto para las imágenes. |
@@ -27,6 +27,11 @@ Documentos relacionados: [Primeros pasos](primeros-pasos.md) · [Autenticación 
 | `Taller:Horario` | Filas del horario: `Etiqueta`, `Dias` (nombres en inglés), `Abre` y `Cierra` (`HH:mm`). Sin horas, esos días figura como cerrado. No admite horarios que pasen de medianoche. |
 | `Taller:Festivos` | Fechas de cierre (`AAAA-MM-DD`). |
 | `Logging:LogLevel` | Niveles de registro de la aplicación y de ASP.NET Core. |
+| `Observability:ServiceName` | Nombre del servicio en trazas, métricas y registros. Por defecto, `g3-aspnet`. |
+| `Observability:LogFormat` | `Simple` (por defecto) o `GoogleCloud`, que escribe cada registro en una línea JSON para Cloud Logging. `appsettings.Production.json` usa `GoogleCloud`. |
+| `Observability:GoogleCloudProjectId` | Proyecto de Google Cloud con el que se enlazan los registros y las trazas. |
+| `Observability:OtlpLogs` | Envía también los registros por OTLP cuando hay destino. Por defecto, `true`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Destino del protocolo de OpenTelemetry (OTLP). Sin esta variable no se exporta nada. Consulta [Observabilidad](observabilidad.md). |
 | `AllowedHosts` | Configuración estándar de hosts permitidos. |
 | `ASPNETCORE_ENVIRONMENT` | Selecciona el entorno de ejecución; los perfiles locales usan `Development`. |
 | `ASPNETCORE_HTTP_PORTS` | Puertos HTTP en el contenedor; el Dockerfile fija `8080`. |

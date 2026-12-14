@@ -15,7 +15,7 @@ TALLER .NET centraliza la gestión de un taller mecánico:
 
 ## Perfiles
 
-La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Sin iniciar sesión solo se accede a la portada, el login y el registro.
+La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Sin iniciar sesión solo se accede a la portada, las páginas legales, el inicio de sesión y el registro.
 
 ### Admin
 
@@ -37,22 +37,22 @@ La aplicación define cuatro roles: `Admin`, `Mechanic`, `Customer` y `User`. Si
 
 - Consulta solo sus propios vehículos y las reparaciones de esos vehículos.
 - Ve en cada reparación el mecánico, el estado, el kilometraje de entrada, las piezas usadas y el coste total.
-- Cuando la reparación está completada, ve un aviso para recoger el vehículo.
-- Consulta el catálogo de recambios.
+- Cuando la reparación está completada, ve un aviso para recoger el vehículo y puede descargar la factura.
+- No accede al catálogo de recambios ni al stock del almacén.
 - No modifica nada del taller.
 
 ### User
 
 - Es el rol que recibe cualquier persona que se registra desde **Crear cuenta**.
 - Un administrador puede cambiarle el rol desde **Administración de usuarios**.
-- Gestiona su perfil y consulta el catálogo de recambios. No tiene vehículos hasta que pasa a `Customer`.
+- Gestiona su perfil y ve en el inicio cómo contactar con el taller. No tiene vehículos hasta que pasa a `Customer` y no accede al catálogo de recambios.
 
 ### Todos los perfiles
 
 - Cambio de tema claro u oscuro, con la preferencia guardada en el navegador.
 - Pie de página con el mismo estilo que la barra superior y enlaces según haya sesión o no.
-- Edición de perfil (nombre visible, email y avatar) y cambio de contraseña.
-- Verificación en dos pasos (2FA TOTP).
+- Edición de perfil (nombre visible, correo electrónico y avatar) y cambio de contraseña.
+- Verificación en dos pasos (2FA) con una aplicación autenticadora.
 - Contraseña de al menos 8 caracteres, con un dígito y un carácter no alfanumérico.
 - Bloqueo de la cuenta durante 15 minutos tras 5 intentos de acceso fallidos.
 
@@ -100,7 +100,7 @@ La tabla refleja lo que el código aplica hoy.
 | Editar reparaciones, cambiar estado y gestionar piezas | Todas (2) | Asignadas y abiertas | No | No |
 | Cambiar mecánico, tarifa o precio de una pieza | Sí | No | No | No |
 | Entregar y eliminar reparaciones | Sí (2) | No | No | No |
-| Consultar recambios | Sí | Sí | Sí | Sí |
+| Consultar recambios | Sí | Sí | No | No |
 | Crear, editar y eliminar recambios | Sí | Sí | No | No |
 
 Notas:
@@ -108,7 +108,7 @@ Notas:
 1. Un `User` normalmente no tiene vehículos, porque solo un `Customer` puede asignarse como propietario.
 2. Si la reparación está cerrada hay que confirmar la acción.
 
-El detalle de un recambio muestra solo las reparaciones que la cuenta puede ver.
+El detalle de un recambio muestra solo las reparaciones que la cuenta puede ver: todas para `Admin` y las asignadas para `Mechanic`.
 
 ## Ciclo de vida de una reparación
 
@@ -197,6 +197,6 @@ Los valores están en [Modelo de datos](diagrama-er.md#valores-de-los-enums).
 - Abrir una reparación no comprueba ni actualiza el kilometraje del vehículo.
 - El formulario de un recambio sobrescribe el stock con el valor que se ve en pantalla, aunque haya cambiado mientras se editaba.
 - Reponer stock no guarda un historial de entradas.
-- La portada menciona presupuesto y registro de reparaciones con prioridad por parte del cliente; la aplicación no ofrece ninguna de las dos cosas.
+- La portada invita al cliente a registrar una reparación con prioridad; la aplicación no lo permite.
 
-La lista de errores abiertos está en la [planificación](planning.md).
+El historial de errores y las funcionalidades propuestas están en la [planificación](planning.md).

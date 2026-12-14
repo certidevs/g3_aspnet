@@ -58,46 +58,62 @@ tokens:
     card-accent-border: "5px solid var(--g3-red)"
 ---
 
-# Sistema de Diseño · TALLER .NET
+# Sistema de diseño de TALLER .NET
 
-## 1. Dirección visual y racionalidad
+Reglas visuales de la interfaz web y de la factura en PDF. Los valores exactos están en la cabecera de este archivo.
 
-**TALLER .NET** adopta una dirección **Industrial de Precisión Automotriz** inspirada en la señalética de taller, las órdenes de trabajo técnicas y los cuadros de telemetría mecánicos, huyendo de plantillas genéricas de IA (sin fondos crema/beige, sin sombras difusas decorativas ni paletas pastel arbitrarias).
+Documentos relacionados: [Controladores y vistas](docs/controladores-y-vistas.md) · [Pulido visual](docs/uiux.md).
 
-Los pilares que sostienen toda la interfaz web (`wwwroot/css/site.css`) y su gemelo impreso en PDF (`Services/Invoices/InvoicePdf.cs`) son:
+## 1. Dirección visual
 
-1. **Jerarquía tipográfica estricta (2 familias, 3 tamaños de cuerpo):**
-   - **Oswald** aporta verticalidad condensada y carácter industrial en titulares, matrículas destacadas, cabeceras de tabla y contadores numéricos.
-   - **Roboto** garantiza legibilidad limpia en formularios densos, tablas operativas e importes económicos, limitada a tres escalas de cuerpo (`1rem`, `0.95rem` y `0.85rem`).
-2. **Semántica cromática operativa:**
-   - El rojo corporativo (`primary: #dc2318`) se reserva para la acción principal de cada pantalla, el acento estructural izquierdo de tarjetas y el foco de teclado. En modo oscuro, cuando actúa como texto o enlace, muta a `--g3-red-on-dark` (`#ff7a72`) para mantener contraste WCAG AA (≥ 4,5:1).
-   - Los cinco estados del flujo de reparación (`Pendiente`, `En progreso`, `Esperando recambios`, `Lista para entregar/recoger` y `Entregada`) mantienen exactamente el mismo código de color en insignias (`_StatusBadge`), cajas de resumen (`_SmallBox`, cuya cifra es un `<p class="h3">` y no un encabezado, para no romper el orden h1 → h2), barras de progreso del cliente (`_RepairSteps`) y gráficos (`dashboard.js`).
-   - Las cajas informativas a cero (`.tono-cero`) pierden el color saturado para que en el panel solo reclamen atención los indicadores que exigen intervención.
+La interfaz se inspira en la señalética de un taller, las órdenes de trabajo y los cuadros de instrumentos: rojo, negro y blanco, alto contraste y sin adornos.
 
-## 2. Componentes clave y patrones responsivos
+Se aplica en `wwwroot/css/site.css`, en los retoques de `wwwroot/css/uiux.css` y en la factura (`Services/Invoices/InvoicePdf.cs`).
 
-- **Cabeceras con regla desvanecida (`.taller-rule` / `h1.h2::after`):** Subrayado lineal de `4px` en gradiente de `--g3-red` a transparente que conecta visualmente portada, vistas interiores y facturas PDF.
-- **Placas de matrícula (`.placa`):** Tipografía monoespaciada con borde nítido y `white-space: nowrap`, evitando cortes de matrícula en cualquier resolución.
-- **Acciones en línea del panel del mecánico (`.acciones-fila`):** Los botones de transición rápida (`Empezar`, `Terminar`, `Apuntar horas`, `Esperando recambios` y acceso al detalle) se mantienen alineados en una única fila horizontal (`flex-wrap: nowrap`) en escritorio y tableta para evitar saltos visuales entre filas, garantizando áreas mínimas de `44 × 44 px` (`2.75rem`). En pantallas móviles (`< 768px`), la tabla se transforma en tarjetas apiladas (`.tabla-tarjetas`) preservando los roles ARIA (`table`, `row`, `cell`) para lectores de pantalla.
-- **Transparencia económica:** Los importes de reparación en ficha muestran explícitamente la indicación `(sin IVA)` junto al coste total antes de emitir la factura PDF donde se desglosa base imponible + IVA.
+1. **Tipografía: dos familias y tres tamaños de cuerpo.**
+   - **Oswald** (condensada) se usa en titulares, matrículas destacadas, cabeceras de tabla y cifras.
+   - **Roboto** se usa en formularios, tablas e importes, con tres tamaños de cuerpo: `1rem`, `0.95rem` y `0.85rem`.
+2. **Color con significado.**
+   - El rojo de marca (`#dc2318`) se reserva para la acción principal de cada pantalla, el borde izquierdo de las tarjetas y el foco de teclado. En modo oscuro, cuando es texto o enlace, pasa a `--g3-red-on-dark` (`#ff7a72`) para mantener un contraste de al menos 4,5:1.
+   - Los cinco estados de una reparación (`Pendiente`, `En progreso`, `Esperando recambios`, `Lista para entregar/recoger` y `Entregada`) usan el mismo color en las etiquetas (`_StatusBadge`), las cajas de resumen del inicio (`Views/Home/_SmallBox`), la barra de progreso del cliente (`Views/Home/_RepairSteps`) y el gráfico (`dashboard.js`). La cifra de `_SmallBox` es un `<p class="h3">` y no un encabezado, para no romper el orden h1 → h2.
+   - Las cajas con valor cero (`.tono-cero`) pierden el color, de modo que en el panel solo llaman la atención los indicadores que piden intervención.
 
-## 3. Criterios de accesibilidad (WCAG AA)
+## 2. Componentes
 
-- **Contraste verificado:** `#dc2318` sobre `#ffffff` (4,9:1), `#ffc107` con texto oscuro `#212529` en esperas de recambio y variantes adaptadas bajo `[data-bs-theme="dark"]`.
-- **Targets táctiles ≥ 44 px:** `.dash-icon-btn`, `.theme-toggle`, `.btn-toggle-password` y `.acciones-fila .btn` respetan un mínimo de `2.75rem`.
-- **Página actual sin depender del color (WCAG 1.4.1):** los enlaces de la barra, el pie y los desplegables llevan `aria-current="page"`; visualmente, subrayado rojo de `3px` (≥ 3:1 sobre la barra) y, en desplegables, fondo de marca con filete interior. En `forced-colors` el indicador pasa a `Highlight`.
-- **Avisos con significado claro:** éxito en verde con icono y `role="status"`; error con icono y `role="alert"`; los avisos informativos y estados vacíos son neutros con acento rojo lateral (antes eran rojos o rosas y parecían errores).
-- **Contraste de botones contorneados:** `btn-outline-secondary` (`#495057`) y `btn-outline-danger` (`#b02a37`) superan 4,5:1 también sobre pies grises y filas de stock bajo. Auditoría axe-core (WCAG 2.2 AA + buenas prácticas) sin infracciones en 28 pantallas, tema claro y oscuro.
-- **Cabecera adherida translúcida:** `position: sticky` con `backdrop-filter`, opaca si el navegador no lo soporta o con `prefers-reduced-transparency`; `scroll-padding-block-start` evita que tape el foco o el destino de un ancla (WCAG 2.4.11).
-- **Controles de 44 px:** campos de formulario, enlaces del pie y del menú móvil con `min-block-size: 2.75rem`.
+- **Cabeceras con regla (`.taller-rule` / `h1.h2::after`):** subrayado de `4px` en degradado de `--g3-red` a transparente. Se repite en la portada, las vistas interiores y la factura.
+- **Placas de matrícula (`.placa`):** tipografía monoespaciada, borde nítido y `white-space: nowrap` para que la matrícula no se parta.
+- **Acciones del panel del mecánico (`.acciones-fila`):** los botones `Empezar`, `Terminar`, `Apuntar horas`, `Esperando recambios` y el acceso al detalle quedan en una sola fila (`flex-wrap: nowrap`) en escritorio y tableta, con un mínimo de `44 × 44 px` (`2.75rem`). Por debajo de `768px` la tabla pasa a tarjetas apiladas (`.tabla-tarjetas`) y conserva los roles ARIA (`table`, `row`, `cell`).
+- **Importes:** el coste total de la ficha indica `(sin IVA)`. La factura PDF desglosa la base imponible y el IVA.
+
+## 3. Accesibilidad (WCAG AA)
+
+La interfaz sigue el nivel AA de las Pautas de Accesibilidad para el Contenido Web (WCAG).
+
+- **Contraste:** `#dc2318` sobre `#ffffff` da 4,9:1. Las esperas de recambio usan `#ffc107` con texto `#212529`, y hay variantes propias en `[data-bs-theme="dark"]`.
+- **Objetivos táctiles de 44 px:** `.dash-icon-btn`, `.theme-toggle`, `.btn-toggle-password`, `.acciones-fila .btn`, los campos de formulario y los enlaces del pie y del menú móvil tienen un mínimo de `2.75rem`.
+- **Página actual sin depender del color (WCAG 1.4.1):** los enlaces de la barra, el pie y los desplegables llevan `aria-current="page"`. Se marcan con un subrayado rojo de `3px` (al menos 3:1 sobre la barra) y, en los desplegables, con fondo de marca y filete interior. En `forced-colors` el indicador usa `Highlight`.
+- **Avisos:** el éxito es verde, con icono y `role="status"`; el error lleva icono y `role="alert"`; los avisos informativos y los estados vacíos son neutros, con acento rojo lateral, para que no parezcan errores.
+- **Botones con contorno:** `btn-outline-secondary` (`#495057`) y `btn-outline-danger` (`#b02a37`) superan 4,5:1 también sobre pies grises y filas de stock bajo.
+- **Auditoría:** axe-core (WCAG 2.2 AA y buenas prácticas) sin infracciones en 28 pantallas, en tema claro y oscuro.
+- **Cabecera fija translúcida:** `position: sticky` con `backdrop-filter`. Es opaca si el navegador no lo admite o con `prefers-reduced-transparency`. `scroll-padding-block-start` evita que tape el foco o el destino de un ancla (WCAG 2.4.11).
 - **Preferencias del sistema:** `prefers-contrast: more` refuerza bordes y grises; los desplazamientos al pasar el ratón solo se aplican con `prefers-reduced-motion: no-preference`.
-- **Navegación por teclado y lectores de pantalla:** Enlace de salto al inicio (`skip-link` hacia `<main id="contenido-principal">`, con su propia regla de ocultación: la `.visually-hidden` de Bootstrap lleva `!important` y lo dejaba invisible incluso enfocado), foco visible personalizado (`:focus-visible` con respaldo `forced-colors`), etiquetas `aria-label` contextualizadas por matrícula/reparación en listados repetitivos e iconos decorativos marcados con `aria-hidden="true"`.
+- **Teclado y lectores de pantalla:**
+  - Enlace para saltar al contenido (`skip-link` hacia `<main id="contenido-principal">`). Tiene su propia regla de ocultación, porque `.visually-hidden` de Bootstrap lleva `!important` y lo dejaba invisible incluso con el foco.
+  - Foco visible propio (`:focus-visible`, con alternativa en `forced-colors`).
+  - `aria-label` con la matrícula o la reparación en los listados repetitivos, e iconos decorativos con `aria-hidden="true"`.
 
-## 4. Patrones de Plataforma Web Moderna (Modern Web Guidance)
+## 4. Funciones modernas de la plataforma web
 
-- **Esquema cromático nativo (`color-scheme: light dark`):** Sincronizado con `<meta name="color-scheme">`, `accent-color` corporativo y `scrollbar-color` con contraste ≥ 3:1 (conservando `scrollbar-width: auto` para accesibilidad motora). Si el usuario revierte al tema actual del sistema operativo, se elimina el ajuste manual en `localStorage` para volver a seguir al sistema automáticamente.
-- **Diálogos modales en `top-layer` (`<dialog>`):** Las confirmaciones destructivas o de estado mejoran progresivamente los `confirm()` hacia un `<dialog id="confirmDialog" closedby="closerequest">` nativo con `overscroll-behavior: contain` (en modal y `::backdrop`), foco inicial en la acción segura (**Cancelar**) y animación de entrada/salida mediante `@starting-style` y `transition-behavior: allow-discrete`.
-- **Transiciones MPA (`@view-transition`):** Activadas con `navigation: auto` bajo `@media (prefers-reduced-motion: no-preference)`.
-- **Formularios modernos:** `field-sizing: content` vertical (`3lh`–`12lh`) en áreas de descripción, validación visual post-interacción con `:user-invalid` + `:has()` sincronizada con `aria-invalid`, atributos `inputmode` / `enterkeyhint` / `spellcheck="false"` y lista de requisitos de contraseña situada encima de los campos para evitar que el teclado virtual móvil la oculte.
-- **Copiado declarativo (`Invoker Commands` + `Clipboard API`):** Botones `command="--copy"` con región viva `role="status"` mostrada por `opacity` en la configuración TOTP 2FA.
-- **Tablas y Core Web Vitals:** Regiones desplazables con `tabindex="0" role="region"`, cabeceras `sticky`, sombras laterales de desplazamiento en CSS puro (`local`/`scroll`), `fetchpriority="high"` en el recurso LCP de portada y `content-visibility: auto` con `contain-intrinsic-size` en bloques situados bajo el pliegue inicial.
+- **Esquema de color nativo (`color-scheme: light dark`):** sincronizado con `<meta name="color-scheme">`, `accent-color` de marca y `scrollbar-color` con contraste de al menos 3:1 (se mantiene `scrollbar-width: auto` por accesibilidad motora). Si el usuario vuelve al tema del sistema, se borra el ajuste de `localStorage` y la página vuelve a seguir al sistema.
+- **Diálogos modales (`<dialog>`):** las confirmaciones de borrado o de cambio de estado sustituyen a `confirm()` por un `<dialog id="confirmDialog" closedby="closerequest">` nativo con `overscroll-behavior: contain` (en el modal y en `::backdrop`), foco inicial en **Cancelar** y animación de entrada y salida con `@starting-style` y `transition-behavior: allow-discrete`.
+- **Transiciones entre páginas (`@view-transition`):** `navigation: auto` dentro de `@media (prefers-reduced-motion: no-preference)`.
+- **Formularios:**
+  - `field-sizing: content` vertical (`3lh`–`12lh`) en las descripciones.
+  - Validación visual tras la interacción con `:user-invalid` y `:has()`, sincronizada con `aria-invalid`.
+  - Atributos `inputmode`, `enterkeyhint` y `spellcheck="false"`.
+  - Requisitos de contraseña encima de los campos, para que el teclado del móvil no los tape.
+- **Copiar al portapapeles (Invoker Commands y Clipboard API):** botones `command="--copy"` con una región `role="status"` que aparece con `opacity`, en la configuración de la 2FA.
+- **Tablas y Core Web Vitals:**
+  - Regiones desplazables con `tabindex="0" role="region"`, cabeceras `sticky` y sombras laterales de desplazamiento en CSS puro (`local`/`scroll`).
+  - `fetchpriority="high"` en la imagen principal de la portada.
+  - `content-visibility: auto` con `contain-intrinsic-size` en los bloques que quedan fuera de la primera pantalla.

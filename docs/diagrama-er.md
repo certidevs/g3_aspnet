@@ -1,6 +1,6 @@
 # Modelo de datos
 
-Diagrama entidad-relación del sistema. GitHub renderiza los bloques `mermaid` de forma nativa. El esquema se crea a partir de las entidades de [`Models/`](../Models) y de la configuración de [`ApplicationDbContext`](../Data/ApplicationDbContext.cs).
+Diagrama entidad-relación (ER) del sistema. GitHub renderiza los bloques `mermaid` de forma nativa. El esquema se crea a partir de las entidades de [`Models/`](../Models) y de la configuración de [`ApplicationDbContext`](../Data/ApplicationDbContext.cs).
 
 Documentos relacionados: [README](../README.md) · [Guía funcional](guia-funcional.md).
 

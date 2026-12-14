@@ -4,7 +4,7 @@ Esta guía explica en lenguaje claro y **sin tecnicismos** cómo funciona **TALL
 
 Documentos relacionados: [Despliegue técnico](despliegue.md) · [Configuración](configuracion.md) · [Demostración](demo.md).
 
-![Arquitectura en Producción de TALLER .NET en Google Cloud](img/arquitectura-gcp-taller.jpg)
+![Arquitectura de TALLER .NET en producción: el navegador entra por HTTPS a Cloud Run, que usa Cloud SQL PostgreSQL, Cloud Storage y Secret Manager; GitHub publica las versiones con Cloud Build y Artifact Registry. Todo está en la región de Madrid de Google Cloud](img/arquitectura-gcp-taller.jpg)
 
 ---
 
@@ -14,10 +14,10 @@ Imagina la aplicación publicada en internet como un taller donde cada servicio 
 
 | Pieza del diagrama | Qué es en palabras sencillas | Por qué la usamos |
 |---|---|---|
-| **Usuarios del Taller (Navegador)** | El móvil u ordenador desde el que entran el jefe de taller, los mecánicos o los clientes. | No hace falta instalar ningún programa: todo funciona entrando a una dirección web segura (candado verde). |
+| **Usuarios del Taller (Navegador)** | El móvil u ordenador desde el que entran el jefe de taller, los mecánicos o los clientes. | No hace falta instalar ningún programa: todo funciona entrando a una dirección web segura (con el candado en la barra del navegador). |
 | **Cloud Run (Servidor Web Automático)** | El motor que atiende las visitas y muestra las pantallas de la aplicación. | **Ahorra dinero:** cuando alguien entra a la web se enciende al instante, si entran muchas personas a la vez abre copias de apoyo, y cuando nadie la usa pasa a reposo para no gastar. |
 | **Cloud SQL PostgreSQL (Base de datos)** | El archivador principal donde se guardan cuentas, coches, reparaciones, piezas y facturas. | Aunque el servidor web se apague por la noche cuando no hay visitas, **los datos nunca se borran**: quedan guardados de forma permanente aquí. |
-| **Cloud Storage (Fotos y avatares)** | Una carpeta permanente en la nube conectada al servidor web. | Guarda las fotos de perfil (y de vehículos o recambios) fuera del servidor temporal para que ninguna imagen se pierda al reiniciar. |
+| **Cloud Storage (Avatares)** | Una carpeta permanente en la nube conectada al servidor web. | Guarda las fotos de perfil fuera del servidor temporal para que no se pierdan al reiniciar. Las fotos de los vehículos se guardan en la base de datos por el mismo motivo. |
 | **Secret Manager (Caja fuerte)** | El lugar donde se guardan bajo llave las contraseñas de conexión a la base de datos y de administración. | Evita escribir contraseñas dentro de los archivos del proyecto, de modo que nadie que vea el código en GitHub pueda leerlas. |
 | **GitHub → Cloud Build → Artifact Registry** | La cadena de montaje automática cuando el equipo termina una mejora. | Toma el código nuevo de GitHub, comprueba que las pruebas pasen, empaqueta una versión cerrada lista para funcionar (*Cloud Build*), guarda una copia numerada en el almacén (*Artifact Registry*) y la publica sin cortar el servicio. |
 
@@ -43,11 +43,11 @@ La aplicación es la misma en ambos sitios; lo único que cambia son **los ajust
 
 ## 3. Cómo protegemos la seguridad y evitamos fallos
 
-1. **Conexión cifrada de extremo a extremo:** Tanto el acceso desde el navegador del usuario como la comunicación interna entre el servidor web y la base de datos viajan cifrados.
-2. **Permisos mínimos:** Cada pieza solo tiene permiso para hacer su trabajo concreto (el servidor web solo puede leer su propia caja fuerte y su propia carpeta de fotos).
-3. **Vigilancia automática del estado de salud:** El sistema comprueba cada pocos segundos dos cosas: que la web sigue despierta y que puede hablar con la base de datos. Si una copia falla, la sustituye sola.
-4. **Vuelta atrás inmediata si algo sale mal:** Como el almacén de versiones (*Artifact Registry*) conserva las últimas versiones publicadas, si una actualización nueva tuviera algún problema podemos volver a la versión anterior en segundos.
-5. **Sesiones estables:** La información que mantiene las sesiones abiertas se guarda también en la base de datos, de modo que aunque el servidor entre en reposo y vuelva a encenderse, el usuario no tiene que volver a escribir su contraseña cada pocos minutos.
+1. **Conexiones cifradas:** tanto el acceso desde el navegador como la comunicación entre el servidor web y la base de datos viajan cifrados.
+2. **Permisos mínimos:** cada pieza solo tiene permiso para hacer su trabajo concreto (el servidor web solo puede leer su propia caja fuerte y su propia carpeta de fotos).
+3. **Comprobación del estado:** la aplicación ofrece dos direcciones que indican si la web responde y si puede hablar con la base de datos. Sirven para vigilarla con alertas (consulta [Observabilidad](observabilidad.md)).
+4. **Vuelta atrás inmediata si algo sale mal:** como el almacén de versiones (*Artifact Registry*) conserva las últimas versiones publicadas, si una actualización nueva tuviera algún problema podemos volver a la versión anterior en segundos.
+5. **Sesiones estables:** la información que mantiene las sesiones abiertas se guarda también en la base de datos, de modo que aunque el servidor entre en reposo y vuelva a encenderse, el usuario no tiene que volver a escribir su contraseña cada pocos minutos.
 
 ---
 
@@ -64,7 +64,7 @@ El montaje está pensado para que mantener la aplicación disponible cueste lo m
 ## 5. Respuestas sencillas para preguntas habituales en la presentación
 
 - **«¿Dónde está alojada la aplicación y dónde están los datos?»**
-  En la nube de Google, dentro de la región de **Madrid**, cumpliendo con la ubicación europea de los datos.
+  En la nube de Google, en la región de **Madrid**. Los datos se guardan en la Unión Europea.
 - **«Si subís un cambio nuevo a GitHub, ¿cómo llega a la web pública?»**
   Primero se pasan automáticamente todas las pruebas de calidad; solo si todo funciona bien, el sistema empaqueta la nueva versión y reemplaza la anterior sin dejar la web caída.
 - **«¿Qué ocurre si se apaga el servidor cuando no entra nadie?»**

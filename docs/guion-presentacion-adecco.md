@@ -1,14 +1,14 @@
 # Guion de presentación (45 minutos)
 
-Sesión orientada a **Fundación Adecco**, empresas y consultores. Material complementario: [dossier](presentacion-adecco.md), [diapositivas (outline)](diapositivas-presentacion-adecco.md), [demo técnica](demo.md).
+Sesión orientada a **Fundación Adecco**, empresas y consultores. Material complementario: [dossier](presentacion-adecco.md), [esquema de diapositivas](diapositivas-presentacion-adecco.md), [demo técnica](demo.md).
 
-## Checklist antes de la reunión
+## Lista de comprobación antes de la reunión
 
 - [ ] `dotnet run --project G3AspNet.csproj --launch-profile http` (o Docker) y URL <http://localhost:5107> accesible.
 - [ ] Datos de ejemplo cargados (automático en `Development`; con Docker hay que activarlo, ver [despliegue](despliegue.md#demo-en-local)).
 - [ ] Navegador en **tema claro** (mejor en proyector).
-- [ ] Diapositivas exportadas desde [Marp](diapositivas-presentacion-adecco.marp.md) o pestaña del outline abierta.
-- [ ] Cuentas locales de ejemplo: tabla en [demo.md](demo.md) (no compartir como material impreso en producción). **No abrir «Seguridad 2FA»** en una cuenta abierta en otra ventana durante el directo (invalida la otra sesión).
+- [ ] Diapositivas exportadas desde [Marp](diapositivas-presentacion-adecco.marp.md) o el esquema de diapositivas abierto en una pestaña.
+- [ ] Cuentas locales de ejemplo: tabla en [demo.md](demo.md) (no las imprimas ni las repartas). **No abrir «Seguridad 2FA»** en una cuenta abierta en otra ventana durante el directo (invalida la otra sesión).
 - [ ] Plan B: capturas o [diagrama ER](diagrama-er.md) / [PNG](img/modelo_entidad_relacion.png) si falla la red local.
 - [ ] Segundo portátil o vídeo grabado de la demo (opcional).
 
@@ -20,10 +20,10 @@ Sesión orientada a **Fundación Adecco**, empresas y consultores. Material comp
 | 8–12 | Arquitectura ligera (sin código) | Perfil técnico |
 | 12–32 | Demo en vivo | Quien domine el flujo mecánico + cliente |
 | 32–38 | Reglas de negocio e integridad | Perfil técnico |
-| 38–43 | Madurez y roadmap | Coordinador |
+| 38–43 | Madurez y hoja de ruta | Coordinador |
 | 43–45 | Cierre y preguntas | Todos |
 
-Margen: si hay preguntas durante la demo, **acortar** el bloque 8–12 o la sección 6 del demo.
+Margen: si hay preguntas durante la demo, **acortar** el bloque 8–12 o el escenario 6 de la demo.
 
 ---
 
@@ -34,10 +34,10 @@ Margen: si hay preguntas durante la demo, **acortar** el bloque 8–12 o la secc
 1. Presentar **TALLER .NET** en una frase (gestión de taller + área cliente).
 2. Sector: pyme automoción, trazabilidad y stock.
 3. Proyecto **Grupo 3**, formación .NET; enlace al repo si la audiencia es técnica.
-4. Mencionar [competencias del dossier](presentacion-adecco.md#competencias-y-empleabilidad): MVC, EF, Identity, seguridad, tests, CI, Git.
+4. Mencionar [competencias del dossier](presentacion-adecco.md#competencias-y-empleabilidad): MVC, EF Core, Identity, seguridad, pruebas, CI y Git.
 5. No entrar aún en limitaciones de producción (llegan al minuto 38).
 
-**Diapositivas:** 1–5 del outline.
+**Diapositivas:** 1–5 del esquema.
 
 ---
 
@@ -45,7 +45,7 @@ Margen: si hay preguntas durante la demo, **acortar** el bloque 8–12 o la secc
 
 **Objetivo:** confianza sin pantallazo de código.
 
-1. Stack: .NET 10, MVC, EF Core, SQLite, Identity, Bootstrap.
+1. Tecnologías: .NET 10, MVC, EF Core, Identity y Bootstrap; SQLite en local y PostgreSQL en Cloud Run.
 2. Tres capas mentales: **navegador → aplicación → base de datos**.
 3. Cuatro roles: Admin, Mechanic, Customer, User.
 4. Mostrar diagrama ER simplificado (slide o [PNG](img/modelo_entidad_relacion.png)): usuario, vehículo, reparación, pieza, recambio.
@@ -54,35 +54,35 @@ Margen: si hay preguntas durante la demo, **acortar** el bloque 8–12 o la secc
 
 ---
 
-### 12–32 min — Demo en vivo (~20 min)
+### 12–32 min — Demo en vivo (unos 20 min)
 
 Seguir [demo.md](demo.md). Orden optimizado para audiencia mixta:
 
-#### A. Administración (≈4 min) — demo.md §1
+#### A. Administración (unos 4 min) — demo.md §1
 
 1. Inicia sesión con la cuenta local `admin` preparada antes de la sesión.
 2. **Administración de usuarios**: buscar `user`, cambiar rol de **Usuario** a **Cliente**.
 3. Intentar borrar la propia cuenta → mensaje de protección.
 
-#### B. Vista cliente (≈5 min) — demo.md §2
+#### B. Vista cliente (unos 5 min) — demo.md §2
 
-1. Logout; login `customer`.
+1. Cierra sesión e inicia sesión como `customer`.
 2. **Vehículos**: solo `1234ABC`, `5678DEF`, `9012GHI`.
 3. Detalle de una **reparación**: mecánico, estado, piezas, **coste total**.
 4. (Opcional rápido) `customer2` con otras matrículas.
 
-#### C. Trabajo del mecánico (≈8 min) — demo.md §3
+#### C. Trabajo del mecánico (unos 8 min) — demo.md §3
 
-1. Login `mechanic`.
+1. Inicia sesión como `mechanic`.
 2. Crear vehículo y asignar cliente (o usar uno existente si falta tiempo).
 3. Nueva **reparación** con horas (la tarifa del mecánico es fija).
 4. Anotar stock de un recambio; añadir la pieza desde el detalle de la reparación.
 5. Comprobar **stock reducido**; intentar cantidad superior al stock → aviso.
 6. (Si hay tiempo) eliminar línea y ver stock repuesto.
 
-#### D. Precio histórico (≈3 min) — demo.md §5
+#### D. Precio histórico (unos 3 min) — demo.md §5
 
-1. Login `admin`. Reparación de `1234ABC` con aceite a 36,90 € en línea.
+1. Inicia sesión como `admin` y abre la reparación de `1234ABC`: la línea del aceite figura a 36,90 €.
 2. Catálogo del aceite a 38,90 €; cambiar precio en recambio.
 3. Volver al detalle: **línea sin cambio**.
 
@@ -107,14 +107,14 @@ Enlace a detalle: [guía funcional — reglas](guia-funcional.md#reglas-de-negoc
 
 ---
 
-### 38–43 min — Madurez y roadmap
+### 38–43 min — Madurez y hoja de ruta
 
 **Objetivo:** transparencia sin restar mérito formativo.
 
-1. Estado: prototipo avanzado, **en desarrollo**; CI y tests.
+1. Estado: prototipo avanzado, **en desarrollo**, con integración continua y pruebas automatizadas.
 2. Hoy: SQLite para la demo y migraciones EF Core en PostgreSQL para el despliegue en Cloud Run.
-3. Roadmap de 6 hitos del [dossier](presentacion-adecco.md#roadmap-hacia-un-piloto).
-4. Propuesta de colaboración: piloto con taller, usuarios de prueba, 4–6 semanas de feedback.
+3. Hoja de ruta de 5 hitos del [dossier](presentacion-adecco.md#hoja-de-ruta-hacia-un-piloto).
+4. Propuesta de colaboración: piloto con un taller, usuarios de prueba y 4–6 semanas de comentarios.
 
 **Diapositivas:** 18–20.
 
@@ -134,7 +134,7 @@ Enlace a detalle: [guía funcional — reglas](guia-funcional.md#reglas-de-negoc
 
 | Rol | Tarea |
 |---|---|
-| Orador principal | Slides 1–8 y 38–45 |
+| Orador principal | Diapositivas 1–8 y bloque de los minutos 38–45 |
 | Operador demo | Navegación en la app 12–32 |
 | Apoyo | Vigilar tiempo; leer FAQ si preguntan producción o RGPD |
 
@@ -144,5 +144,5 @@ Enlace a detalle: [guía funcional — reglas](guia-funcional.md#reglas-de-negoc
 |---|---|
 | ¿Está listo para venderse? | Prototipo para demostrar capacidad; un piloto requiere ensayar la recuperación y acordar el tratamiento de datos. |
 | ¿Un cliente puede modificar reparaciones? | No. Solo consulta las de sus vehículos; el servidor lo comprueba. |
-| ¿Por qué SQLite? | Simplicidad en formación; piloto puede cambiar de motor. |
-| ¿Cuántas personas en el equipo? | Grupo 3 — cuatro integrantes (+ mentores listados en README). |
+| ¿Por qué SQLite y PostgreSQL? | SQLite simplifica el desarrollo en local; el despliegue en la nube usa PostgreSQL. |
+| ¿Cuántas personas en el equipo? | Grupo 3: cuatro integrantes, con el apoyo de dos mentores ([README](../README.md#equipo)). |

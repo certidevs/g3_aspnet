@@ -7,18 +7,18 @@ Documentos relacionados: [Guía funcional](guia-funcional.md) · [Configuración
 ## Registro e inicio de sesión
 
 - El registro público no pide rol: toda cuenta nueva recibe `User` y entra con la sesión iniciada.
-- El inicio de sesión admite nombre de usuario o email; si el texto contiene `@`, se busca primero por email. Las cuentas desactivadas se rechazan con el mismo mensaje que una contraseña errónea.
+- El inicio de sesión admite nombre de usuario o correo electrónico; si el texto contiene `@`, se busca primero por correo. Las cuentas desactivadas se rechazan con el mismo mensaje que una contraseña errónea.
 - Identity requiere correo único y confirmado. No se envía ningún correo: las cuentas se crean con `EmailConfirmed = true`.
 - La contraseña debe tener al menos 8 caracteres, un dígito y un carácter no alfanumérico. No se exige mayúscula ni minúscula.
 - Tras 5 intentos fallidos, la cuenta se bloquea durante 15 minutos.
-- El login, la verificación 2FA y el registro comparten un límite de 10 peticiones POST por minuto e IP. Al superarlo se responde `429`.
-- Cerrar sesión se realiza mediante POST. Todos los formularios POST quedan cubiertos por el filtro antiforgery global.
+- El inicio de sesión, la verificación en dos pasos y el registro comparten un límite de 10 peticiones POST por minuto e IP. Al superarlo se responde `429`.
+- Para cerrar sesión, la aplicación envía una petición POST. El filtro global antifalsificación (antiforgery) protege todos los formularios POST.
 - `returnUrl` solo se sigue si es una ruta local.
 
 ## Verificación en dos pasos (2FA)
 
 - Cualquier cuenta puede activarla en **Mi perfil → Seguridad 2FA** (`/Profile/TwoFactor`).
-- La página muestra un código QR, generado en el servidor, y la clave para introducirla a mano. Se activa al validar un código de 6 dígitos.
+- La página muestra un código QR, generado en el servidor, y la clave para introducirla a mano en una aplicación autenticadora. La verificación se activa al validar un código de 6 dígitos (TOTP, contraseña de un solo uso basada en el tiempo).
 - Con 2FA activa, tras la contraseña se pide el código en `/account/loginwith2fa`. Se puede recordar el dispositivo.
 - Al desactivarla se genera una clave nueva.
 - Activarla o desactivarla cierra las demás sesiones de la cuenta y conserva la actual.
@@ -45,12 +45,12 @@ Los nombres definidos en `RoleNames` son `Admin`, `Mechanic`, `Customer` y `User
 
 Se aplica en tres niveles:
 
-1. **Sesión obligatoria por defecto.** La `FallbackPolicy` exige un usuario autenticado salvo en las acciones `[AllowAnonymous]` (portada, errores, login, 2FA, registro y acceso denegado).
+1. **Sesión obligatoria por defecto.** La `FallbackPolicy` exige un usuario autenticado salvo en las acciones `[AllowAnonymous]` (portada, errores, páginas legales, inicio de sesión, verificación en dos pasos, registro y acceso denegado).
 2. **Políticas por rol** ([`PolicyNames`](../Authorization/PolicyNames.cs)):
 
    | Política | Roles | Uso |
    |---|---|---|
-   | `GestionTaller` | `Admin`, `Mechanic` | Escritura de vehículos, recambios, reparaciones y piezas usadas. |
+   | `GestionTaller` | `Admin`, `Mechanic` | Escritura de vehículos, reparaciones y piezas usadas, y todo el catálogo de recambios (también la consulta). |
    | `SoloAdmin` | `Admin` | Administración de usuarios, entrega y borrado de reparaciones. |
 
 3. **Autorización por recurso.** Los controladores llaman a `IAuthorizationService` con una operación de [`WorkshopOperations`](../Authorization/WorkshopOperations.cs) y filtran sus listados con la misma regla.
@@ -73,15 +73,15 @@ La tabla completa por funcionalidad está en la [guía funcional](guia-funcional
 
 ```mermaid
 flowchart TD
-    Request["Solicitud"] --> Public{"Acción pública?"}
+    Request["Solicitud"] --> Public{"¿Acción pública?"}
     Public -->|Sí| Action["Ejecutar acción"]
-    Public -->|No| Cookie{"Cookie válida?"}
+    Public -->|No| Cookie{"¿Cookie válida?"}
     Cookie -->|No| Login["Redirección a inicio de sesión"]
-    Cookie -->|Sí| Active{"Cuenta activa?"}
+    Cookie -->|Sí| Active{"¿Cuenta activa?"}
     Active -->|No| Login
-    Active -->|Sí| Policy{"Cumple la política de rol?"}
+    Active -->|Sí| Policy{"¿Cumple la política de rol?"}
     Policy -->|No| Denied["Acceso denegado"]
-    Policy -->|Sí| Resource{"Autorizado sobre el recurso?"}
+    Policy -->|Sí| Resource{"¿Autorizado sobre el recurso?"}
     Resource -->|No| Denied
     Resource -->|Sí| Action
 ```

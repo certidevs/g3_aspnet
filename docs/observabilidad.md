@@ -7,7 +7,7 @@ Usamos **OpenTelemetry**, el estándar abierto para las tres señales:
 |---|---|---|
 | **Logs** | ¿Qué ha pasado? | «Contraseña incorrecta para usuario 4d01…» |
 | **Trazas** | ¿Por dónde ha pasado la petición y cuánto ha tardado cada tramo? | `GET Repairs/Invoice` tarda 0,46 s, 0,40 s de ellos en generar el PDF |
-| **Métricas** | ¿Cuántas veces y con qué tendencia? | Intentos de login fallidos en la última hora |
+| **Métricas** | ¿Cuántas veces y con qué tendencia? | Intentos fallidos de inicio de sesión en la última hora |
 
 Además están las sondas de salud de siempre: `/health/live` (el proceso responde) y `/health/ready` (también llega a la base de datos).
 
@@ -15,7 +15,7 @@ Además están las sondas de salud de siempre: `/health/live` (el proceso respon
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
-| Configuración de OpenTelemetry | `Services/Observability/ObservabilityExtensions.cs` | Trazas de ASP.NET Core y Npgsql, métricas de .NET, EF Core y del taller, y exportación OTLP si hay destino |
+| Configuración de OpenTelemetry | `Services/Observability/ObservabilityExtensions.cs` | Trazas de ASP.NET Core y Npgsql, métricas de .NET, EF Core y del taller, y exportación por el protocolo de OpenTelemetry (OTLP) si hay destino |
 | Métricas del taller | `Services/Observability/TallerTelemetry.cs` | Contadores e histograma propios (tabla siguiente) |
 | Eventos de negocio | `Services/Observability/TallerMetricsInterceptor.cs` | Interceptor de EF Core: detecta altas, cambios de estado y stock bajo al guardar, sea cual sea la pantalla |
 | Logs para Google Cloud | `Services/Observability/GoogleCloudConsoleFormatter.cs` | Una línea JSON por log con nivel, enlace a la traza y formato de Error Reporting |
@@ -67,7 +67,7 @@ Las altas de los datos demo también cuentan, porque pasan por el mismo `SaveCha
 
    Las métricas se envían cada 60 segundos. Para verlas antes, exporta `OTEL_METRIC_EXPORT_INTERVAL=5000`.
 
-4. Para pararlo: `docker compose -f observability/compose.yaml down`. El panel guarda todo en memoria, así que al pararlo se borra.
+4. Para detenerlo, ejecuta `docker compose -f observability/compose.yaml down`. El panel guarda todo en memoria, así que al detenerlo se borra.
 
 | Trazas | Métricas | Logs |
 |---|---|---|
@@ -75,7 +75,7 @@ Las altas de los datos demo también cuentan, porque pasan por el mismo `SaveCha
 
 El panel no tiene contraseña y sus puertos solo escuchan en `127.0.0.1`: es para tu equipo, no lo expongas a la red.
 
-## 3. Producción en Cloud Run (activo desde el próximo despliegue)
+## 3. Producción en Cloud Run
 
 Sin infraestructura nueva ni coste fijo:
 
@@ -107,7 +107,7 @@ resource.type="cloud_run_revision" AND resource.labels.service_name="g3-aspnet" 
 -- Cambios de estado de reparaciones
 jsonPayload.eventName="RepairStatusChanged"
 
--- Logins fallidos
+-- Inicios de sesión fallidos
 jsonPayload.category="G3AspNet.Controllers.AccountController" AND severity=WARNING
 ```
 
@@ -125,7 +125,7 @@ gcloud logging metrics create taller_low_stock \
   --log-filter='resource.type="cloud_run_revision" AND resource.labels.service_name="g3-aspnet" AND jsonPayload.eventName="SparePartLowStock"'
 
 gcloud logging metrics create taller_failed_logins \
-  --description="Intentos de login fallidos" \
+  --description="Intentos fallidos de inicio de sesión" \
   --log-filter='resource.type="cloud_run_revision" AND resource.labels.service_name="g3-aspnet" AND jsonPayload.category="G3AspNet.Controllers.AccountController" AND severity=WARNING'
 ```
 
@@ -190,10 +190,10 @@ Guía oficial: «Write OTLP traces and metrics using an OpenTelemetry sidecar» 
 
 ## 7. Coste y privacidad
 
-- **Coste**: con el tráfico de este proyecto, todo queda dentro de los niveles gratuitos de Cloud Logging, Cloud Trace, Error Reporting y las métricas de Cloud Run. Las métricas basadas en logs y las de la fase 6 se facturan como métricas personalizadas si se supera la cuota gratuita: revisa la página de precios de Google Cloud Observability antes de activarlas.
-- **Privacidad**: los logs guardan identificadores internos de usuario y, en los logins fallidos, el nombre o correo que se escribió. No se registran contraseñas ni datos de vehículos. El bucket `_Default` de Cloud Logging conserva los logs 30 días, el mismo plazo que indica la [política de privacidad](../Views/Legal/Privacidad.cshtml) para los registros técnicos.
+- **Coste:** con el tráfico de este proyecto, todo queda dentro de los niveles gratuitos de Cloud Logging, Cloud Trace, Error Reporting y las métricas de Cloud Run. Las métricas basadas en logs y las de la fase 6 se facturan como métricas personalizadas si se supera la cuota gratuita: revisa la página de precios de Google Cloud Observability antes de activarlas.
+- **Privacidad:** los logs guardan identificadores internos de usuario y, en los inicios de sesión fallidos, el nombre o correo que se escribió. No se registran contraseñas ni datos de vehículos. El bucket `_Default` de Cloud Logging conserva los logs 30 días, el mismo plazo que indica la [política de privacidad](../Views/Legal/Privacidad.cshtml) para los registros técnicos.
 
 ## 8. Pruebas
 
 - `tests/G3AspNet.Tests/GoogleCloudConsoleFormatterTests.cs`: formato JSON, niveles, enlace con la traza, datos y Error Reporting.
-- `tests/G3AspNet.Tests/Integration/TallerTelemetryTests.cs`: las métricas se emiten al recorrer los flujos reales (crear e iniciar una reparación, login fallido, factura, stock bajo).
+- `tests/G3AspNet.Tests/Integration/TallerTelemetryTests.cs`: las métricas se emiten al recorrer los flujos reales (crear e iniciar una reparación, inicio de sesión fallido, factura y stock bajo).

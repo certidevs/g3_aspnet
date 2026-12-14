@@ -1,13 +1,13 @@
 # Demostración
 
-Cuentas de ejemplo y guion para recorrer la aplicación con los datos de ejemplo.
+Cuentas y guion para recorrer la aplicación con los datos de ejemplo.
 
 Documentos relacionados: [README](../README.md) · [Guía funcional](guia-funcional.md) · [Modelo de datos](diagrama-er.md).
 
 > [!WARNING]
-> Estas cuentas son de ejemplo y solo para desarrollo.
-> No las uses en producción.
-> `SeedData:Enabled` solo está activado en `Development`. No lo actives en entornos compartidos: desactivarlo después no elimina las cuentas ya creadas.
+> Las cuentas de [Usuarios de ejemplo](#usuarios-de-ejemplo) son solo para desarrollo local.
+> `appsettings.json` desactiva `SeedData:Enabled`; lo activan `Development` y el despliegue de demostración en Cloud Run, que carga sus propias [cuentas realistas](#cuentas-realistas-de-producción).
+> No lo actives en ningún otro entorno compartido: desactivarlo después no elimina las cuentas ya creadas.
 
 ## Antes de empezar
 
@@ -26,7 +26,7 @@ El inicializador crea cuentas de demostración asociadas a los roles `Admin`, `M
 | `Customer` | `customer`, `customer2`, `customer3` |
 | `User` | `user` |
 
-Esta documentación no publica contraseñas. Usa estas cuentas únicamente en un entorno local de demostración; no habilites el seed en un entorno compartido o de producción.
+Esta documentación no publica contraseñas. Usa estas cuentas únicamente en un entorno local de demostración.
 
 ## Datos de ejemplo
 
@@ -53,7 +53,7 @@ Cuando se despliega con `SeedData:Enabled=true` y `SeedData:Profile=Production` 
 
 ## Recorrido de 3 minutos y 30 segundos
 
-Antes del directo, arranca la aplicación una vez, comprueba la portada y prepara dos sesiones independientes de navegador: una para `mechanic` y otra para `customer`. La guía de [primeros pasos](primeros-pasos.md) explica qué base se recrea. Anota el stock visible del filtro antes de presentar.
+Antes del directo, arranca la aplicación una vez, comprueba la portada y prepara dos sesiones independientes de navegador: una para `mechanic` y otra para `customer`. La guía de [primeros pasos](primeros-pasos.md) explica qué base se recrea. Anota antes de presentar el stock del filtro de aceite (`BOS-0451103`) en **Taller → Recambios**.
 
 > [!IMPORTANT]
 > Durante la demo **no abras «Mi perfil → Seguridad 2FA»** en una cuenta que tengas iniciada también en otra ventana o navegador: al generar la clave TOTP por primera vez se renueva el sello de seguridad de Identity y **se cierra automáticamente la otra sesión**.
@@ -115,7 +115,7 @@ Si falta tiempo, termina en el detalle del mecánico. Para ampliar, intenta aña
 2. Edita el perfil y sube un avatar.
 3. Cambia entre tema claro y oscuro con el botón de la barra.
 
-### 7. Doble factor (opcional, fuera de cuentas compartidas en varias ventanas)
+### 7. Doble factor (opcional)
 
 > [!CAUTION]
 > Haz esta prueba con una cuenta que no tengas abierta en otra ventana de la demo: abrir por primera vez **Seguridad 2FA** rota el sello de seguridad y cierra el resto de sesiones de ese usuario.

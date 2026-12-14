@@ -1,6 +1,8 @@
 # Guía de pruebas manuales en el sitio web (roles, seguridad y taller)
 
-Escenarios manuales para comprobar en el navegador los permisos y las operaciones del taller.
+Escenarios manuales para comprobar en el navegador los permisos y las operaciones del taller. Cada paso indica el resultado esperado.
+
+Documentos relacionados: [Demostración](demo.md) · [Autenticación y roles](autenticacion-y-roles.md) · [Guía funcional](guia-funcional.md).
 
 ---
 
@@ -46,35 +48,35 @@ Consulta los perfiles en [Usuarios de ejemplo](demo.md#usuarios-de-ejemplo). Par
 
 ---
 
-### B. Protección contra fuerza bruta (Lockout y Rate Limiting)
+### B. Protección contra ataques de fuerza bruta (bloqueo de cuenta y límite de peticiones)
 
 1. **Bloqueo de cuenta (`Lockout`):** En `/account/login`, intenta iniciar sesión 5 veces seguidas con `user` y una contraseña incorrecta.
    - **Esperado:** En el 5.º fallo aparece el mensaje de cuenta bloqueada temporalmente (`15` minutos).
-2. **Rate limiting por IP (`429`):** Realiza más de `10` peticiones `POST` en menos de `1` minuto contra `/account/login` (por ejemplo, recargando y reenviando el formulario rápidamente).
+2. **Límite de peticiones por IP (`429`):** Realiza más de `10` peticiones `POST` en menos de `1` minuto contra `/account/login` (por ejemplo, recargando y reenviando el formulario rápidamente).
    - **Esperado:** El servidor responde con código HTTP `429 Too Many Requests`.
 
 ---
 
-### C. Rol `Customer` y `User` (mínimo privilegio y anti-IDOR)
+### C. Roles `Customer` y `User` (mínimo privilegio y acceso a datos ajenos)
 
 1. Inicia sesión como `customer`:
    - Ve a **Taller → Vehículos** (`/Vehicle`).
      - **Esperado:** Solo aparecen sus 3 vehículos (`1234ABC`, `5678DEF`, `9012GHI`). No se muestran botones **Nuevo vehículo**, **Editar** ni **Eliminar**.
    - Entra en **Ver** de `1234ABC` y abre el enlace de una de sus reparaciones.
      - **Esperado:** Permite consultar el detalle, pero no muestra botones de edición/eliminación ni el formulario inline para añadir piezas.
-   - Ve a **Taller → Recambios** (`/SpareParts`).
-     - **Esperado:** Puede ver el catálogo y el detalle de un recambio, pero sin botones de **Nuevo recambio**, **Editar** o **Eliminar**, y en el historial de uso del recambio solo ve sus propias matrículas.
-   - **Prueba negativa IDOR (acceso a recursos ajenos):**
+   - Abre el menú **Taller** y escribe después `/SpareParts` en la barra de direcciones.
+     - **Esperado:** El menú no muestra **Recambios** y la ruta muestra **Acceso denegado**: el catálogo y el stock son de uso interno del taller.
+   - **Prueba de acceso a recursos ajenos (IDOR, referencia directa insegura a objetos):**
      - Anota el ID de un vehículo de `customer2` (por ejemplo, mirando primero como `admin` cuál es el ID de `3456JKL`, normalmente `/Vehicle/Details/4`) o de una reparación suya.
      - Como `customer`, escribe manualmente `/Vehicle/Details/4`, `/Repairs/Details/7`, `/Vehicle/Create`, `/Repairs/Create`, `/RepairParts/Create`, `/SpareParts/Create` y `/Users`.
      - **Esperado:** En todos los casos muestra la página de **Acceso denegado** (`/account/accessdenied`).
 2. Inicia sesión como `user`:
-   - Ve a `/Vehicle`, `/Repairs` y `/RepairParts`.
-   - **Esperado:** Listados vacíos (sin datos de otros clientes) y acceso denegado ante cualquier ID ajeno o ruta de creación/edición.
+   - Ve a `/Vehicle`, `/Repairs`, `/RepairParts` y `/SpareParts`.
+   - **Esperado:** Listados vacíos (sin datos de otros clientes), acceso denegado en `/SpareParts` y ante cualquier ID ajeno o ruta de creación/edición.
 
 ---
 
-### D. Rol `Mechanic` (asignación, estado `Delivered` y anti-overposting)
+### D. Rol `Mechanic` (asignación, estado `Delivered` y campos reservados)
 
 Inicia sesión como `mechanic`:
 
@@ -90,7 +92,7 @@ Inicia sesión como `mechanic`:
 2. **Bloqueo en reparaciones entregadas (`Delivered`):**
    - Entra en el detalle de la reparación `#1` (Renault Clio `1234ABC`, estado `Delivered`) y prueba a navegar manualmente a `/Repairs/Edit/1`:
      - **Esperado:** En el detalle no aparecen botones de edición ni añadir piezas; al forzar `/Repairs/Edit/1` redirige a `/account/accessdenied`.
-3. **Aislamiento entre mecánicos (anti-IDOR):**
+3. **Aislamiento entre mecánicos:**
    - Prueba a entrar por URL en una reparación de `mechanic2` (por ejemplo, `/Repairs/Details/2` o `/Repairs/Edit/2`) o en una línea de pieza de esa reparación (`/RepairParts/Edit/...`):
      - **Esperado:** Redirige a `/account/accessdenied`.
    - En `/RepairParts/Create`, comprueba el desplegable de reparaciones:
@@ -98,7 +100,7 @@ Inicia sesión como `mechanic`:
 4. **Restricciones de borrado y administración:**
    - Fuerza `/Repairs/Delete/5` (o cualquier ID existente) y `/Users`:
      - **Esperado:** Acceso denegado.
-5. **Prueba de anti-overposting (DevTools / Inspector):**
+5. **Prueba de campos reservados (herramientas para desarrolladores del navegador):**
    - En `/Repairs/Edit/{idAsignado}`, abre el inspector del navegador, habilita temporalmente el `<select>` de `MechanicId` o añade/edita un `<input name="HourlyRate" value="999">` y guarda.
    - **Esperado:** El servidor ignora el cambio de mecánico y mantiene intacta la tarifa original.
    - Igual en `/RepairParts/Edit/{idPropio}`: el mecánico no ve ni puede alterar `UnitPrice`.
@@ -122,17 +124,17 @@ Inicia sesión como `admin`:
 3. **Revocación de sesiones (`SecurityStamp` + `IsActive`):**
    - En una **ventana de incógnito**, inicia sesión como `customer`.
    - En tu **ventana normal como `admin`**, edita a `customer`, desmarca **Cuenta activa** (o cámbiale el rol) y guarda.
-   - Espera ~2 minutos (`SecurityStampValidatorOptions.ValidationInterval`) y recarga cualquier página en la ventana de incógnito de `customer`:
+   - Espera unos 2 minutos (`SecurityStampValidatorOptions.ValidationInterval`) y recarga cualquier página en la ventana de incógnito de `customer`:
      - **Esperado:** La sesión anterior queda invalidada y redirige a `/account/login`.
 
 ---
 
-### F. Autenticación en dos pasos (2FA TOTP)
+### F. Verificación en dos pasos (2FA)
 
 1. Inicia sesión como `admin` y ve a **Mi perfil** (`/Profile`):
-   - **Esperado:** Aparece el aviso amarillo recomendando activar 2FA TOTP para cuentas `Admin`, con el botón **Seguridad 2FA**.
+   - **Esperado:** Aparece un aviso que recomienda activar la 2FA en las cuentas `Admin`, con el botón **Seguridad 2FA**.
 2. Entra en **Seguridad 2FA** (`/Profile/TwoFactor`):
-   - Copia la clave secreta (`SharedKey`) o URI `otpauth://` en Google Authenticator / Bitwarden / Authy (o cualquier generador TOTP).
+   - Escanea el código QR con Google Authenticator, Bitwarden, Authy o cualquier generador TOTP. También puedes introducir la clave a mano.
    - Introduce el código de 6 dígitos y pulsa **Activar 2FA**.
    - **Esperado:** Muestra el estado como activado.
 3. Cierra sesión y vuelve a entrar en `/account/login` con `admin`:
@@ -143,4 +145,4 @@ Inicia sesión como `admin`:
 
 ## 4. Comprobación rápida de pruebas automatizadas
 
-Para reproducir el control de integración, ejecuta la [suite en Release](testing-y-ci.md#integración-continua). El resumen de xUnit indica las pruebas descubiertas, superadas, fallidas y omitidas para tu revisión.
+Para reproducir el control de integración, ejecuta las [pruebas en Release](testing-y-ci.md#integración-continua-ci). Las pruebas han pasado si el resumen final indica `Con error: 0` (en inglés, `Failed: 0`).
