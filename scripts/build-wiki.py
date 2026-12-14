@@ -49,6 +49,10 @@ PAGES = {
 }
 
 LINK = re.compile(r"(\]\()([^)\s]+)(\))")
+# Imágenes en Markdown: ![texto](ruta). Se convierten antes que los enlaces.
+IMAGE = re.compile(r"(!\[[^\]]*\]\()([^)\s]+)(\))")
+# Rutas en atributos HTML, como el logo con <picture> del README.
+HTML_ATTR = re.compile(r'(\b(?:src|srcset|href)=")([^"]+)(")')
 
 
 def wiki_slug(name: str) -> str:
@@ -74,14 +78,17 @@ def convert(text: str, src: str, root: str) -> str:
         if line.lstrip().startswith("```"):
             in_code = not in_code
         if not in_code:
+            line = IMAGE.sub(
+                lambda m: m.group(1) + convert_target(m.group(2), src, root, is_image=True) + m.group(3),
+                line,
+            )
             line = LINK.sub(
-                lambda m, l=line: m.group(1)
-                + convert_target(
-                    m.group(2),
-                    src,
-                    root,
-                    is_image=(m.start() > 0 and l[m.start() - 1] == "!"),
-                )
+                lambda m: m.group(1) + convert_target(m.group(2), src, root) + m.group(3),
+                line,
+            )
+            line = HTML_ATTR.sub(
+                lambda m: m.group(1)
+                + convert_target(m.group(2), src, root, is_image=not m.group(1).startswith("href"))
                 + m.group(3),
                 line,
             )
